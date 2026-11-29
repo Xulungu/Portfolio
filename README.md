@@ -21,9 +21,6 @@ assets/
   js/interface.js      Apparitions, notifications, compteurs, menu, transitions, visionneuse
   js/contact.js        Envoi du formulaire (Formspree)
   img/<projet>/        Images de chaque projet
-salle.php              Salle secrète (accessible depuis le terminal)
-danmaku.php            Mini-jeu Danmaku Mode (indépendant)
-assets/js/archive/     L'Archive : succès, terminal secret, secrets cachés dans les pages
 outils/build.php       Génère la version statique dans docs/
 docs/                  Version statique (HTML) pour GitHub Pages
 ```
@@ -51,19 +48,19 @@ puis ouvrir http://localhost:8000.
   puis dans *Settings → Pages* choisir la branche `main` et le dossier `/docs`.
 
 
-## L'Archive (easter eggs)
+## Easter eggs
 
-Le site cache un petit univers secret. Pour le tester ou le modifier :
+Taper au clavier, n'importe où sur le site (hors formulaire) :
 
-- `assets/js/archive/succes.js` : liste des succès et sauvegarde (localStorage).
-- `assets/js/archive/terminal.js` : commandes du terminal (touche `²`), textes de `whoami` et `games`, dossier CLASSIFIED.
-- `assets/js/archive/secrets.js` : fragments cachés, Absolute Cinema, âme rouge.
-- `danmaku.php?entrainement` : Danmaku avec vies infinies (sans succès).
-- Dans la console du navigateur, `Archive.reinitialiser()` remet la progression à zéro.
+- `arise` : tout le site passe au violet (retaper pour revenir au bleu) ;
+- `monika` : boîte de dialogue « Just Monika » et thème vert émeraude ;
+- `ignis` : explosions de flammes en chaîne ;
+- code Konami (↑ ↑ ↓ ↓ ← → ← → B A) : surcharge de mana.
+
+Les mots se règlent dans `assets/js/interface.js` (cherche `endsWith(`), le feu dans `assets/js/ignis.js`.
 
 ## Données et cookies
 
-Le site ne dépose aucun cookie. `assets/js/consentement.js` affiche un bandeau à la première visite :
-la progression des secrets et le meilleur score du Danmaku ne sont enregistrés (localStorage)
-que si le visiteur accepte. Le lien « Données et cookies » du pied de page permet de changer d'avis
-et d'effacer ses données.
+Le site ne dépose aucun cookie. Seul le réglage des animations (bouton du pied de page) est gardé
+dans le navigateur. Le lien « Données et cookies » du pied de page ouvre un panneau d'information
+(`assets/js/consentement.js`).

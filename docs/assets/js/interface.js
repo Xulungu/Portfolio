@@ -386,7 +386,6 @@
 
     // Domaine du Monarque -------------------------------------------------
     function domaine() {
-      if (window.Archive) window.Archive.debloquer("monarque");
       if (basculerTheme("monarque")) {
         const ecran = document.createElement("div");
         ecran.className = "arise";
@@ -405,7 +404,6 @@
     function monika() {
       if (monikaOuverte) return;
       monikaOuverte = true;
-      if (window.Archive) window.Archive.debloquer("monika");
       const logo = $(".logo-texte strong");
       const nomOriginal = logo ? logo.textContent : "";
 
@@ -446,9 +444,8 @@
       setTimeout(fermer, 8000);
     }
 
-    // Ignis : explosions de flammes en chaîne (moteur dans assets/js/archive/ignis.js)
+    // Ignis : explosions de flammes en chaîne (moteur dans assets/js/ignis.js)
     function ignis() {
-      if (window.Archive) window.Archive.debloquer("pyromancien");
       if (window.Ignis) window.Ignis.lancer();
     }
 
@@ -458,7 +455,6 @@
     let surchargeEnCours = false;
     function surcharge() {
       if (surchargeEnCours) return;
-      if (window.Archive) window.Archive.debloquer("surcharge");
       if (reduit || !window.Magie) { notifier("Surcharge de mana !"); return; }
       surchargeEnCours = true;
       const cx = window.innerWidth / 2, cy = window.innerHeight / 2;
@@ -498,7 +494,7 @@
       setTimeout(() => {
         scene.classList.add("sortie");
         setTimeout(() => { scene.remove(); surchargeEnCours = false; }, 600);
-        notifier("Mana infini débloqué.");
+        notifier("Surcharge de mana !");
       }, 2900);
     }
 
@@ -518,7 +514,7 @@
     window.EasterEggs = { domaine, monika, surcharge, ignis };
 
     // Un indice pour les curieux qui ouvrent la console
-    console.log("%c✦ Ce site cache une Archive. La touche ² ouvre une porte.", "color:#4fd8ff;font-size:14px;font-weight:bold");
+    console.log("%c✦ Ce site cache quelques secrets… essaie de taper certains mots au clavier.", "color:#4fd8ff;font-size:14px;font-weight:bold");
   })();
 
   // ------------------------------------------------------------------ au chargement

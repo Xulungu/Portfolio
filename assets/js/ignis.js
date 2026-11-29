@@ -1,5 +1,5 @@
 /* ==========================================================================
-   archive/ignis.js — easter egg « ignis » : explosions de flammes en chaîne.
+   ignis.js — easter egg « ignis » : explosions de flammes en chaîne.
    Moteur de particules dédié (canvas plein écran) :
    - des langues de feu partent en rayons depuis un anneau autour du centre
      (cœur sombre, couronne éclatante, comme une fleur de flammes) ;
