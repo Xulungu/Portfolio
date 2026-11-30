@@ -98,7 +98,7 @@
     <div><dt>Équipe</dt><dd>5 personnes</dd></div>
     <div><dt>Statut</dt><dd class="statut-fini">Terminé</dd></div>
     <div><dt>Année</dt><dd>2025-2026</dd></div>
-    <div><dt>Technologies</dt><dd><ul class="puces-tech"><li>HTML</li><li>CSS</li><li>JavaScript</li><li>Git</li></ul></dd></div>
+    <div><dt>Technologies</dt><dd><ul class="puces-tech"><li>HTML</li><li>CSS</li><li>JavaScript</li><li>MySQL</li><li>Git</li></ul></dd></div>
           <div><dt>Code</dt><dd><a href="https://github.com/Ferdisk/SAE-BUT-2" target="_blank" rel="noopener">Voir sur GitHub ↗</a></dd></div>
       </dl>
 </aside>
@@ -116,20 +116,77 @@
 </section>
 
 <section class="fenetre apparition">
-  <h2>Analyse et choix de la solution</h2>
-  <p>Trois pistes ont été étudiées :</p>
-  <ul class="liste-quete">
+  <h2>Analyse du problème</h2>
+  <p>
+    Le sujet ne donnait pas de technologie : <em>« la technologie sert le projet et pas l'inverse »</em>.
+    Avant de coder, nous avons donc étudié le processus actuel : un questionnaire papier rempli par
+    l'étudiant pendant la délibération du jury, après sa soutenance de stage.
+  </p>
+  <div class="cartes">
+    <div class="carte">
+      <h3>Problèmes du papier</h3>
+      <ul>
+        <li>Réponses difficiles à relire.</li>
+        <li>Champs laissés vides.</li>
+        <li>Données longues à exploiter.</li>
+        <li>Questionnaire pénible à mettre à jour (Word puis impression).</li>
+      </ul>
+    </div>
+    <div class="carte">
+      <h3>Avantages à conserver</h3>
+      <ul>
+        <li>Le rendu est obligatoire et facile à suivre.</li>
+        <li>L'étudiant le remplit en attendant la délibération.</li>
+      </ul>
+    </div>
+    <div class="carte">
+      <h3>Contraintes</h3>
+      <ul>
+        <li>Respect de la politique de sécurité de l'Université et des choix de la DSI.</li>
+        <li>Application mobile exclue.</li>
+        <li>Données personnelles d'étudiants (RGPD).</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section class="fenetre apparition">
+  <h2>Site, application ou autre ?</h2>
+  <p>Trois pistes étaient à étudier :</p>
+  <ul>
     <li><strong>Retenue</strong> : un outil en ligne pour créer, personnaliser, diffuser et exploiter les questionnaires.</li>
-    <li><strong>Écartée</strong> : générer des questionnaires papier puis lire l'écriture avec une IA, jugée trop peu fiable.</li>
+    <li><strong>Écartée</strong> : garder le papier et lire l'écriture avec une IA. La reconnaissance n'est pas assez fiable et aurait demandé des corrections à la main.</li>
     <li><strong>Écartée</strong> : une proposition libre, moins réaliste dans le temps imparti.</li>
   </ul>
   <p>
-    Le cahier des charges distingue les besoins fonctionnels (types de questions, champs obligatoires,
-    accès par code, statistiques, exports) et non fonctionnels (sécurité, accès sur téléphone et tablette).
+    L'application mobile étant exclue, nous avons choisi un <strong>site web responsive</strong> :
+    il fonctionne sur ordinateur, tablette et téléphone, sans installation, et peut être hébergé par l'Université.
+    Les besoins ont été formalisés en <strong>user stories</strong>, priorisés avec une
+    <strong>matrice MoSCoW</strong> et comparés aux outils de formulaire existants,
+    puis rassemblés dans un cahier des charges (besoins fonctionnels et non fonctionnels).
   </p>
   <div class="galerie">
-    <figure><img src="assets/img/sae/schema_bdd.webp" alt="Schéma de la base de données" data-agrandir loading="lazy"><figcaption>Modèle de données conçu en équipe</figcaption></figure>
+    <figure><img src="assets/img/sae/gantt.webp" alt="Diagramme de Gantt du projet" data-agrandir loading="lazy"><figcaption>Planning du projet (Gantt)</figcaption></figure>
     <figure><img src="assets/img/sae/maquette_admin.webp" alt="Maquette de la page d'administration des utilisateurs" data-agrandir loading="lazy"><figcaption>Maquette de l'administration</figcaption></figure>
+  </div>
+</section>
+
+<section class="fenetre apparition">
+  <h2>Base de données</h2>
+  <p>
+    Une base <strong>MySQL</strong> stocke les comptes, les questionnaires et les réponses.
+    Une première version à quatre tables (utilisateurs, questionnaires, questions, réponses)
+    a été tirée du cahier des charges, puis <strong>refaite</strong> quand les besoins se sont précisés :
+  </p>
+  <ul>
+    <li>les <strong>choix</strong> des QCM ont leur propre table ;</li>
+    <li>une réponse est découpée en <strong>détails</strong> (un par question), pour exploiter chaque réponse dans les statistiques ;</li>
+    <li>un questionnaire a un <strong>état</strong> (brouillon ou envoyé), un lien d'accès et une limite de temps ;</li>
+    <li>un questionnaire peut partir d'un <strong>modèle</strong> existant, pour être réutilisé d'une année sur l'autre ;</li>
+    <li>chaque utilisateur a un <strong>rôle</strong> (étudiant, enseignant, administrateur) et un mot de passe haché.</li>
+  </ul>
+  <div class="galerie">
+    <figure><img src="assets/img/sae/schema_bdd.webp" alt="Schéma de la base de données" data-agrandir loading="lazy"><figcaption>Modèle de données final</figcaption></figure>
   </div>
 </section>
 
@@ -197,8 +254,10 @@
 <section class="fenetre apparition" id="analyse">
   <h2>Analyse réflexive</h2>
   <p>
-    Cette SAE m'a montré qu'un projet commence bien avant le code : analyser le besoin,
-    comparer des solutions et dessiner des maquettes évite de refaire les pages ensuite.
+    Cette SAE m'a montré qu'un projet commence bien avant le code : analyser le processus existant,
+    vérifier ce qui est faisable avec les contraintes de l'Université, comparer des solutions et dessiner
+    des maquettes évite de refaire les pages ensuite. Revoir la base de données en cours de route m'a aussi
+    appris qu'un modèle se construit à partir de l'usage réel des données.
     Côté technique, j'ai progressé en CSS et en responsive design, et j'ai appris à garder une
     arborescence claire quand plusieurs personnes modifient les mêmes fichiers.
     La rédaction du document RGPD m'a fait réfléchir aux données réellement nécessaires
@@ -222,17 +281,21 @@
           <span class="competence-rune" aria-hidden="true">✦</span>
           <div><strong>C1 — Réaliser un développement d&#039;application</strong><p>Interfaces HTML/CSS des vues enseignant et administrateur, responsive.</p></div>
         </li>
+              <li class="element-foudre">
+          <span class="competence-rune" aria-hidden="true">⚡</span>
+          <div><strong>C2 — Optimiser des applications</strong><p>Analyse méthodique du problème des questionnaires papier.</p></div>
+        </li>
               <li class="element-glace">
           <span class="competence-rune" aria-hidden="true">◈</span>
-          <div><strong>C4 — Gérer des données</strong><p>Modèle de la base de données, document RGPD (données collectées, conservation, droits).</p></div>
+          <div><strong>C4 — Gérer des données</strong><p>Base MySQL modélisée puis retravaillée, document RGPD.</p></div>
         </li>
               <li class="element-ombre">
           <span class="competence-rune" aria-hidden="true">◎</span>
-          <div><strong>C5 — Conduire un projet</strong><p>Analyse du besoin, comparaison de trois solutions, planning.</p></div>
+          <div><strong>C5 — Conduire un projet</strong><p>Étude du processus existant, faisabilité, choix argumenté entre trois solutions, planning.</p></div>
         </li>
               <li class="element-ombre">
           <span class="competence-rune" aria-hidden="true">⇄</span>
-          <div><strong>C6 — Collaborer au sein d&#039;une équipe</strong><p>Travail à cinq sous Git : branches, fusions, résolution de conflits.</p></div>
+          <div><strong>C6 — Collaborer au sein d&#039;une équipe</strong><p>Travail à cinq sous Git : rôles, branches, fusions, résolution de conflits.</p></div>
         </li>
           </ul>
 
@@ -278,12 +341,33 @@
               <td>BUT 2</td>
               <td>Réorganisation des fichiers et renommage pour la lisibilité du CSS.</td>
             </tr>
+                      <tr class="element-foudre">
+              <th scope="row">AC12.01</th>
+              <td>Analyser un problème</td>
+              <td><span class="puce-competence">C2</span></td>
+              <td>BUT 1</td>
+              <td>Problèmes et avantages du questionnaire papier listés avant de choisir une solution.</td>
+            </tr>
+                      <tr class="element-glace">
+              <th scope="row">AC14.01</th>
+              <td>Interroger une base de données</td>
+              <td><span class="puce-competence">C4</span></td>
+              <td>BUT 1</td>
+              <td>Questionnaires, questions et réponses enregistrés et relus dans une base MySQL.</td>
+            </tr>
                       <tr class="element-glace">
               <th scope="row">AC14.03</th>
               <td>Concevoir une base de données</td>
               <td><span class="puce-competence">C4</span></td>
               <td>BUT 1</td>
-              <td>Modèle de la base de données conçu en équipe à partir du besoin.</td>
+              <td>Première base (utilisateurs, questionnaires, questions, réponses) tirée du cahier des charges.</td>
+            </tr>
+                      <tr class="element-glace">
+              <th scope="row">AC24.01</th>
+              <td>Optimiser les modèles de données</td>
+              <td><span class="puce-competence">C4</span></td>
+              <td>BUT 2</td>
+              <td>Modèle refait : choix et réponses détaillées séparés, brouillons, modèles réutilisables.</td>
             </tr>
                       <tr class="element-glace">
               <th scope="row">AC24.02</th>
@@ -297,28 +381,42 @@
               <td>Comprendre les besoins</td>
               <td><span class="puce-competence">C5</span></td>
               <td>BUT 1</td>
-              <td>Analyse du besoin de l&#039;IUT : questionnaires papier à remplacer.</td>
+              <td>Besoins du département, des enseignants et des étudiants recueillis.</td>
             </tr>
                       <tr class="element-ombre">
               <th scope="row">AC15.02</th>
               <td>Utiliser des outils de gestion</td>
               <td><span class="puce-competence">C5</span></td>
               <td>BUT 1</td>
-              <td>Planning prévisionnel par phases et diagramme de Gantt.</td>
+              <td>Diagramme de Gantt de septembre à janvier.</td>
             </tr>
                       <tr class="element-ombre">
               <th scope="row">AC15.03</th>
               <td>Identifier les phases d&#039;un cycle de développement</td>
               <td><span class="puce-competence">C5</span></td>
               <td>BUT 1</td>
-              <td>Phases du projet : analyse, conception, développement, tests.</td>
+              <td>Phases : exigences, maquettes, modélisation, développement, finalisation.</td>
+            </tr>
+                      <tr class="element-ombre">
+              <th scope="row">AC25.01</th>
+              <td>Identifier les processus d&#039;une organisation</td>
+              <td><span class="puce-competence">C5</span></td>
+              <td>BUT 2</td>
+              <td>Étude du processus actuel : questionnaire papier rempli après la soutenance de stage.</td>
             </tr>
                       <tr class="element-ombre">
               <th scope="row">AC25.02</th>
               <td>Formaliser les besoins du client et de l&#039;utilisateur</td>
               <td><span class="puce-competence">C5</span></td>
               <td>BUT 2</td>
-              <td>Besoins de l&#039;IUT formalisés et choix argumenté entre trois solutions.</td>
+              <td>User stories et priorisation MoSCoW des fonctionnalités.</td>
+            </tr>
+                      <tr class="element-ombre">
+              <th scope="row">AC25.03</th>
+              <td>Identifier les critères de faisabilité d&#039;un projet</td>
+              <td><span class="puce-competence">C5</span></td>
+              <td>BUT 2</td>
+              <td>Faisabilité : site web retenu, application mobile exclue par la DSI, lecture d&#039;écriture par IA jugée peu fiable.</td>
             </tr>
                       <tr class="element-ombre">
               <th scope="row">AC16.03</th>
