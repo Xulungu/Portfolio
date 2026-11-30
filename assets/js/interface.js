@@ -508,13 +508,15 @@
       if (e.target instanceof Element && e.target.closest("input, textarea")) return;
 
       konami = konami.concat(e.key.length === 1 ? e.key.toLowerCase() : e.key).slice(-KONAMI.length);
-      if (konami.join() === KONAMI.join()) { konami = []; if (window.Sorts) window.Sorts.lancer("surcharge"); else surcharge(); return; }
+      if (konami.join() === KONAMI.join()) { konami = []; if (window.Sorts) window.Sorts.konami(); else surcharge(); return; }
 
       if (e.key.length !== 1) return;
       saisie = (saisie + e.key.toLowerCase()).slice(-9);
       const S = window.Sorts;
       // sorts déjà présents ici, et nouveaux sorts (assets/js/sorts.js)
-      const MOTS = ["arise", "monika", "ignis", "glacies", "overdrive", "umbra", "fulgur", "zephyr", "terra", "void", "chronos"];
+      const MOTS = ["arise", "monika", "ignis", "glacies", "overdrive", "umbra", "fulgur", "zephyr", "terra", "void", "chronos",
+        // sorts du grimoire maudit (assets/js/demons.js)
+        "sanguis", "inferno", "catena", "oculus", "lamina", "spiritus", "possessio", "pactum", "ruina"];
       const mot = MOTS.find((m) => saisie.endsWith(m));
       if (mot) { saisie = ""; if (S) S.lancer(mot); else ({ arise: domaine, monika, ignis, glacies })[mot]?.(); return; }
       if (saisie.endsWith("spellbook")) { saisie = ""; if (S) S.ouvrirGrimoire(); }

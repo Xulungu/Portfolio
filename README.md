@@ -50,7 +50,9 @@ puis ouvrir http://localhost:8000.
 
 ## Easter eggs
 
-Taper au clavier, n'importe où sur le site (hors formulaire) :
+Taper au clavier, n'importe où sur le site (hors formulaire).
+
+### Grimoire à quatre feuilles (par défaut)
 
 | Mot | Effet |
 |---|---|
@@ -65,14 +67,33 @@ Taper au clavier, n'importe où sur le site (hors formulaire) :
 | `overdrive` | mode cybernétique : scanlines, glitchs, pluie de caractères, terminal |
 | `void` | une faille aspire l'interface, qui revient dans une dimension alternative (retaper pour revenir) |
 | `chronos` | le temps s'arrête puis remonte en arrière |
-| code Konami (↑ ↑ ↓ ↓ ← → ← → B A) | surcharge de mana (l'emplacement mystérieux du grimoire) |
-| `spellbook` | ouvre le grimoire à quatre feuilles (aura divine) : les sorts découverts, les autres restent verrouillés en « ??? » |
-| `diabolus` | une cinquième feuille pousse : le grimoire devient maudit et tous les sorts deviennent démoniaques (retaper pour le refermer) |
+| code Konami (↑ ↑ ↓ ↓ ← → ← → B A) | surcharge de mana (emplacement mystérieux) |
+
+### Grimoire maudit (après `diabolus`)
+
+| Mot | Effet |
+|---|---|
+| `sanguis` | du sang coule du haut de l'écran, puis le site passe au rouge sang (retaper pour l'effacer) |
+| `inferno` | un mur de flammes infernales monte du bas de l'écran |
+| `catena` | des chaînes enchaînent la page autour d'un sceau, puis se brisent |
+| `oculus` | un œil démoniaque s'ouvre au centre et suit le curseur |
+| `lamina` | une lame noire tranche l'écran |
+| `spiritus` | des esprits traversent l'écran et fuient le curseur |
+| `possessio` | la page est possédée : les textes se retournent, des voix murmurent |
+| `pactum` | un contrat se signe tout seul en lettres de sang, puis brûle |
+| `ruina` | des météores noirs s'écrasent sur la page |
+| code Konami | le sceau du démon (emplacement mystérieux) |
+
+Chaque grimoire refuse les sorts de l'autre.
+
+| Mot | Effet |
+|---|---|
+| `spellbook` | ouvre le grimoire : les sorts découverts, les autres restent verrouillés en « ??? » |
+| `diabolus` | une cinquième feuille pousse : le grimoire devient maudit (retaper pour le refermer) |
 
 Les mots se règlent dans `assets/js/interface.js` (liste `MOTS`). Les effets sont dans `assets/js/ignis.js`,
-`assets/js/glacies.js` et `assets/js/sorts.js` (nouveaux sorts et grimoire : liste `SORTS`).
+`assets/js/glacies.js`, `assets/js/sorts.js` (sorts, grimoire : listes `SORTS` et `DEMONS`) et `assets/js/demons.js`.
 Le grimoire garde les sorts découverts et son état maudit le temps de la session (onglet ouvert).
-En mode maudit, chaque sort garde son mot mais change de nom et de couleurs (champ `demon` de la liste `SORTS`).
 
 ## Données et cookies
 
