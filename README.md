@@ -82,10 +82,10 @@ Taper au clavier, n'importe où sur le site (hors formulaire).
 | `possessio` | la page est possédée : les textes se retournent, des voix murmurent |
 | `pactum` | un contrat se signe tout seul en lettres de sang, puis brûle |
 | `ruina` | des météores noirs s'écrasent sur la page |
-| `omega` | la sauvegarde est volée : parasites de télévision, lianes épineuses, bouton de sauvegarde corrompu |
-| `knight` | une fontaine de ténèbres jaillit, puis une pluie d'épées blanches s'abat |
-| `roaring` | une marée noire engloutit la page, des yeux s'ouvrent dans l'obscurité |
-| `genocide` | les éléments de la page tombent en poussière un par un (compteur « Restants »), puis reviennent |
+| `omega` | forme ultime de la fleur : tuyaux, yeux qui suivent le curseur, télé qui grésille, mâchoires, sauvegarde écrasée |
+| `knight` | anneaux d'épées autour de l'âme, croissants blancs, puis une épée géante ouvre une fontaine de ténèbres |
+| `roaring` | des fontaines de ténèbres jaillissent et se solidifient en titans |
+| `genocide` | chaque élément reçoit une entaille rouge puis tombe en poussière grise (compteur « Restants »), puis tout revient |
 | `kris` | l'âme est arrachée et enfermée dans une cage, le curseur disparaît |
 | code Konami | le sceau du démon (emplacement mystérieux) |
 
@@ -96,16 +96,20 @@ Chaque grimoire refuse les sorts de l'autre.
 | Mot | Effet |
 |---|---|
 | `gaster` | le site « plante » : glitchs, fenêtre qui ne répond pas, symboles sur écran noir, redémarrage |
-| `determination` | une âme rouge apparaît et le portfolio est sauvegardé |
-| `sans` | combat d'os : l'âme suit la souris et doit les éviter (les os bleus ne blessent que si elle bouge) |
+| `determination` | l'âme se brise (GAME OVER), se reforme, puis le portfolio est sauvegardé |
+| `sans` | tout le site passe en Comic Sans |
 | `toby` | un petit chien traverse la page et vole le titre, puis le rapporte |
 | `spamton` | des publicités [[Incroyables]] envahissent l'écran (en fermer une en ouvre deux) |
 | `chara` | l'écran rougit, quelqu'un prend la parole, puis trois entailles traversent la page |
-| `flowey` | des « grains d'amitié » encerclent le curseur et se referment… |
+| `flowey` | combat contre une fleur : ses « grains d'amitié » foncent sur l'âme |
 | `temmie` | les titres et les boutons sont « temmifiés » (lEttRes aU HasArD) |
 | `papyrus` | tout le site passe en police Papyrus. Nyeh heh heh ! |
 | `jevil` | le chaos : les éléments tournent sur eux-mêmes, des cartes volent |
 | `mettaton` | show télévisé : projecteurs, confettis, bandeau « en direct » et audience |
+| `noelle` | neige et guirlandes ; un clic lance un éclat de glace |
+| `ralsei` | soins pour toute la page, et un gâteau |
+| `berdly` | notes pédantes, QI qui grimpe, plumes bleues |
+| `susie` | Rude Buster : une vague violette frappe la page |
 
 | Mot | Effet |
 |---|---|

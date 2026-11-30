@@ -50,10 +50,10 @@
     { id: "possessio", nom: "Possessio", mot: "possessio", element: "Possession", couleur: "#9b1d3a", desc: "La page est possédée : les textes se retournent et des voix murmurent.", indice: "Quand un démon prend le contrôle." },
     { id: "pactum", nom: "Pactum", mot: "pactum", element: "Contrat", couleur: "#d6a24a", desc: "Un contrat se déroule et se signe tout seul, en lettres de sang, avant de brûler.", indice: "Un accord que l'on ne rompt pas." },
     { id: "ruina", nom: "Ruina", mot: "ruina", element: "Météores", couleur: "#ff5a36", desc: "Des météores noirs s'écrasent sur la page.", indice: "Ce qui reste quand tout s'effondre." },
-    { id: "omega", nom: "Omega", mot: "omega", element: "Corruption", couleur: "#5cc26b", desc: "La sauvegarde est volée : l'écran grésille et des lianes épineuses envahissent la page.", indice: "Une fleur devenue toute-puissante, sous sa forme ultime." },
-    { id: "knight", nom: "Knight", mot: "knight", element: "Ténèbres", couleur: "#e8e8ff", desc: "Une fontaine de ténèbres jaillit, puis une pluie d'épées blanches s'abat sur la page.", indice: "Un chevalier qui ouvre des fontaines." },
-    { id: "roaring", nom: "Roaring", mot: "roaring", element: "Fin du monde", couleur: "#9aa0ff", desc: "Une marée noire monte et engloutit la page, des yeux s'ouvrent dans l'obscurité.", indice: "Quand les ténèbres rugissent." },
-    { id: "genocide", nom: "Génocide", mot: "genocide", element: "Poussière", couleur: "#bdbdbd", desc: "Les éléments de la page tombent en poussière un par un, jusqu'au dernier.", indice: "La route sans pitié (en anglais)." },
+    { id: "omega", nom: "Omega", mot: "omega", element: "Corruption", couleur: "#5cc26b", desc: "La forme ultime de la fleur : tuyaux, yeux, télé qui grésille, mâchoires… et votre sauvegarde écrasée.", indice: "Une fleur devenue toute-puissante, sous sa forme ultime." },
+    { id: "knight", nom: "Knight", mot: "knight", element: "Ténèbres", couleur: "#e8e8ff", desc: "Des anneaux d'épées se referment sur votre âme, des croissants balaient l'écran, puis une épée géante ouvre une fontaine de ténèbres.", indice: "Un chevalier qui ouvre des fontaines." },
+    { id: "roaring", nom: "Roaring", mot: "roaring", element: "Fin du monde", couleur: "#9aa0ff", desc: "Des fontaines de ténèbres jaillissent et se solidifient en titans.", indice: "Quand les ténèbres rugissent." },
+    { id: "genocide", nom: "Génocide", mot: "genocide", element: "Poussière", couleur: "#bdbdbd", desc: "Chaque élément de la page reçoit une entaille rouge et tombe en poussière grise.", indice: "La route sans pitié (en anglais)." },
     { id: "kris", nom: "Kris", mot: "kris", element: "Âme", couleur: "#ff2a2a", desc: "L'âme est arrachée et enfermée dans une cage : vous perdez le contrôle du curseur.", indice: "Ce n'est pas vous qui décidez." },
     { id: "sigillum", nom: "Sceau du démon", mot: "↑ ↑ ↓ ↓ ← → ← → B A", element: "Sceau", couleur: "#ff1f3d", mystere: true, desc: "Un sceau de sang se trace sur l'écran, et le démon ouvre les yeux.", indice: "Emplacement mystérieux." },
   ];
@@ -62,16 +62,20 @@
   // Ils répondent avec les deux grimoires.
   const AILLEURS = [
     { id: "gaster", nom: "Gaster", mot: "gaster", element: "Anomalie", couleur: "#d9d9d9", desc: "Le site plante, des symboles étranges s'affichent sur un écran noir, puis tout redémarre.", indice: "Un savant que personne ne se rappelle." },
-    { id: "determination", nom: "Détermination", mot: "determination", element: "Âme", couleur: "#ff2020", desc: "Une âme rouge apparaît, et le portfolio est sauvegardé.", indice: "Ce qui pousse à continuer malgré tout (en anglais)." },
-    { id: "sans", nom: "Sans", mot: "sans", element: "Os", couleur: "#5aa0ff", desc: "Un combat d'os : déplacez l'âme avec la souris pour les éviter.", indice: "Un squelette farceur, plus fort qu'il n'en a l'air." },
+    { id: "determination", nom: "Détermination", mot: "determination", element: "Âme", couleur: "#ff2020", desc: "L'âme se brise (GAME OVER), se reforme, puis le portfolio est sauvegardé.", indice: "Ce qui pousse à continuer malgré tout (en anglais)." },
+    { id: "sans", nom: "Sans", mot: "sans", element: "Os", couleur: "#5aa0ff", desc: "Tout le site passe en Comic Sans. heh.", indice: "Un squelette farceur, plus fort qu'il n'en a l'air." },
     { id: "toby", nom: "Toby", mot: "toby", element: "Chien", couleur: "#f2f2f2", desc: "Un petit chien blanc traverse la page et vole le titre.", indice: "Le créateur… ou son chien." },
     { id: "spamton", nom: "Spamton", mot: "spamton", element: "[[Affaires]]", couleur: "#ff4fd8", desc: "Des publicités [[Incroyables]] envahissent l'écran.", indice: "Un vendeur de [[Bonnes Affaires]]." },
     { id: "chara", nom: "Chara", mot: "chara", element: "Inquiétant", couleur: "#d10f2a", desc: "L'écran se teinte de rouge, quelqu'un prend la parole… puis tranche la page.", indice: "Le tout premier humain tombé." },
-    { id: "flowey", nom: "Flowey", mot: "flowey", element: "Fleur", couleur: "#ffd400", desc: "Une fleur offre ses « grains d'amitié » : ils encerclent votre curseur…", indice: "Une fleur qui sourit un peu trop." },
+    { id: "flowey", nom: "Flowey", mot: "flowey", element: "Fleur", couleur: "#ffd400", desc: "Un combat contre une fleur : ses « grains d'amitié » foncent sur votre âme…", indice: "Une fleur qui sourit un peu trop." },
     { id: "temmie", nom: "Temmie", mot: "temmie", element: "tEm", couleur: "#f5e6c8", desc: "LeS TItrEs dU sItE sOnT tEmmIFiéS !!", indice: "hOI !! (elle veut aller à l'école)" },
     { id: "papyrus", nom: "Papyrus", mot: "papyrus", element: "Spaghettis", couleur: "#ff8a1f", desc: "Le site entier passe dans une police… très particulière. Nyeh heh heh !", indice: "Un grand squelette, et une police d'écriture." },
     { id: "jevil", nom: "Jevil", mot: "jevil", element: "Chaos", couleur: "#9b4dff", desc: "Le chaos s'empare de la page : tout tourne et des cartes volent.", indice: "Un bouffon qui peut tout faire." },
     { id: "mettaton", nom: "Mettaton", mot: "mettaton", element: "Spectacle", couleur: "#ff5fa2", desc: "Le portfolio devient un show télévisé : projecteurs, confettis et audience.", indice: "Une star de la télé, en métal." },
+    { id: "noelle", nom: "Noelle", mot: "noelle", element: "Glace", couleur: "#9fe3ff", desc: "La neige tombe, des guirlandes s'allument ; un clic lance un éclat de glace.", indice: "Une renne timide qui maîtrise la glace." },
+    { id: "ralsei", nom: "Ralsei", mot: "ralsei", element: "Soin", couleur: "#5dff8f", desc: "Toute la page récupère des PV… et un gâteau tombe du ciel.", indice: "Un prince tout doux qui soigne et cuisine." },
+    { id: "berdly", nom: "Berdly", mot: "berdly", element: "Intelligence", couleur: "#4da3ff", desc: "Des notes pédantes couvrent la page et un QI grimpe sans fin.", indice: "L'oiseau le plus intelligent (selon lui)." },
+    { id: "susie", nom: "Susie", mot: "susie", element: "Rude Buster", couleur: "#c04dff", desc: "Une vague d'énergie violette traverse la page et frappe tout sur son passage.", indice: "Une grande violette à la hache." },
   ];
 
   // ------------------------------------------------------------------ sorts découverts (session)
@@ -136,20 +140,41 @@
   window.addEventListener("pointerdown", (e) => { souris.x = e.clientX; souris.y = e.clientY; }, { passive: true });
 
   // éléments visibles de l'interface, sans doublons parent/enfant
-  function elementsVisibles(max) {
-    const sel = ".entete .logo, .entete nav, h1, h2, h3, main p, .bouton, .carte-projet, .carte, .profil, figure, .competence, .badge-rang, .tech, .chip";
-    const L = window.innerWidth, H = window.innerHeight;
+  // Éléments visibles de l'interface, sans doublons parent/enfant.
+  // On découpe la page en blocs : un bloc assez petit est pris en entier (une carte, un titre,
+  // un paragraphe, l'en-tête…), un bloc trop grand est découpé en ses enfants. Ainsi, tout ce qui
+  // est à l'écran est emporté par les animations.
+  const EXCLUS = "script, style, noscript, canvas, .sort-canvas, .grimoire, .grimoire-fond, .notifications, .rpg-dialogue, .spam, .page-transition, .visionneuse, .voile-theme, .overdrive-scan, .overdrive-hud, .banniere-demon, .show-bandeau, .toby, .pacte, .latice-fin";
+  function elementsVisibles(max = 140) {
+    const L = window.innerWidth, H = window.innerHeight, seuil = L * H * 0.18;
     const liste = [];
-    for (const el of document.querySelectorAll(sel)) {
-      const r = el.getBoundingClientRect();
-      if (r.width < 8 || r.height < 8 || r.bottom < 0 || r.top > H || r.right < 0 || r.left > L) continue;
-      if (r.width * r.height > L * H * 0.35) continue;
-      if (liste.some((x) => x.contains(el) || el.contains(x))) continue;
-      liste.push(el);
-      if (liste.length >= max) break;
-    }
+    (function visiter(parent) {
+      for (const el of parent.children) {
+        if (liste.length >= max) return;
+        if (el.matches(EXCLUS)) continue;
+        const cs = getComputedStyle(el);
+        if (cs.display === "none" || cs.visibility === "hidden" || cs.display === "contents") { if (cs.display === "contents") visiter(el); continue; }
+        const r = el.getBoundingClientRect();
+        if (r.bottom < 0 || r.top > H || r.right < 0 || r.left > L) continue;
+        if (r.width < 3 || r.height < 3) continue;
+        if (r.width * r.height > seuil && el.children.length) { visiter(el); continue; }
+        liste.push(el);
+      }
+    })(document.body);
     return liste;
   }
+  /** Prépare des éléments à être déplacés : garde leur style d'origine et rend
+      « inline-block » les éléments en ligne (sinon les transformations ne s'appliquent pas). */
+  function prendre(max) {
+    return elementsVisibles(max).map((el) => {
+      const avant = el.style.cssText;
+      if (getComputedStyle(el).display === "inline") el.style.display = "inline-block";
+      el.style.transition = "none";
+      el.style.willChange = "transform";
+      return { el, avant };
+    });
+  }
+  function rendre(liste) { liste.forEach((e) => { e.el.style.cssText = e.avant; }); }
 
   // ==================================================================
   // OVERDRIVE : mode cybernétique
@@ -443,17 +468,16 @@
     for (let i = 0; i < (leger() ? 220 : 520); i++) grains.push({ h: Math.random(), a: alea(0, Math.PI * 2), v: alea(2.5, 5), px: null, py: null });
 
     // éléments aspirés
-    const els = reduit ? [] : elementsVisibles(leger() ? 18 : 36).map((el) => {
+    const els = reduit ? [] : prendre(leger() ? 60 : 140).map(({ el, avant }) => {
       const r = el.getBoundingClientRect();
       const ox = r.left + r.width / 2, oy = r.top + r.height / 2;
       return {
-        el, ox, oy, avant: el.style.cssText,
+        el, ox, oy, avant,
         retard: Math.min(0.6, Math.hypot(ox - cx, oy - cy) / Math.hypot(cx, cy) * 0.6),
         rayon: alea(60, 260), hauteur: alea(-0.32, 0.22) * H, a0: Math.atan2(oy - cy, ox - cx), w: alea(2.4, 4.2) * (Math.random() < 0.5 ? 1 : 1),
         tour: alea(-540, 540), echelle: alea(0.35, 0.6),
       };
     });
-    els.forEach((e) => { e.el.style.transition = "none"; e.el.style.willChange = "transform"; });
 
     boucle((t, dt) => {
       ctx.clearRect(0, 0, L, H);
@@ -492,7 +516,7 @@
         e.el.style.transform = `translate(${dx.toFixed(1)}px, ${dy.toFixed(1)}px) rotate(${(e.tour * p).toFixed(1)}deg) scale(${(1 - (1 - e.echelle) * p).toFixed(3)})`;
       }
     }, DUREE, () => {
-      els.forEach((e) => { e.el.style.cssText = e.avant; });
+      rendre(els);
       cv.remove();
       fini();
     });
@@ -1096,6 +1120,6 @@
   window.Sorts = {
     lancer: lancerSort, konami, decouvrir, ouvrirGrimoire, diabolus, enregistrerDemons, enregistrerAilleurs, estMaudit,
     liste: SORTS, demons: DEMONS, ailleurs: AILLEURS,
-    outils: { toile, boucle, unique, trembler, souris, leger, alea, lisse, elementsVisibles, notifier },
+    outils: { toile, boucle, unique, trembler, souris, leger, alea, lisse, elementsVisibles, prendre, rendre, notifier },
   };
 })();

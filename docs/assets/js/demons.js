@@ -15,7 +15,7 @@
 (function () {
   "use strict";
   if (!window.Sorts) return;
-  const { toile, boucle, unique, trembler, souris, leger, alea, lisse, elementsVisibles, notifier } = window.Sorts.outils;
+  const { toile, boucle, unique, trembler, souris, leger, alea, lisse, prendre, rendre, notifier } = window.Sorts.outils;
   const reduit = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   const racine = document.documentElement;
   const magie = () => (reduit ? null : window.Magie);
@@ -463,10 +463,10 @@
     if (reduit) { notifier("Un murmure : « je suis dans le code »…"); fini(); return; }
     const DUREE = 7.5;
     racine.classList.add("possede");
-    const cibles = elementsVisibles(leger() ? 10 : 18).map((el) => ({ el, avant: el.style.cssText }));
+    const cibles = prendre(leger() ? 40 : 90);
     cibles.forEach((c, i) => {
       c.el.style.transition = "transform 0.6s cubic-bezier(0.5, -0.4, 0.4, 1.6)";
-      setTimeout(() => { c.el.style.transform = Math.random() < 0.5 ? "rotate(180deg)" : "scaleX(-1)"; }, 600 + i * 260);
+      setTimeout(() => { c.el.style.transform = Math.random() < 0.5 ? "rotate(180deg)" : "scaleX(-1)"; }, 600 + i * (4200 / cibles.length));
       setTimeout(() => { c.el.style.transform = ""; }, DUREE * 1000 - 1400 + i * 30);
     });
     const [cv, ctx] = toile();
@@ -492,7 +492,7 @@
       }
       for (let i = voix.length - 1; i >= 0; i--) if (voix[i].age > 2.2) voix.splice(i, 1);
     }, DUREE, () => {
-      cibles.forEach((c) => { c.el.style.cssText = c.avant; });
+      rendre(cibles);
       racine.classList.remove("possede");
       cv.remove();
       fini();
