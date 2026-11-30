@@ -53,6 +53,16 @@
     { id: "sigillum", nom: "Sceau du démon", mot: "↑ ↑ ↓ ↓ ← → ← → B A", element: "Sceau", couleur: "#ff1f3d", mystere: true, desc: "Un sceau de sang se trace sur l'écran, et le démon ouvre les yeux.", indice: "Emplacement mystérieux." },
   ];
 
+  // Sorts « venus d'ailleurs » : clins d'œil à Undertale et Deltarune (assets/js/ailleurs.js).
+  // Ils répondent avec les deux grimoires.
+  const AILLEURS = [
+    { id: "gaster", nom: "Gaster", mot: "gaster", element: "Anomalie", couleur: "#d9d9d9", desc: "Le site plante, des symboles étranges s'affichent sur un écran noir, puis tout redémarre.", indice: "Un savant que personne ne se rappelle." },
+    { id: "determination", nom: "Détermination", mot: "determination", element: "Âme", couleur: "#ff2020", desc: "Une âme rouge apparaît, et le portfolio est sauvegardé.", indice: "Ce qui pousse à continuer malgré tout (en anglais)." },
+    { id: "sans", nom: "Sans", mot: "sans", element: "Os", couleur: "#5aa0ff", desc: "Un combat d'os : déplacez l'âme avec la souris pour les éviter.", indice: "Un squelette farceur, plus fort qu'il n'en a l'air." },
+    { id: "toby", nom: "Toby", mot: "toby", element: "Chien", couleur: "#f2f2f2", desc: "Un petit chien blanc traverse la page et vole le titre.", indice: "Le créateur… ou son chien." },
+    { id: "spamton", nom: "Spamton", mot: "spamton", element: "[[Affaires]]", couleur: "#ff4fd8", desc: "Des publicités [[Incroyables]] envahissent l'écran.", indice: "Un vendeur de [[Bonnes Affaires]]." },
+  ];
+
   // ------------------------------------------------------------------ sorts découverts (session)
   function lireDecouverts() {
     try { return JSON.parse(sessionStorage.getItem("grimoire")) || []; } catch (e) { return []; }
@@ -62,14 +72,14 @@
   try { if (sessionStorage.getItem("grimoire-maudit")) racine.classList.add("maudit"); } catch (e) { /* rien */ }
 
   function decouvrir(id) {
-    const sort = [...SORTS, ...DEMONS].find((s) => s.id === id);
+    const sort = [...SORTS, ...DEMONS, ...AILLEURS].find((s) => s.id === id);
     if (!sort) return;
-    const tous = DEMONS.includes(sort) ? DEMONS : SORTS;
+    const tous = DEMONS.includes(sort) ? DEMONS : AILLEURS.includes(sort) ? AILLEURS : SORTS;
     const liste = lireDecouverts();
     if (liste.includes(id)) return;
     liste.push(id);
     try { sessionStorage.setItem("grimoire", JSON.stringify(liste)); } catch (e) { /* stockage indisponible */ }
-    setTimeout(() => notifier(`Nouveau sort inscrit dans le grimoire${tous === DEMONS ? " maudit" : ""} : ${sort.nom} (${liste.filter((i) => tous.some((s) => s.id === i)).length}/${tous.length}).`, "ombre"), 1200);
+    setTimeout(() => notifier(`Nouveau sort inscrit dans le grimoire${tous === DEMONS ? " maudit" : tous === AILLEURS ? " (venus d'ailleurs)" : ""} : ${sort.nom} (${liste.filter((i) => tous.some((s) => s.id === i)).length}/${tous.length}).`, "ombre"), 1200);
   }
 
   // ------------------------------------------------------------------ outils communs
@@ -808,6 +818,14 @@
     return li;
   }
 
+  function ajouterAilleurs(ul, connus) {
+    const titre = document.createElement("li");
+    titre.className = "grimoire-section";
+    titre.textContent = `Venus d'ailleurs · ${AILLEURS.filter((s) => connus.includes(s.id)).length} / ${AILLEURS.length}`;
+    ul.append(titre);
+    AILLEURS.forEach((s) => ul.append(ficheSort(s, connus.includes(s.id))));
+  }
+
   let grimoire = null;
   /** Construit le grimoire. eveil = true : couverture seule, en attente de l'éveil du démon. */
   function construireGrimoire({ maudit, eveil }) {
@@ -846,6 +864,7 @@
     const [g, d] = livre.querySelectorAll(".grimoire-liste");
     const moitie = Math.ceil(liste.length / 2) - 1; // la page de gauche a aussi l'en-tête
     liste.forEach((s, i) => (i < moitie ? g : d).append(ficheSort(s, connus.includes(s.id))));
+    ajouterAilleurs(d, connus);
     return { fond, livre };
   }
   function remplirTextes(livre, maudit, n, total) {
@@ -922,6 +941,7 @@
       gauche.innerHTML = ""; droite.innerHTML = "";
       const moitie = Math.ceil(DEMONS.length / 2) - 1;
       DEMONS.forEach((s, i) => (i < moitie ? gauche : droite).append(ficheSort(s, connus.includes(s.id))));
+      ajouterAilleurs(droite, connus);
       livre.querySelector(".grimoire-compte").textContent = `${DEMONS.filter((s) => connus.includes(s.id)).length} / ${DEMONS.length}`;
       livre.querySelector(".grimoire-jauge span").style.width = `${(DEMONS.filter((s) => connus.includes(s.id)).length / DEMONS.length) * 100}%`;
     }
@@ -995,6 +1015,7 @@
       gauche.innerHTML = ""; droite.innerHTML = "";
       const moitie = Math.ceil(SORTS.length / 2) - 1;
       SORTS.forEach((s, i) => (i < moitie ? gauche : droite).append(ficheSort(s, connus.includes(s.id))));
+      ajouterAilleurs(droite, connus);
     }
     function ouvrir() { texte.classList.add("sortie"); rayon.classList.add("sortie"); livre.classList.remove("eveil", "benediction", "fletrit"); livre.classList.add("ouvre"); }
     function terminer() { texte.remove(); rayon.remove(); eveilEnCours = false; notifier("La cinquième feuille s'est flétrie : le grimoire à quatre feuilles est de retour."); }
@@ -1030,8 +1051,15 @@
   // ------------------------------------------------------------------ point d'entrée
   const ACTIONS = { overdrive, umbra, fulgur, zephyr, terra, void: voidSort, chronos };
   const ACTIONS_DEMONS = {}; // remplies par assets/js/demons.js
+  const ACTIONS_AILLEURS = {}; // remplies par assets/js/ailleurs.js
   const ANCIENS = { ignis: "ignis", glacies: "glacies", arise: "domaine", monika: "monika", surcharge: "surcharge" };
   function lancerSort(id) {
+    if (AILLEURS.some((s) => s.id === id)) {
+      if (!ACTIONS_AILLEURS[id]) return false;
+      ACTIONS_AILLEURS[id]();
+      decouvrir(id);
+      return true;
+    }
     const demon = DEMONS.some((s) => s.id === id);
     const normal = SORTS.some((s) => s.id === id);
     if (!demon && !normal) return false;
@@ -1052,10 +1080,11 @@
   /** Code Konami : surcharge de mana, ou sceau du démon si le grimoire est maudit. */
   function konami() { return lancerSort(estMaudit() ? "sigillum" : "surcharge"); }
   function enregistrerDemons(actions) { Object.assign(ACTIONS_DEMONS, actions); }
+  function enregistrerAilleurs(actions) { Object.assign(ACTIONS_AILLEURS, actions); }
 
   window.Sorts = {
-    lancer: lancerSort, konami, decouvrir, ouvrirGrimoire, diabolus, enregistrerDemons, estMaudit,
-    liste: SORTS, demons: DEMONS,
+    lancer: lancerSort, konami, decouvrir, ouvrirGrimoire, diabolus, enregistrerDemons, enregistrerAilleurs, estMaudit,
+    liste: SORTS, demons: DEMONS, ailleurs: AILLEURS,
     outils: { toile, boucle, unique, trembler, souris, leger, alea, lisse, elementsVisibles, notifier },
   };
 })();

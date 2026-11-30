@@ -86,13 +86,23 @@ Taper au clavier, n'importe où sur le site (hors formulaire).
 
 Chaque grimoire refuse les sorts de l'autre.
 
+### Venus d'ailleurs (clins d'œil à Undertale et Deltarune, avec les deux grimoires)
+
+| Mot | Effet |
+|---|---|
+| `gaster` | le site « plante » : glitchs, fenêtre qui ne répond pas, symboles sur écran noir, redémarrage |
+| `determination` | une âme rouge apparaît et le portfolio est sauvegardé |
+| `sans` | combat d'os : l'âme suit la souris et doit les éviter (les os bleus ne blessent que si elle bouge) |
+| `toby` | un petit chien traverse la page et vole le titre, puis le rapporte |
+| `spamton` | des publicités [[Incroyables]] envahissent l'écran (en fermer une en ouvre deux) |
+
 | Mot | Effet |
 |---|---|
 | `spellbook` | ouvre le grimoire : les sorts découverts, les autres restent verrouillés (nom et indice visibles) |
 | `diabolus` | une cinquième feuille pousse : le grimoire devient maudit. Retapé en mode maudit : une bénédiction fait flétrir la cinquième feuille et le grimoire retrouve ses quatre feuilles |
 
 Les mots se règlent dans `assets/js/interface.js` (liste `MOTS`). Les effets sont dans `assets/js/ignis.js`,
-`assets/js/glacies.js`, `assets/js/sorts.js` (sorts, grimoire : listes `SORTS` et `DEMONS`) et `assets/js/demons.js`.
+`assets/js/glacies.js`, `assets/js/sorts.js` (sorts, grimoire : listes `SORTS`, `DEMONS` et `AILLEURS`), `assets/js/demons.js` et `assets/js/ailleurs.js`.
 Le grimoire garde les sorts découverts et son état maudit le temps de la session (onglet ouvert).
 
 ## Données et cookies

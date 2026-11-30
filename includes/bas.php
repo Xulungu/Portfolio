@@ -25,5 +25,6 @@
 <script src="<?= e(ressource('assets/js/glacies.js')) ?>" defer></script>
 <script src="<?= e(ressource('assets/js/sorts.js')) ?>" defer></script>
 <script src="<?= e(ressource('assets/js/demons.js')) ?>" defer></script>
+<script src="<?= e(ressource('assets/js/ailleurs.js')) ?>" defer></script>
 </body>
 </html>

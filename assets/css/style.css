@@ -1299,3 +1299,51 @@ html.possede main h1, html.possede main h2 { animation: possede-texte 0.18s step
   .latice-zone { grid-template-columns: 1fr; grid-template-areas: "panneau" "plateau" "rack"; }
   .latice-rack { padding: 16px 14px; gap: 6px; }
 }
+
+/* ================================================================ sorts venus d'ailleurs (assets/js/ailleurs.js) */
+.grimoire-section { margin: 14px 0 4px; padding: 6px 8px; font: 800 12px var(--ui); letter-spacing: 3px; text-transform: uppercase; color: #6b4a16; border-top: 2px solid rgba(120, 80, 30, 0.45); }
+.grimoire.maudit .grimoire-section { color: #ff8a8a; border-top-color: rgba(255, 51, 70, 0.35); }
+
+.rpg-dialogue {
+  position: fixed; left: 50%; bottom: 7vh; z-index: 2700; translate: -50% 0;
+  width: min(640px, calc(100vw - 30px)); min-height: 110px; padding: 16px 22px;
+  font: 30px/1.15 "VT323", "Courier New", monospace; color: #fff; text-align: left;
+  background: #000; border: 5px solid #fff; animation: grimoire-fondu 0.2s ease both;
+}
+.rpg-dialogue.haut { top: 8vh; bottom: auto; }
+.rpg-dialogue p { margin: 0; }
+.rpg-dialogue.sortie { transition: opacity 0.3s; opacity: 0; }
+
+/* « gaster » : le site plante */
+html.plante { cursor: progress; }
+html.plante *, html.plante *::before, html.plante *::after { animation-play-state: paused !important; }
+html.plante main, html.plante .entete { translate: var(--plante-x, 0) 0; filter: saturate(0.6); }
+.plante-fenetre { position: fixed; left: 50%; top: 40%; z-index: 2600; translate: -50% -50%; width: min(360px, 90vw); padding: 0 0 14px; font: 14px/1.4 system-ui, sans-serif; color: #222; background: #f0f0f0; border: 1px solid #888; box-shadow: 0 10px 30px rgba(0, 0, 0, 0.6); }
+.plante-fenetre p { margin: 10px 14px 0; }
+.plante-titre { margin: 0 !important; padding: 6px 10px; color: #fff; background: #5b6b8a; font-weight: 600; }
+.plante-titre span { font-weight: 400; opacity: 0.8; }
+.plante-barre { margin: 12px 14px 0; height: 12px; background: #ddd; border: 1px solid #aaa; overflow: hidden; }
+.plante-barre span { display: block; width: 35%; height: 100%; background: repeating-linear-gradient(90deg, #3a8a3a 0 10px, #4caf50 10px 14px); animation: plante-charge 1.2s linear infinite; animation-play-state: running !important; }
+@keyframes plante-charge { from { translate: -100% 0; } to { translate: 300% 0; } }
+.plante-reste { position: fixed; right: 18px; bottom: 14px; z-index: 2600; font-size: 28px; color: #fff; opacity: 0.6; pointer-events: none; animation: grimoire-fondu 1.8s ease reverse forwards; }
+
+/* « toby » */
+.toby { position: fixed; left: 0; top: 0; z-index: 2600; font-size: 48px; line-height: 1; pointer-events: none; filter: grayscale(1) brightness(1.7) drop-shadow(0 3px 2px rgba(0, 0, 0, 0.6)); }
+.toby-wouf { position: fixed; z-index: 2601; translate: -50% 0; font: 26px "VT323", monospace; color: #fff; text-shadow: 0 2px 0 #000; pointer-events: none; animation: banniere 0.9s ease forwards; }
+
+/* « spamton » : publicités */
+.spam {
+  position: fixed; z-index: 2650; width: 300px; padding: 0 0 12px; text-align: center;
+  font: 700 16px/1.25 Impact, "Arial Black", sans-serif; color: #111;
+  background: linear-gradient(135deg, #fffb00, #ff8cf0 55%, #6ff7ff); border: 4px ridge #ff00c8;
+  box-shadow: 6px 6px 0 #000; filter: hue-rotate(var(--teinte));
+  animation: spam-arrive 0.25s steps(3) both, spam-tremble 0.18s steps(2) infinite 0.3s;
+}
+.spam-titre { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 4px 6px 4px 10px; color: #fff; background: #000; font-size: 14px; letter-spacing: 1px; }
+.spam-titre button { width: 24px; height: 22px; padding: 0; font: 700 14px sans-serif; color: #000; background: #ff3a3a; border: 2px outset #fff; cursor: pointer; }
+.spam p { margin: 12px 14px 10px; text-shadow: 1px 1px 0 #fff; }
+.spam-bouton { padding: 4px 14px; font: 700 15px Impact, "Arial Black", sans-serif; color: #fff; background: #0047ff; border: 3px outset #9cf; cursor: pointer; animation: spam-clignote 0.5s steps(2) infinite; }
+.spam.sortie { animation: spam-arrive 0.3s steps(3) reverse forwards; }
+@keyframes spam-arrive { from { transform: scale(0.2) rotate(-8deg); opacity: 0; } }
+@keyframes spam-tremble { 50% { translate: 1px -1px; } }
+@keyframes spam-clignote { 50% { background: #ff0090; } }
