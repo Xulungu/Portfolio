@@ -128,13 +128,15 @@
     <li>la rédaction du document <strong>RGPD</strong> de l'application.</li>
   </ul>
   <div class="galerie">
+    <figure><img src="<?= e(image('sae', 'vue_prof.webp')) ?>" alt="Vue enseignant : liste des questionnaires" data-agrandir loading="lazy"><figcaption>Vue enseignant : mes questionnaires</figcaption></figure>
     <figure><img src="<?= e(image('sae', 'creation.webp')) ?>" alt="Création d'un questionnaire avec trois types de questions" data-agrandir loading="lazy"><figcaption>Création d'un questionnaire</figcaption></figure>
-    <figure><img src="<?= e(image('sae', 'vue_prof.webp')) ?>" alt="Vue enseignant : liste des questionnaires" data-agrandir loading="lazy"><figcaption>Vue enseignant</figcaption></figure>
-    <figure><img src="<?= e(image('sae', 'connexion.webp')) ?>" alt="Page de connexion avec choix du type de compte" data-agrandir loading="lazy"><figcaption>Connexion</figcaption></figure>
+    <figure><img src="<?= e(image('sae', 'admin_utilisateurs.webp')) ?>" alt="Administration : gestion des utilisateurs" data-agrandir loading="lazy"><figcaption>Administration des utilisateurs (d'après la maquette)</figcaption></figure>
+    <figure><img src="<?= e(image('sae', 'reponse_etudiant.webp')) ?>" alt="Questionnaire à remplir côté étudiant" data-agrandir loading="lazy"><figcaption>Questionnaire côté étudiant</figcaption></figure>
     <figure><img src="<?= e(image('sae', 'code_etudiant.webp')) ?>" alt="Accès étudiant par code" data-agrandir loading="lazy"><figcaption>Accès étudiant par code</figcaption></figure>
+    <figure><img src="<?= e(image('sae', 'connexion.webp')) ?>" alt="Page de connexion avec choix du type de compte" data-agrandir loading="lazy"><figcaption>Connexion</figcaption></figure>
     <figure><img src="<?= e(image('sae', 'rgpd.webp')) ?>" alt="Page de politique de confidentialité et RGPD" data-agrandir loading="lazy"><figcaption>Politique de confidentialité</figcaption></figure>
   </div>
-  <p class="note">Captures de l'interface sans serveur : les listes apparaissent donc vides.</p>
+  <p class="note">Captures de l'interface ; les comptes et questionnaires affichés sont des exemples.</p>
 </section>
 
 <section class="fenetre apparition">
