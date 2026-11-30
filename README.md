@@ -66,11 +66,13 @@ Taper au clavier, n'importe où sur le site (hors formulaire) :
 | `void` | une faille aspire l'interface, qui revient dans une dimension alternative (retaper pour revenir) |
 | `chronos` | le temps s'arrête puis remonte en arrière |
 | code Konami (↑ ↑ ↓ ↓ ← → ← → B A) | surcharge de mana (l'emplacement mystérieux du grimoire) |
-| `spellbook` | ouvre le grimoire : les sorts découverts, les autres restent verrouillés |
+| `spellbook` | ouvre le grimoire à quatre feuilles (aura divine) : les sorts découverts, les autres restent verrouillés en « ??? » |
+| `diabolus` | une cinquième feuille pousse : le grimoire devient maudit et tous les sorts deviennent démoniaques (retaper pour le refermer) |
 
 Les mots se règlent dans `assets/js/interface.js` (liste `MOTS`). Les effets sont dans `assets/js/ignis.js`,
 `assets/js/glacies.js` et `assets/js/sorts.js` (nouveaux sorts et grimoire : liste `SORTS`).
-Le grimoire garde les sorts découverts le temps de la session (onglet ouvert).
+Le grimoire garde les sorts découverts et son état maudit le temps de la session (onglet ouvert).
+En mode maudit, chaque sort garde son mot mais change de nom et de couleurs (champ `demon` de la liste `SORTS`).
 
 ## Données et cookies
 

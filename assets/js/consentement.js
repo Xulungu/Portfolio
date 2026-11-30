@@ -32,7 +32,7 @@
         <thead><tr><th>Donnée</th><th>Contenu</th><th>Durée</th><th>Condition</th></tr></thead>
         <tbody>
           <tr><td>Réglage des animations</td><td>« complètes » ou « légères »</td><td>Jusqu'à ce que vous l'effaciez</td><td>Seulement si vous changez le réglage en bas de page</td></tr>
-          <tr><td>Préférences de navigation</td><td>Thème de couleur, transition entre les pages, sorts découverts du grimoire</td><td>Fermeture de l'onglet</td><td>Nécessaire au fonctionnement</td></tr>
+          <tr><td>Préférences de navigation</td><td>Thème de couleur, transition entre les pages, sorts découverts et état du grimoire</td><td>Fermeture de l'onglet</td><td>Nécessaire au fonctionnement</td></tr>
         </tbody>
       </table>
       <p>Ces données restent sur votre appareil : elles ne sont ni envoyées, ni partagées.</p>

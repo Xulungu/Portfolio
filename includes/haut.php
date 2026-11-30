@@ -14,7 +14,7 @@ $description = $description ?? 'Portfolio d\'' . SITE['nom'] . ', étudiant en '
   <title><?= e($titrePage) ?> — <?= e(SITE['nom']) ?></title>
   <meta name="description" content="<?= e($description) ?>">
   <meta name="theme-color" content="#05060f">
-  <script>document.documentElement.classList.add("js");try{if(sessionStorage.getItem("transition"))document.documentElement.classList.add("arrivee");var t=sessionStorage.getItem("theme");if(t==="monarque"||t==="monika"||t==="neant")document.documentElement.classList.add(t);}catch(e){}</script>
+  <script>document.documentElement.classList.add("js");try{if(sessionStorage.getItem("transition"))document.documentElement.classList.add("arrivee");var t=sessionStorage.getItem("theme");if(t==="monarque"||t==="monika"||t==="neant"||t==="enfer")document.documentElement.classList.add(t);if(sessionStorage.getItem("grimoire-maudit"))document.documentElement.classList.add("maudit");}catch(e){}</script>
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>✦</text></svg>">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>

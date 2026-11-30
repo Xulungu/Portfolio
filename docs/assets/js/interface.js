@@ -360,7 +360,7 @@
   //   Les autres sorts et le grimoire (« spellbook ») sont dans assets/js/sorts.js
   (function () {
     const racine = document.documentElement;
-    const THEMES = ["monarque", "monika", "neant"];
+    const THEMES = ["monarque", "monika", "neant", "enfer"];
     let saisie = "";
     let konami = [];
     const KONAMI = ["ArrowUp", "ArrowUp", "ArrowDown", "ArrowDown", "ArrowLeft", "ArrowRight", "ArrowLeft", "ArrowRight", "b", "a"];
@@ -518,6 +518,7 @@
       const mot = MOTS.find((m) => saisie.endsWith(m));
       if (mot) { saisie = ""; if (S) S.lancer(mot); else ({ arise: domaine, monika, ignis, glacies })[mot]?.(); return; }
       if (saisie.endsWith("spellbook")) { saisie = ""; if (S) S.ouvrirGrimoire(); }
+      else if (saisie.endsWith("diabolus")) { saisie = ""; if (S) S.diabolus(); }
     });
 
     window.EasterEggs = { domaine, monika, surcharge, ignis, glacies, basculerTheme };

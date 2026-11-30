@@ -9,7 +9,9 @@
      void       -> une faille aspire l'interface, qui revient dans une dimension alternative
                    (retaper pour revenir)
      chronos    -> le temps s'arrête puis remonte en arrière
-     spellbook  -> ouvre le grimoire des sorts découverts
+     spellbook  -> ouvre le grimoire à quatre feuilles (sorts découverts)
+     diabolus   -> une cinquième feuille pousse : le grimoire devient maudit,
+                   les sorts deviennent démoniaques (retaper pour le refermer)
    Les sorts découverts sont gardés le temps de la session (sessionStorage « grimoire »).
    ========================================================================== */
 (function () {
@@ -23,24 +25,29 @@
 
   // ------------------------------------------------------------------ registre des sorts
   const SORTS = [
-    { id: "ignis", nom: "Ignis", mot: "ignis", element: "Feu", couleur: "#ff7a3d", desc: "Des explosions de flammes s'enchaînent au centre de l'écran.", indice: "Le feu, dans la langue des anciens." },
-    { id: "glacies", nom: "Glacies", mot: "glacies", element: "Glace", couleur: "#7fd6ff", desc: "L'écran gèle, se fissure puis vole en éclats.", indice: "Le contraire du feu, dans la même langue." },
-    { id: "arise", nom: "Arise", mot: "arise", element: "Ombre", couleur: "#a77bff", desc: "Déploie le Domaine du Monarque : tout passe au violet.", indice: "L'ordre qu'un monarque donne à ses ombres." },
-    { id: "fulgur", nom: "Fulgur", mot: "fulgur", element: "Foudre", couleur: "#ffd84d", desc: "Le curseur se charge, la foudre frappe, puis une décharge traverse la page.", indice: "La foudre, dans la langue des anciens." },
-    { id: "zephyr", nom: "Zephyr", mot: "zephyr", element: "Vent", couleur: "#8ff0c8", desc: "Une tornade aspire l'interface, la fait tourner puis la remet en place.", indice: "Un vent doux venu de l'ouest." },
-    { id: "terra", nom: "Terra", mot: "terra", element: "Terre", couleur: "#e0a35c", desc: "Le sol se fissure et des rochers flottent autour du curseur.", indice: "La terre, dans la langue des anciens." },
-    { id: "umbra", nom: "Umbra", mot: "umbra", element: "Ombre", couleur: "#8b5cf6", desc: "Une ombre du curseur le suit, avec quelques secondes de retard.", indice: "Ce qui vous suit quand la lumière est derrière vous." },
-    { id: "overdrive", nom: "Overdrive", mot: "overdrive", element: "Technologie", couleur: "#39ff88", desc: "Le portfolio passe en mode cybernétique.", indice: "Pousser la machine au-delà de ses limites." },
-    { id: "void", nom: "Void", mot: "void", element: "Néant", couleur: "#c084fc", desc: "Une faille aspire l'interface, qui revient dans une dimension alternative.", indice: "Le vide, dans la langue d'aujourd'hui." },
-    { id: "chronos", nom: "Chronos", mot: "chronos", element: "Temps", couleur: "#f5d68a", desc: "Le temps s'arrête, puis remonte en arrière.", indice: "Le dieu qui dévore les heures." },
-    { id: "monika", nom: "Just Monika", mot: "monika", element: "Cœur", couleur: "#f387b4", desc: "Une présidente de club s'invite, et tout passe au vert émeraude.", indice: "Just…" },
-    { id: "surcharge", nom: "Surcharge de mana", mot: "↑ ↑ ↓ ↓ ← → ← → B A", element: "Mana", couleur: "#4fd8ff", mystere: true, desc: "Un cercle magique se charge puis explose.", indice: "Emplacement mystérieux." },
+    { id: "ignis", nom: "Ignis", mot: "ignis", element: "Feu", couleur: "#ff7a3d", desc: "Des explosions de flammes s'enchaînent au centre de l'écran.", indice: "Le feu, dans la langue des anciens.", demon: { nom: "Ignis Infernalis", element: "Feu infernal", couleur: "#ff2a2a", desc: "Des flammes noires et pourpres consument l'écran." } },
+    { id: "glacies", nom: "Glacies", mot: "glacies", element: "Glace", couleur: "#7fd6ff", desc: "L'écran gèle, se fissure puis vole en éclats.", indice: "Le contraire du feu, dans la même langue.", demon: { nom: "Glacies Abyssi", element: "Glace maudite", couleur: "#c4142b", desc: "Une glace couleur de sang gèle l'écran, puis vole en éclats." } },
+    { id: "arise", nom: "Arise", mot: "arise", element: "Ombre", couleur: "#a77bff", desc: "Déploie le Domaine du Monarque : tout passe au violet.", indice: "L'ordre qu'un monarque donne à ses ombres.", demon: { nom: "Legio", element: "Ombre", couleur: "#b3122e", desc: "Les ombres prennent la couleur du sang : tout le site passe au cramoisi." } },
+    { id: "fulgur", nom: "Fulgur", mot: "fulgur", element: "Foudre", couleur: "#ffd84d", desc: "Le curseur se charge, la foudre frappe, puis une décharge traverse la page.", indice: "La foudre, dans la langue des anciens.", demon: { nom: "Fulgur Nigrum", element: "Foudre noire", couleur: "#ff3b3b", desc: "Des éclairs noirs frappent, puis une décharge infernale traverse la page." } },
+    { id: "zephyr", nom: "Zephyr", mot: "zephyr", element: "Vent", couleur: "#8ff0c8", desc: "Une tornade aspire l'interface, la fait tourner puis la remet en place.", indice: "Un vent doux venu de l'ouest.", demon: { nom: "Turbo Inferni", element: "Vent de cendres", couleur: "#d2312f", desc: "Une tornade de cendres brûlantes aspire l'interface." } },
+    { id: "terra", nom: "Terra", mot: "terra", element: "Terre", couleur: "#e0a35c", desc: "Le sol se fissure et des rochers flottent autour du curseur.", indice: "La terre, dans la langue des anciens.", demon: { nom: "Terra Maledicta", element: "Terre maudite", couleur: "#9e1b1b", desc: "La terre maudite s'ouvre et des éclats d'obsidienne entourent le curseur." } },
+    { id: "umbra", nom: "Umbra", mot: "umbra", element: "Ombre", couleur: "#8b5cf6", desc: "Une ombre du curseur le suit, avec quelques secondes de retard.", indice: "Ce qui vous suit quand la lumière est derrière vous.", demon: { nom: "Umbra Daemonis", element: "Démon", couleur: "#e0112b", desc: "Un démon cornu marche dans vos pas." } },
+    { id: "overdrive", nom: "Overdrive", mot: "overdrive", element: "Technologie", couleur: "#39ff88", desc: "Le portfolio passe en mode cybernétique.", indice: "Pousser la machine au-delà de ses limites.", demon: { nom: "Corruptio", element: "Corruption", couleur: "#ff1744", desc: "Le système est corrompu : des runes rouges envahissent l'écran." } },
+    { id: "void", nom: "Void", mot: "void", element: "Néant", couleur: "#c084fc", desc: "Une faille aspire l'interface, qui revient dans une dimension alternative.", indice: "Le vide, dans la langue d'aujourd'hui.", demon: { nom: "Abyssus", element: "Abîme", couleur: "#ff2d55", desc: "Une faille vers les enfers aspire l'interface." } },
+    { id: "chronos", nom: "Chronos", mot: "chronos", element: "Temps", couleur: "#f5d68a", desc: "Le temps s'arrête, puis remonte en arrière.", indice: "Le dieu qui dévore les heures.", demon: { nom: "Hora Mortis", element: "Temps maudit", couleur: "#c9302c", desc: "L'horloge sonne l'heure maudite et remonte le temps." } },
+    { id: "monika", nom: "Just Monika", mot: "monika", element: "Cœur", couleur: "#f387b4", desc: "Une présidente de club s'invite, et tout passe au vert émeraude.", indice: "Just…", demon: { nom: "monika.chr", element: "Fichier corrompu", couleur: "#ff4d6d", desc: "Le fichier est corrompu… mais elle est toujours là." } },
+    { id: "surcharge", nom: "Surcharge de mana", mot: "↑ ↑ ↓ ↓ ← → ← → B A", element: "Mana", couleur: "#4fd8ff", mystere: true, desc: "Un cercle magique se charge puis explose.", indice: "Emplacement mystérieux.", demon: { nom: "Surcharge démoniaque", element: "Mana maudit", couleur: "#ff1f3d", desc: "Un cercle de sang se charge puis explose." } },
   ];
 
   // ------------------------------------------------------------------ sorts découverts (session)
   function lireDecouverts() {
     try { return JSON.parse(sessionStorage.getItem("grimoire")) || []; } catch (e) { return []; }
   }
+  // grimoire maudit (mot « diabolus ») : les sorts deviennent démoniaques
+  const estMaudit = () => racine.classList.contains("maudit");
+  try { if (sessionStorage.getItem("grimoire-maudit")) racine.classList.add("maudit"); } catch (e) { /* rien */ }
+  const vue = (s) => (estMaudit() && s.demon ? Object.assign({}, s, s.demon) : s);
+
   function decouvrir(id) {
     const sort = SORTS.find((s) => s.id === id);
     if (!sort) return;
@@ -48,7 +55,7 @@
     if (liste.includes(id)) return;
     liste.push(id);
     try { sessionStorage.setItem("grimoire", JSON.stringify(liste)); } catch (e) { /* stockage indisponible */ }
-    setTimeout(() => notifier(`Nouveau sort inscrit dans le grimoire : ${sort.nom} (${liste.length}/${SORTS.length}).`, "ombre"), 1200);
+    setTimeout(() => notifier(`Nouveau sort inscrit dans le grimoire : ${vue(sort).nom} (${liste.length}/${SORTS.length}).`, "ombre"), 1200);
   }
 
   // ------------------------------------------------------------------ outils communs
@@ -113,8 +120,11 @@
   // OVERDRIVE : mode cybernétique
   // ==================================================================
   const CARACTERES = "01アイウエオカキクケコサシスセソタチツテト<>/{}[]#$%&*+=ABCDEF";
+  const RUNES = "ᚠᚢᚦᚨᚱᚲᚷᚹᚺᚾᛁᛃᛇᛈᛉᛊᛏᛒᛖᛗᛚᛜᛞᛟ†✝⛧666";
   const overdrive = unique("overdrive", (fini) => {
     const DUREE = 9;
+    const maudit = estMaudit();
+    const JEU = maudit ? RUNES : CARACTERES;
     racine.classList.add("overdrive");
     const scan = document.createElement("div");
     scan.className = "overdrive-scan";
@@ -139,7 +149,7 @@
             const n = t.original.length;
             const net = Math.floor((versOriginal ? k : 1 - k) * n);
             t.el.textContent = t.original.slice(0, net) + Array.from({ length: n - net }, (_, i) =>
-              t.original[net + i] === " " ? " " : CARACTERES[(Math.random() * CARACTERES.length) | 0]).join("");
+              t.original[net + i] === " " ? " " : JEU[(Math.random() * JEU.length) | 0]).join("");
           }
           if (k < 1) requestAnimationFrame(pas); else ok();
         })();
@@ -148,7 +158,9 @@
     if (!reduit) brouiller(false, 250).then(() => brouiller(true, 900));
 
     // terminal
-    const lignes = ["> overdrive --engager", "[ OK ] noyau neural synchronisé", "[ OK ] interface cybernétique active", "[ !! ] surchauffe du processeur : 97 %", "[ .. ] refroidissement en cours", "> retour au mode normal"];
+    const lignes = maudit
+      ? ["> corruptio --invoquer", "[ ?? ] signature inconnue détectée", "[ !! ] le système ne répond plus", "[ !! ] quelque chose écrit à ma place", "[ .. ] purge en cours", "> il est encore là"]
+      : ["> overdrive --engager", "[ OK ] noyau neural synchronisé", "[ OK ] interface cybernétique active", "[ !! ] surchauffe du processeur : 97 %", "[ .. ] refroidissement en cours", "> retour au mode normal"];
     lignes.forEach((l, i) => setTimeout(() => {
       const p = document.createElement("p");
       hud.append(p);
@@ -169,7 +181,7 @@
     setTimeout(glitch, 600);
 
     // pluie de caractères
-    const [cv, ctx] = toile("overdrive-pluie");
+    const [cv, ctx] = toile("overdrive-pluie sort-overdrive");
     const L = cv.width, H = cv.height, pas = 20;
     const colonnes = [];
     for (let x = 0; x < L; x += pas * (leger() ? 2.2 : 1.1)) colonnes.push({ x, y: alea(-H, 0), v: alea(120, 380), n: (alea(8, 22)) | 0, car: [] });
@@ -181,7 +193,7 @@
         c.y += c.v * dt;
         if (c.y - c.n * pas > H) { c.y = alea(-200, 0); c.v = alea(120, 380); }
         for (let i = 0; i < c.n; i++) {
-          if (!c.car[i] || Math.random() < 0.04) c.car[i] = CARACTERES[(Math.random() * CARACTERES.length) | 0];
+          if (!c.car[i] || Math.random() < 0.04) c.car[i] = JEU[(Math.random() * JEU.length) | 0];
           const y = c.y - i * pas;
           if (y < -pas || y > H + pas) continue;
           const a = (i === 0 ? 0.95 : 0.55 * (1 - i / c.n)) * fondu * 0.6;
@@ -207,7 +219,7 @@
   const FLECHE = [[0, 0], [0, 17], [4.2, 13], [7.2, 20], [10, 18.8], [7.2, 12.2], [12.5, 12.2]];
   const umbra = unique("umbra", (fini) => {
     const DUREE = 13, RETARD = 1.6;
-    const [cv, ctx] = toile();
+    const [cv, ctx] = toile("sort-umbra");
     const histo = [];
     const debut = performance.now();
     const noter = () => histo.push({ t: (performance.now() - debut) / 1000, x: souris.x, y: souris.y });
@@ -277,6 +289,13 @@
       ctx.strokeStyle = "rgba(183, 148, 255, 0.9)";
       ctx.lineWidth = 1;
       ctx.stroke();
+      // cornes de démon (grimoire maudit)
+      if (estMaudit()) {
+        ctx.fillStyle = "#0b0614";
+        ctx.strokeStyle = "rgba(255, 60, 80, 0.9)";
+        ctx.beginPath(); ctx.moveTo(0.5, 3); ctx.quadraticCurveTo(-4, -2, -3, -7); ctx.quadraticCurveTo(1, -2, 3.5, 4); ctx.closePath(); ctx.fill(); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(5, 7); ctx.quadraticCurveTo(8, 0, 13, -1); ctx.quadraticCurveTo(10, 4, 7.5, 9); ctx.closePath(); ctx.fill(); ctx.stroke();
+      }
       // deux yeux rouges
       ctx.fillStyle = "#ff3b5c";
       ctx.fillRect(2.2, 7, 1.6, 1.6);
@@ -335,7 +354,7 @@
   }
   const fulgur = unique("fulgur", (fini) => {
     const DUREE = 6.4, DECHARGE = 4.3;
-    const [cv, ctx] = toile();
+    const [cv, ctx] = toile("sort-fulgur");
     const L = cv.width, H = cv.height;
     const frappes = [0.5, 1.3, 1.9, 2.4, 2.75, 3.05, 3.3, 3.5, 3.7, 3.85, 4.0].map((t) => ({ t, faite: false }));
     let actifs = [];
@@ -393,7 +412,7 @@
   // ==================================================================
   const zephyr = unique("zephyr", (fini) => {
     const DUREE = 5.6;
-    const [cv, ctx] = toile();
+    const [cv, ctx] = toile("sort-zephyr");
     const L = cv.width, H = cv.height, cx = L / 2, cy = H / 2;
     const bas = cy + H * 0.36, haut = cy - H * 0.42;
     const grains = [];
@@ -466,7 +485,7 @@
   }
   const terra = unique("terra", (fini) => {
     const DUREE = 9.5;
-    const [cv, ctx] = toile();
+    const [cv, ctx] = toile("sort-terra");
     const L = cv.width, H = cv.height;
     // fissures pré-calculées (segments avec date d'apparition)
     const segs = [];
@@ -563,7 +582,7 @@
     const basculer = () => window.EasterEggs && window.EasterEggs.basculerTheme && window.EasterEggs.basculerTheme("neant");
     if (reduit) { basculer(); notifier(versNeant ? "Vous avez basculé dans une autre dimension." : "Retour dans votre dimension."); fini(); return; }
     const DUREE = 5.2, BASCULE = 2.7;
-    const [cv, ctx] = toile("void-canvas");
+    const [cv, ctx] = toile("void-canvas sort-void");
     const L = cv.width, H = cv.height, cx = L / 2, cy = H / 2;
     const blocs = [...document.querySelectorAll("body > .entete, body > main, body > .pied, #mana")].map((el) => {
       const r = el.getBoundingClientRect();
@@ -643,7 +662,7 @@
     const DUREE = 6.2;
     racine.classList.add("chronos");
     if (window.Magie && window.Magie.geler) window.Magie.geler(true);
-    const [cv, ctx] = toile();
+    const [cv, ctx] = toile("sort-chronos");
     const L = cv.width, H = cv.height, cx = L / 2, cy = H / 2, R = Math.min(L, H) * 0.32;
     const scrollDepart = window.scrollY;
     const maintenant = new Date();
@@ -731,21 +750,38 @@
   });
 
   // ==================================================================
-  // GRIMOIRE
+  // GRIMOIRE : trèfle à quatre feuilles… ou à cinq
   // ==================================================================
-  const EMBLEME = `<svg viewBox="0 0 120 120" aria-hidden="true">
-    <circle cx="60" cy="60" r="54" fill="none" stroke="currentColor" stroke-width="2"/>
-    <circle cx="60" cy="60" r="46" fill="none" stroke="currentColor" stroke-width="1" stroke-dasharray="2 4"/>
-    <path d="M60 14 L71 47 L106 47 L78 67 L89 100 L60 80 L31 100 L42 67 L14 47 L49 47 Z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>
-    <circle cx="60" cy="60" r="12" fill="currentColor" opacity="0.85"/>
+  // Une feuille en forme de cœur, pointe au centre du trèfle (60, 60)
+  const FEUILLE = "M60 60 C49 52 36 43 39 30 C42 19 55 18 60 29 C65 18 78 19 81 30 C84 43 71 52 60 60 Z";
+  const ANGLES_4 = [0, 90, 180, 270, 315];
+  const ANGLES_5 = [0, 72, 144, 216, 288];
+  function trefle(cinq) {
+    const feuilles = [0, 1, 2, 3, 4].map((i) => {
+      const a = (cinq ? ANGLES_5 : ANGLES_4)[i];
+      const ech = i === 4 && !cinq ? 0 : 1;
+      return `<path class="feuille${i === 4 ? " cinquieme" : ""}" d="${FEUILLE}" style="transform: rotate(${a}deg) scale(${ech})"/>`;
+    }).join("");
+    return `<svg class="trefle" viewBox="0 0 120 120" aria-hidden="true">
+      <circle cx="60" cy="60" r="57" class="trefle-cercle"/>
+      <circle cx="60" cy="60" r="51" class="trefle-cercle fin"/>
+      <path class="trefle-tige" d="M60 60 C66 78 72 90 84 100"/>
+      ${feuilles}
+      <circle cx="60" cy="60" r="4.5" class="trefle-coeur"/>
+    </svg>`;
+  }
+  // fissures de la couverture maudite (dessinées pendant l'éveil)
+  const FISSURES = `<svg class="grimoire-fissures" viewBox="0 0 100 140" preserveAspectRatio="none" aria-hidden="true">
+    <path d="M50 70 L44 58 L47 46 L40 33 L43 20 L37 6"/><path d="M50 70 L58 80 L55 92 L63 104 L60 118 L66 136"/>
+    <path d="M50 70 L36 74 L28 70 L16 77 L4 74"/><path d="M50 70 L64 66 L73 70 L86 62 L98 66"/>
+    <path d="M43 46 L32 42 L24 46"/><path d="M58 80 L70 86 L76 96"/><path d="M28 70 L24 82 L14 90"/>
   </svg>`;
 
-  function ficheSort(s, connu) {
+  function ficheSort(base, connu) {
+    const s = vue(base);
     const li = document.createElement("li");
     li.className = "sort-entree" + (connu ? "" : " verrou") + (s.mystere && !connu ? " mystere" : "");
     li.style.setProperty("--sort", s.couleur);
-    const nom = s.mystere && !connu ? "???" : s.nom;
-    const sceau = connu ? s.nom[0] : s.mystere ? "?" : "🔒";
     li.innerHTML = `
       <span class="sort-sceau" aria-hidden="true"></span>
       <div class="sort-texte">
@@ -753,9 +789,10 @@
         <p class="sort-statut"></p>
         <p class="sort-desc"></p>
       </div>`;
-    li.querySelector(".sort-sceau").textContent = sceau;
-    li.querySelector(".sort-nom").textContent = nom;
-    li.querySelector(".sort-element").textContent = connu || !s.mystere ? s.element : "";
+    li.querySelector(".sort-sceau").textContent = connu ? s.nom[0].toUpperCase() : s.mystere ? "?" : "🔒";
+    li.querySelector(".sort-nom").textContent = connu ? s.nom : "???";
+    const el = li.querySelector(".sort-element");
+    if (connu || !s.mystere) el.textContent = s.element; else el.remove();
     li.querySelector(".sort-statut").textContent = connu ? `Incantation : ${s.mot}` : s.mystere ? "Emplacement mystérieux" : "Sort inconnu";
     li.querySelector(".sort-desc").textContent = connu ? s.desc : s.mystere ? "Certains sorts ne se prononcent pas…" : s.indice;
     if (connu) {
@@ -770,23 +807,24 @@
   }
 
   let grimoire = null;
-  function ouvrirGrimoire() {
-    if (grimoire) return;
+  /** Construit le grimoire. eveil = true : couverture seule, en attente de l'éveil du démon. */
+  function construireGrimoire({ maudit, eveil }) {
     const connus = lireDecouverts();
     const total = SORTS.length, n = SORTS.filter((s) => connus.includes(s.id)).length;
     const fond = document.createElement("div");
-    fond.className = "grimoire-fond";
+    fond.className = "grimoire-fond" + (maudit ? " maudit" : "");
     const livre = document.createElement("div");
-    livre.className = "grimoire" + (reduit ? " sans-anim" : "");
+    livre.className = "grimoire" + (maudit ? " maudit" : "") + (reduit ? " sans-anim" : "") + (eveil ? " eveil" : " ouvre");
     livre.setAttribute("role", "dialog");
     livre.setAttribute("aria-modal", "true");
-    livre.setAttribute("aria-label", "Grimoire des sorts");
+    livre.setAttribute("aria-label", maudit ? "Grimoire maudit" : "Grimoire à quatre feuilles");
     livre.innerHTML = `
+      <div class="grimoire-aura" aria-hidden="true"></div>
       <div class="grimoire-pages">
         <section class="grimoire-page gauche">
           <header class="grimoire-tete">
-            <p class="grimoire-sur">Grimoire</p>
-            <h2>Sorts découverts</h2>
+            <p class="grimoire-sur"></p>
+            <h2></h2>
             <div class="grimoire-jauge"><span style="width:${(n / total) * 100}%"></span></div>
             <p class="grimoire-compte">${n} / ${total}${n === total ? " — grimoire complet !" : ""}</p>
           </header>
@@ -795,21 +833,37 @@
         <section class="grimoire-page droite"><ul class="grimoire-liste"></ul></section>
       </div>
       <div class="grimoire-couverture" aria-hidden="true">
-        <div class="grimoire-embleme">${EMBLEME}</div>
-        <p class="grimoire-titre">Grimoire</p>
-        <p class="grimoire-sous-titre">${n} / ${total} sorts</p>
+        ${FISSURES}
+        <div class="grimoire-embleme">${trefle(maudit)}</div>
+        <p class="grimoire-titre"></p>
+        <p class="grimoire-sous-titre"></p>
       </div>
       <button type="button" class="grimoire-fermer" aria-label="Fermer le grimoire">✕</button>`;
+    remplirTextes(livre, maudit, n, total);
     const [g, d] = livre.querySelectorAll(".grimoire-liste");
     const moitie = Math.ceil(SORTS.length / 2) - 1; // la page de gauche a aussi l'en-tête
     SORTS.forEach((s, i) => (i < moitie ? g : d).append(ficheSort(s, connus.includes(s.id))));
-    document.body.append(fond, livre);
-    grimoire = { fond, livre };
-    fond.addEventListener("click", fermerGrimoire);
-    livre.querySelector(".grimoire-fermer").addEventListener("click", fermerGrimoire);
+    return { fond, livre };
+  }
+  function remplirTextes(livre, maudit, n, total) {
+    livre.querySelector(".grimoire-sur").textContent = maudit ? "Grimoire maudit" : "Grimoire à quatre feuilles";
+    livre.querySelector(".grimoire-tete h2").textContent = maudit ? "Sorts démoniaques" : "Sorts découverts";
+    livre.querySelector(".grimoire-titre").textContent = maudit ? "Grimoire" : "Grimoire";
+    livre.querySelector(".grimoire-sous-titre").textContent = maudit ? "Cinquième feuille" : `${n} / ${total} sorts`;
+  }
+  function afficherGrimoire(g) {
+    document.body.append(g.fond, g.livre);
+    grimoire = g;
+    g.fond.addEventListener("click", fermerGrimoire);
+    g.livre.querySelector(".grimoire-fermer").addEventListener("click", fermerGrimoire);
     document.addEventListener("keydown", echapGrimoire);
-    livre.querySelector(".grimoire-fermer").focus({ preventScroll: true });
-    if (window.Magie && !reduit) setTimeout(() => window.Magie.explosion(window.innerWidth / 2, window.innerHeight / 2, 40, ["violet", "blanc", "cyan"], 8), 500);
+    g.livre.querySelector(".grimoire-fermer").focus({ preventScroll: true });
+  }
+  function ouvrirGrimoire() {
+    if (grimoire) return;
+    const maudit = estMaudit();
+    afficherGrimoire(construireGrimoire({ maudit, eveil: false }));
+    if (window.Magie && !reduit) setTimeout(() => window.Magie.explosion(window.innerWidth / 2, window.innerHeight / 2, 40, maudit ? ["sang", "braise"] : ["or", "blanc", "etincelle"], 8), 500);
   }
   function echapGrimoire(e) { if (e.key === "Escape") fermerGrimoire(); }
   function fermerGrimoire() {
@@ -822,14 +876,106 @@
     setTimeout(() => { livre.remove(); fond.remove(); }, reduit ? 0 : 420);
   }
 
+  // ------------------------------------------------------------------ « diabolus » : la cinquième feuille
+  // Espérance, Foi, Charité, Chance… et dans la cinquième feuille, le démon.
+  let eveilEnCours = false;
+  function diabolus() {
+    if (eveilEnCours) return;
+    if (estMaudit()) {
+      // le démon retourne dans son grimoire
+      racine.classList.remove("maudit");
+      try { sessionStorage.removeItem("grimoire-maudit"); } catch (e) { /* rien */ }
+      if (racine.classList.contains("enfer") && window.EasterEggs) window.EasterEggs.basculerTheme("enfer");
+      fermerGrimoire();
+      if (window.Magie && !reduit) window.Magie.explosion(window.innerWidth / 2, window.innerHeight / 2, 50, ["or", "blanc"], 9);
+      notifier("La cinquième feuille se referme. Le grimoire retrouve ses quatre feuilles.");
+      return;
+    }
+    eveilEnCours = true;
+    fermerGrimoire();
+    const g = construireGrimoire({ maudit: false, eveil: true });
+    afficherGrimoire(g);
+    const { livre, fond } = g;
+    const texte = document.createElement("p");
+    texte.className = "grimoire-murmure";
+    livre.append(texte);
+    const phrases = ["Espérance.", "Foi.", "Charité.", "Chance.", "Et dans la cinquième feuille…"];
+    const etapes = reduit
+      ? [[0, () => {}], [300, devenirMaudit], [600, ouvrir], [700, terminer]]
+      : [
+        [600, () => { livre.classList.add("trouble"); fond.classList.add("assombri"); }],
+        ...phrases.map((p, i) => [700 + i * 650, () => { texte.textContent = p; texte.classList.remove("apparait"); void texte.offsetWidth; texte.classList.add("apparait"); }]),
+        [3300, () => { livre.classList.add("pousse"); trembler(1200); pousserFeuille(livre); }],
+        [4700, devenirMaudit],
+        [5900, ouvrir],
+        [7300, terminer],
+      ];
+    function devenirMaudit() {
+      racine.classList.add("maudit");
+      try { sessionStorage.setItem("grimoire-maudit", "1"); } catch (e) { /* rien */ }
+      livre.classList.add("maudit");
+      fond.classList.add("maudit");
+      texte.textContent = "…réside le démon.";
+      texte.classList.add("demon");
+      if (window.Magie && !reduit) {
+        window.Magie.onde(window.innerWidth / 2, window.innerHeight / 2, "sang");
+        window.Magie.explosion(window.innerWidth / 2, window.innerHeight / 2, 80, ["sang", "braise"], 12);
+      }
+      trembler(700);
+      const connus = lireDecouverts();
+      remplirTextes(livre, true, SORTS.filter((s) => connus.includes(s.id)).length, SORTS.length);
+      const [gauche, droite] = livre.querySelectorAll(".grimoire-liste");
+      gauche.innerHTML = ""; droite.innerHTML = "";
+      const moitie = Math.ceil(SORTS.length / 2) - 1;
+      SORTS.forEach((s, i) => (i < moitie ? gauche : droite).append(ficheSort(s, connus.includes(s.id))));
+    }
+    function ouvrir() { texte.classList.add("sortie"); livre.classList.remove("eveil", "trouble", "pousse"); livre.classList.add("ouvre"); }
+    function terminer() { texte.remove(); eveilEnCours = false; notifier("Le grimoire est devenu maudit : tous les sorts sont démoniaques. Retapez « diabolus » pour le refermer.", "ombre"); }
+    etapes.forEach(([t, f]) => setTimeout(f, t));
+  }
+  function pousserFeuille(livre) {
+    const feuilles = livre.querySelectorAll(".trefle .feuille");
+    feuilles.forEach((f, i) => { f.style.transform = `rotate(${ANGLES_5[i]}deg) scale(1)`; });
+  }
+
+  // ------------------------------------------------------------------ bannière des sorts démoniaques
+  function banniere(nom) {
+    const b = document.createElement("div");
+    b.className = "banniere-demon";
+    b.setAttribute("aria-hidden", "true");
+    b.textContent = nom;
+    document.body.append(b);
+    setTimeout(() => b.remove(), 2200);
+  }
+
+  // Legio : la version démoniaque de « arise »
+  function legio() {
+    const eggs = window.EasterEggs;
+    if (!eggs || !eggs.basculerTheme) return;
+    if (eggs.basculerTheme("enfer")) {
+      const ecran = document.createElement("div");
+      ecran.className = "arise enfer";
+      ecran.innerHTML = "<span>LEGIO</span>";
+      document.body.append(ecran);
+      setTimeout(() => ecran.remove(), 2600);
+      notifier("Les ombres prennent la couleur du sang.", "ombre");
+    } else {
+      notifier("Le sang se retire des ombres.");
+    }
+  }
+
   // ------------------------------------------------------------------ point d'entrée
   const ACTIONS = { overdrive, umbra, fulgur, zephyr, terra, void: voidSort, chronos };
   function lancerSort(id) {
+    const sort = SORTS.find((s) => s.id === id);
+    const maudit = estMaudit();
+    if (maudit && sort && sort.demon && id !== "arise") banniere(sort.demon.nom);
+    if (maudit && id === "arise") { legio(); decouvrir(id); return true; }
     if (ACTIONS[id]) { ACTIONS[id](); decouvrir(id); return true; }
     const anciens = { ignis: "ignis", glacies: "glacies", arise: "domaine", monika: "monika", surcharge: "surcharge" };
     if (anciens[id] && window.EasterEggs && window.EasterEggs[anciens[id]]) { window.EasterEggs[anciens[id]](); decouvrir(id); return true; }
     return false;
   }
 
-  window.Sorts = { lancer: lancerSort, decouvrir, ouvrirGrimoire, liste: SORTS };
+  window.Sorts = { lancer: lancerSort, decouvrir, ouvrirGrimoire, diabolus, liste: SORTS };
 })();

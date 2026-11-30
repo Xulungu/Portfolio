@@ -35,11 +35,14 @@
     flamme: [255, 150, 40],
     braise: [255, 70, 20],
     etincelle: [255, 225, 120],
+    or: [255, 214, 120],
+    sang: [220, 20, 40],
   };
   // Thèmes des easter eggs : les lueurs bleues changent de couleur
   const TEINTES = {
     monarque: { cyan: "violet", bleu: "violetFonce", blanc: "lavande" },
     monika: { cyan: "emeraude", bleu: "emeraudeFonce", blanc: "menthe", violet: "emeraude" },
+    enfer: { cyan: "braise", bleu: "sang", blanc: "flamme", violet: "sang" },
   };
   let teinte = null;
 
