@@ -89,7 +89,7 @@ Chaque grimoire refuse les sorts de l'autre.
 | Mot | Effet |
 |---|---|
 | `spellbook` | ouvre le grimoire : les sorts découverts, les autres restent verrouillés en « ??? » |
-| `diabolus` | une cinquième feuille pousse : le grimoire devient maudit (retaper pour le refermer) |
+| `diabolus` | une cinquième feuille pousse : le grimoire devient maudit. Retapé en mode maudit : une bénédiction fait flétrir la cinquième feuille et le grimoire retrouve ses quatre feuilles |
 
 Les mots se règlent dans `assets/js/interface.js` (liste `MOTS`). Les effets sont dans `assets/js/ignis.js`,
 `assets/js/glacies.js`, `assets/js/sorts.js` (sorts, grimoire : listes `SORTS` et `DEMONS`) et `assets/js/demons.js`.

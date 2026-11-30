@@ -1109,7 +1109,7 @@ html.neant img, html.neant video, html.neant canvas, html.neant .sprite-anime, h
 .grimoire-sous-titre { margin: 0; font: 600 14px var(--ui); letter-spacing: 3px; text-transform: uppercase; color: color-mix(in srgb, var(--or-vieux) 70%, #555); }
 
 /* le trèfle */
-.grimoire-embleme { width: 190px; height: 190px; filter: drop-shadow(0 0 14px rgba(var(--aura), 0.75)); animation: trefle-flotte 4s ease-in-out infinite; }
+.grimoire-embleme { position: relative; width: 190px; height: 190px; filter: drop-shadow(0 0 14px rgba(var(--aura), 0.75)); animation: trefle-flotte 4s ease-in-out infinite; }
 @keyframes trefle-flotte { 50% { transform: translateY(-5px) scale(1.02); } }
 .trefle { width: 100%; height: 100%; overflow: visible; }
 .trefle-cercle { fill: none; stroke: var(--or-vieux); stroke-width: 1.6; transition: stroke 1s; }
@@ -1126,6 +1126,27 @@ html.neant img, html.neant video, html.neant canvas, html.neant .sprite-anime, h
 .grimoire.maudit .trefle-coeur { fill: #ff2a3d; }
 .grimoire.pousse .trefle .cinquieme { transition-duration: 1.6s; transition-delay: 0.15s; }
 .grimoire.maudit .grimoire-embleme { filter: drop-shadow(0 0 10px rgba(255, 30, 50, 0.9)) drop-shadow(0 0 30px rgba(120, 0, 15, 0.8)); }
+
+/* bénédiction : retour aux quatre feuilles */
+.grimoire-fond.beni-debut { background: radial-gradient(circle at 50% 30%, rgba(120, 90, 20, 0.55), rgba(0, 0, 0, 0.94)); }
+.grimoire-fond.beni { background: radial-gradient(circle at 50% 40%, rgba(150, 120, 40, 0.55), rgba(0, 0, 0, 0.9)); }
+.grimoire-rayon {
+  position: absolute; z-index: 3; left: 50%; top: -60vh; width: 240px; height: calc(60vh + 75%); translate: -50% 0; pointer-events: none;
+  background: linear-gradient(180deg, rgba(255, 245, 210, 0), rgba(255, 240, 190, 0.35) 45%, rgba(255, 250, 225, 0.7));
+  -webkit-mask: linear-gradient(90deg, transparent, #000 30%, #000 70%, transparent); mask: linear-gradient(90deg, transparent, #000 30%, #000 70%, transparent);
+  mix-blend-mode: screen; filter: blur(6px); opacity: 0; transform: scaleY(0); transform-origin: top;
+}
+.grimoire.benediction .grimoire-rayon { transition: opacity 1.2s ease, transform 1.4s cubic-bezier(0.2, 0.8, 0.2, 1); opacity: 1; transform: none; animation: rayon-vibre 2s ease-in-out 1.4s infinite; }
+.grimoire-rayon.sortie { transition: opacity 1s ease; opacity: 0 !important; }
+@keyframes rayon-vibre { 50% { opacity: 0.75; } }
+.grimoire.benediction .grimoire-couverture::before, .grimoire.benediction .grimoire-couverture::after { border-color: #ffe9a8; }
+.grimoire.fletrit .trefle .cinquieme { fill: #4a4038 !important; stroke: #9c8f7a !important; opacity: 0; transition: transform 1.8s ease-in, fill 0.5s ease, stroke 0.5s ease, opacity 1.6s ease-in 0.3s; }
+.grimoire.purifie .grimoire-embleme { animation: trefle-flotte 4s ease-in-out infinite, trefle-beni 1.2s ease-out 1; }
+@keyframes trefle-beni { 0% { filter: drop-shadow(0 0 40px #fff) drop-shadow(0 0 80px #ffe08a) brightness(2); } }
+.cendre { position: absolute; width: 4px; height: 4px; border-radius: 1px; background: #6f655a; box-shadow: 0 0 4px rgba(255, 200, 120, 0.6); animation: cendre 1.8s ease-in forwards; opacity: 0; }
+@keyframes cendre { 0% { opacity: 1; transform: none; } 100% { opacity: 0; transform: translate(var(--derive), 120px) rotate(200deg); } }
+.grimoire-murmure.beni { color: #fff3c4; text-shadow: 0 0 12px rgba(255, 230, 150, 0.9), 0 0 30px rgba(255, 210, 100, 0.6); }
+.grimoire-fissures { transition: opacity 1s ease; }
 
 /* fissures rouges de la couverture maudite */
 .grimoire-fissures { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; opacity: 0; }

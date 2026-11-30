@@ -884,16 +884,7 @@
   let eveilEnCours = false;
   function diabolus() {
     if (eveilEnCours) return;
-    if (estMaudit()) {
-      // le démon retourne dans son grimoire
-      racine.classList.remove("maudit");
-      try { sessionStorage.removeItem("grimoire-maudit"); } catch (e) { /* rien */ }
-      if (racine.classList.contains("enfer") && window.EasterEggs) window.EasterEggs.basculerTheme("enfer");
-      fermerGrimoire();
-      if (window.Magie && !reduit) window.Magie.explosion(window.innerWidth / 2, window.innerHeight / 2, 50, ["or", "blanc"], 9);
-      notifier("La cinquième feuille se referme. Le grimoire retrouve ses quatre feuilles.");
-      return;
-    }
+    if (estMaudit()) { benediction(); return; }
     eveilEnCours = true;
     fermerGrimoire();
     const g = construireGrimoire({ maudit: false, eveil: true });
@@ -938,6 +929,89 @@
     function terminer() { texte.remove(); eveilEnCours = false; notifier("Le grimoire est devenu maudit : seuls les sorts démoniaques répondent désormais. Retapez « diabolus » pour le refermer.", "ombre"); }
     etapes.forEach(([t, f]) => setTimeout(f, t));
   }
+  // ------------------------------------------------------------------ « diabolus » retapé : la bénédiction
+  // Une lumière descend sur le grimoire maudit, la cinquième feuille se flétrit et tombe en cendres,
+  // les quatre autres reprennent leur place et leur couleur d'or.
+  function benediction() {
+    eveilEnCours = true;
+    fermerGrimoire();
+    const g = construireGrimoire({ maudit: true, eveil: true });
+    afficherGrimoire(g);
+    const { livre, fond } = g;
+    const texte = document.createElement("p");
+    texte.className = "grimoire-murmure demon";
+    texte.textContent = "…réside le démon.";
+    const rayon = document.createElement("div");
+    rayon.className = "grimoire-rayon";
+    rayon.setAttribute("aria-hidden", "true");
+    livre.append(rayon, texte);
+    const dire = (phrase, classe = "") => {
+      texte.className = "grimoire-murmure " + classe;
+      texte.textContent = phrase;
+      void texte.offsetWidth;
+      texte.classList.add("apparait");
+    };
+    const feuilles = () => livre.querySelectorAll(".trefle .feuille");
+    function fletrir() {
+      livre.classList.add("fletrit");
+      const cinquieme = livre.querySelector(".trefle .cinquieme");
+      if (cinquieme) cinquieme.style.transform = `rotate(${ANGLES_5[4] + 40}deg) scale(0)`;
+      // cendres qui tombent de la feuille
+      const embleme = livre.querySelector(".grimoire-embleme");
+      for (let i = 0; i < 16; i++) {
+        const c = document.createElement("span");
+        c.className = "cendre";
+        c.style.left = `${alea(15, 55)}%`;
+        c.style.top = `${alea(55, 80)}%`;
+        c.style.animationDelay = `${alea(0, 0.9)}s`;
+        c.style.setProperty("--derive", `${alea(-40, 40)}px`);
+        embleme.append(c);
+      }
+    }
+    function replacer() {
+      livre.classList.remove("maudit");
+      fond.classList.remove("maudit");
+      feuilles().forEach((f, i) => { if (i < 4) f.style.transform = `rotate(${ANGLES_4[i]}deg) scale(1)`; });
+    }
+    function purifier() {
+      racine.classList.remove("maudit");
+      try { sessionStorage.removeItem("grimoire-maudit"); } catch (e) { /* rien */ }
+      if (racine.classList.contains("enfer") && window.EasterEggs) window.EasterEggs.basculerTheme("enfer");
+      livre.classList.add("purifie");
+      fond.classList.remove("assombri");
+      fond.classList.add("beni");
+      dire("Le grimoire retrouve ses quatre feuilles.", "beni");
+      if (window.Magie && !reduit) {
+        window.Magie.onde(window.innerWidth / 2, window.innerHeight / 2, "or");
+        window.Magie.explosion(window.innerWidth / 2, window.innerHeight / 2, 70, ["or", "blanc", "etincelle"], 11);
+      }
+      // les pages redeviennent celles du grimoire à quatre feuilles
+      const connus = lireDecouverts();
+      const n = SORTS.filter((s) => connus.includes(s.id)).length;
+      remplirTextes(livre, false, n, SORTS.length);
+      livre.querySelector(".grimoire-compte").textContent = `${n} / ${SORTS.length}`;
+      livre.querySelector(".grimoire-jauge span").style.width = `${(n / SORTS.length) * 100}%`;
+      const [gauche, droite] = livre.querySelectorAll(".grimoire-liste");
+      gauche.innerHTML = ""; droite.innerHTML = "";
+      const moitie = Math.ceil(SORTS.length / 2) - 1;
+      SORTS.forEach((s, i) => (i < moitie ? gauche : droite).append(ficheSort(s, connus.includes(s.id))));
+    }
+    function ouvrir() { texte.classList.add("sortie"); rayon.classList.add("sortie"); livre.classList.remove("eveil", "benediction", "fletrit"); livre.classList.add("ouvre"); }
+    function terminer() { texte.remove(); rayon.remove(); eveilEnCours = false; notifier("La cinquième feuille s'est flétrie : le grimoire à quatre feuilles est de retour."); }
+    const etapes = reduit
+      ? [[200, fletrir], [300, replacer], [400, purifier], [700, ouvrir], [800, terminer]]
+      : [
+        [500, () => { livre.classList.add("benediction"); fond.classList.add("beni-debut"); dire("Que la lumière descende sur ce grimoire…", "beni"); }],
+        [2000, () => dire("Espérance. Foi. Charité. Chance.", "beni")],
+        [2700, () => { fletrir(); dire("La cinquième feuille se flétrit…", "beni"); }],
+        [4300, replacer],
+        [5400, purifier],
+        [6700, ouvrir],
+        [8100, terminer],
+      ];
+    etapes.forEach(([t, f]) => setTimeout(f, t));
+  }
+
   function pousserFeuille(livre) {
     const feuilles = livre.querySelectorAll(".trefle .feuille");
     feuilles.forEach((f, i) => { f.style.transform = `rotate(${ANGLES_5[i]}deg) scale(1)`; });
