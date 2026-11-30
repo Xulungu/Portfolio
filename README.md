@@ -55,9 +55,10 @@ Taper au clavier, n'importe où sur le site (hors formulaire) :
 - `arise` : tout le site passe au violet (retaper pour revenir au bleu) ;
 - `monika` : boîte de dialogue « Just Monika » et thème vert émeraude ;
 - `ignis` : explosions de flammes en chaîne ;
+- `glacies` : l'écran gèle, se fissure puis vole en éclats ;
 - code Konami (↑ ↑ ↓ ↓ ← → ← → B A) : surcharge de mana.
 
-Les mots se règlent dans `assets/js/interface.js` (cherche `endsWith(`), le feu dans `assets/js/ignis.js`.
+Les mots se règlent dans `assets/js/interface.js` (cherche `endsWith(`), le feu dans `assets/js/ignis.js`, la glace dans `assets/js/glacies.js`.
 
 ## Données et cookies
 

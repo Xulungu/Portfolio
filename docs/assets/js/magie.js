@@ -197,7 +197,11 @@
     }, 40);
   }
 
-  window.Magie = { explosion, onde, ombres, theme, charge };
+  // geler(true) fige les particules à l'écran (easter egg « glacies »)
+  let fige = false;
+  function geler(etat) { fige = !!etat; }
+
+  window.Magie = { explosion, onde, ombres, theme, charge, geler };
 
   // ------------------------------------------------------------------ entrées
   if (pointeurFin && !reduit) {
@@ -249,6 +253,7 @@
   function image(t) {
     if (document.hidden) { boucleActive = false; return; }
     requestAnimationFrame(image);
+    if (fige) { tempsPrecedent = t; return; } // l'image reste telle quelle
     // mode léger : 30 images par seconde suffisent pour des particules qui flottent
     if (leger && t - tempsPrecedent < 30) return;
     const dt = Math.min((t - tempsPrecedent) / 16.67, 3);

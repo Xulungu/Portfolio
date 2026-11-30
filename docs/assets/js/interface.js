@@ -449,6 +449,11 @@
       if (window.Ignis) window.Ignis.lancer();
     }
 
+    // Glacies : l'écran gèle puis vole en éclats (moteur dans assets/js/glacies.js)
+    function glacies() {
+      if (window.Glacies) window.Glacies.lancer();
+    }
+
     // Surcharge de mana (code Konami) -------------------------------------
     // Un cercle magique apparaît, tourne de plus en plus vite pendant que le mana converge vers lui,
     // puis il explose : onde de choc, tremblement de l'écran et pluie d'étincelles.
@@ -505,13 +510,14 @@
       if (konami.join() === KONAMI.join()) { konami = []; surcharge(); return; }
 
       if (e.key.length !== 1) return;
-      saisie = (saisie + e.key.toLowerCase()).slice(-6);
+      saisie = (saisie + e.key.toLowerCase()).slice(-7);
       if (saisie.endsWith("arise")) { saisie = ""; domaine(); }
       else if (saisie.endsWith("monika")) { saisie = ""; monika(); }
       else if (saisie.endsWith("ignis")) { saisie = ""; ignis(); }
+      else if (saisie.endsWith("glacies")) { saisie = ""; glacies(); }
     });
 
-    window.EasterEggs = { domaine, monika, surcharge, ignis };
+    window.EasterEggs = { domaine, monika, surcharge, ignis, glacies };
 
     // Un indice pour les curieux qui ouvrent la console
     console.log("%c✦ Ce site cache quelques secrets… essaie de taper certains mots au clavier.", "color:#4fd8ff;font-size:14px;font-weight:bold");

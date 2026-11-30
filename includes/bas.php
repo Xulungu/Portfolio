@@ -22,5 +22,6 @@
 <script src="<?= e(ressource('assets/js/interface.js')) ?>" defer></script>
 <script src="<?= e(ressource('assets/js/contact.js')) ?>" defer></script>
 <script src="<?= e(ressource('assets/js/ignis.js')) ?>" defer></script>
+<script src="<?= e(ressource('assets/js/glacies.js')) ?>" defer></script>
 </body>
 </html>
