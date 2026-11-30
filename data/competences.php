@@ -27,6 +27,7 @@ const AC_LIBELLES = [
     'AC24.03' => 'Restituer des données par la programmation',
     'AC15.01' => 'Comprendre les besoins',
     'AC15.02' => 'Utiliser des outils de gestion',
+    'AC15.03' => 'Identifier les phases d\'un cycle de développement',
     'AC25.02' => 'Formaliser les besoins du client et de l\'utilisateur',
     'AC16.03' => 'Comprendre les rôles en équipe',
     'AC16.04' => 'Travailler en équipe',
@@ -71,7 +72,7 @@ const COMPETENCES = [
         'rune'    => '◎',
         'element' => 'ombre',
         'resume'  => 'Organisation, planification, suivi des étapes.',
-        'ac'      => ['AC15.01', 'AC15.02', 'AC25.02'],
+        'ac'      => ['AC15.01', 'AC15.02', 'AC15.03', 'AC25.02'],
         'autres_preuves' => [],
     ],
     'C6' => [
