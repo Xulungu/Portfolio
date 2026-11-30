@@ -7,6 +7,12 @@
      sans           -> un combat d'os : l'âme suit la souris et doit les éviter
      toby           -> un petit chien blanc traverse la page et vole le titre
      spamton        -> des publicités [[Incroyables]] envahissent l'écran
+     chara          -> l'écran rougit, quelqu'un prend la parole, puis tranche la page
+     flowey         -> des « grains d'amitié » encerclent le curseur
+     temmie         -> les titres sont « temmifiés »
+     papyrus        -> tout le site passe en police Papyrus
+     jevil          -> le chaos : la page tourne, des cartes volent
+     mettaton       -> show télévisé : projecteurs, confettis, audience
    ========================================================================== */
 (function () {
   "use strict";
@@ -326,5 +332,251 @@
     }, DUREE);
   });
 
-  window.Sorts.enregistrerAilleurs({ gaster, determination, sans, toby, spamton });
+  // ==================================================================
+  // CHARA : quelqu'un d'autre prend le contrôle
+  // ==================================================================
+  const chara = unique("chara", (fini) => {
+    policePixel();
+    const DUREE = 8.5;
+    const [cv, ctx] = toile("sort-chara");
+    const L = cv.width, H = cv.height;
+    const lignes = [[0.8, "* Salut."], [2.4, "* Tu croyais vraiment contrôler ce portfolio ?"], [4.6, "* Laisse-moi faire."]];
+    const coupes = [5.6, 6.0, 6.35].map((t, i) => ({ t, a: -0.6 + i * 0.55 + alea(-0.15, 0.15), y: H * (0.35 + i * 0.15) }));
+    boucle((t) => {
+      ctx.clearRect(0, 0, L, H);
+      const voile = lisse(t / 0.8) * (1 - lisse((t - (DUREE - 0.8)) / 0.8));
+      ctx.fillStyle = `rgba(25, 0, 4, ${0.9 * voile})`;
+      ctx.fillRect(0, 0, L, H);
+      // texte tapé lentement, rouge et un peu tremblant
+      ctx.font = `${Math.round(Math.min(L / 22, 44))}px 'VT323', monospace`;
+      ctx.textAlign = "center"; ctx.textBaseline = "middle";
+      let y = H / 2 - 60;
+      for (const [t0, l] of lignes) {
+        if (t < t0) continue;
+        const n = Math.min(l.length, Math.floor((t - t0) * 16));
+        ctx.fillStyle = `rgba(255, 40, 60, ${voile})`;
+        ctx.fillText(l.slice(0, n), L / 2 + (Math.random() - 0.5) * 1.5, y + (Math.random() - 0.5) * 1.5);
+        y += 56;
+      }
+      // trois entailles rouges
+      for (const c of coupes) {
+        const k = (t - c.t) / 0.18;
+        if (k < 0) continue;
+        const a = Math.min(1, k), fade = Math.max(0, 1 - (t - c.t - 0.2) / 1.6) * voile;
+        if (fade <= 0) continue;
+        ctx.save();
+        ctx.translate(L / 2, c.y);
+        ctx.rotate(c.a);
+        ctx.strokeStyle = `rgba(255, 20, 40, ${fade})`;
+        ctx.shadowColor = "#ff0022"; ctx.shadowBlur = 14;
+        ctx.lineCap = "round";
+        ctx.lineWidth = 7 * (1 - Math.max(0, k - 1) * 0.3);
+        ctx.beginPath(); ctx.moveTo(-L * 0.45, 0); ctx.lineTo(-L * 0.45 + L * 0.9 * a, 0); ctx.stroke();
+        ctx.restore();
+        if (k >= 1 && !c.faite) { c.faite = true; trembler(300); }
+      }
+      if (t > 6.9) {
+        ctx.fillStyle = `rgba(255, 40, 60, ${voile})`;
+        ctx.font = "40px 'VT323', monospace";
+        ctx.fillText("=)", L / 2, H / 2 + 150);
+      }
+    }, reduit ? 0.01 : DUREE, () => { cv.remove(); if (reduit) notifier("* Salut."); fini(); });
+  });
+
+  // ==================================================================
+  // FLOWEY : les « grains d'amitié »
+  // ==================================================================
+  function fleur(ctx, x, y, r, a) {
+    ctx.save();
+    ctx.globalAlpha = a;
+    ctx.translate(x, y);
+    ctx.fillStyle = "#2e9a3a";
+    ctx.fillRect(-2, r * 0.6, 4, r * 2.2);
+    ctx.fillStyle = "#ffd400";
+    for (let i = 0; i < 6; i++) { ctx.beginPath(); ctx.ellipse(Math.cos((i * Math.PI) / 3) * r * 0.75, Math.sin((i * Math.PI) / 3) * r * 0.75, r * 0.55, r * 0.38, (i * Math.PI) / 3, 0, Math.PI * 2); ctx.fill(); }
+    ctx.fillStyle = "#fff6c7";
+    ctx.beginPath(); ctx.arc(0, 0, r * 0.55, 0, Math.PI * 2); ctx.fill();
+    ctx.restore();
+  }
+  const flowey = unique("flowey", (fini) => {
+    if (reduit) { notifier("* Une fleur vous regarde… et sourit."); fini(); return; }
+    const DUREE = 9.5;
+    const [cv, ctx] = toile("sort-flowey");
+    const L = cv.width, H = cv.height;
+    dialogue("* Salut ! Tiens, attrape mes « grains d'amitié » !", { duree: 2600, haut: true });
+    const grains = Array.from({ length: 10 }, (_, i) => ({ a: (i / 10) * Math.PI * 2, r: 170 }));
+    let pv = 20, touche = false, rire = false, explose = false;
+    const fuite = [];
+    boucle((t, dt) => {
+      ctx.clearRect(0, 0, L, H);
+      const voile = lisse(t / 0.5) * (1 - lisse((t - (DUREE - 0.6)) / 0.6));
+      ctx.fillStyle = `rgba(0, 0, 0, ${0.55 * voile})`;
+      ctx.fillRect(0, 0, L, H);
+      // la fleur pousse en bas de l'écran
+      fleur(ctx, L / 2, H - 120 + (1 - lisse(t / 1)) * 120, 26, voile);
+      // les grains tournent autour du curseur, puis se referment
+      const serre = t < 2.8 ? 1 : Math.max(0, 1 - (t - 2.8) / 2.2);
+      if (!explose) {
+        for (const g of grains) {
+          g.a += dt * 1.4;
+          const r = g.r * serre;
+          const x = souris.x + Math.cos(g.a) * r, y = souris.y + Math.sin(g.a) * r;
+          ctx.save();
+          ctx.translate(x, y); ctx.rotate(g.a * 3);
+          ctx.fillStyle = `rgba(255, 255, 255, ${voile})`;
+          ctx.beginPath(); ctx.ellipse(0, 0, 7, 4, 0, 0, Math.PI * 2); ctx.fill();
+          ctx.restore();
+        }
+      }
+      if (serre < 0.12 && !touche) {
+        touche = true; pv = 1; trembler(400);
+        ctx.fillStyle = "rgba(255,255,255,0.5)"; ctx.fillRect(0, 0, L, H);
+      }
+      if (touche && !rire && t > 5.4) { rire = true; dialogue("* Hi hi hi… tu es vraiment trop naïf.", { duree: 2200, haut: true }); }
+      // une boule de feu chasse les grains (et sauve le curseur)
+      if (t > 7.4 && !explose) {
+        explose = true;
+        grains.forEach((g) => fuite.push({ x: souris.x, y: souris.y, vx: Math.cos(g.a) * 600, vy: Math.sin(g.a) * 600 }));
+        if (window.Magie) window.Magie.explosion(souris.x, souris.y, 30, ["flamme", "braise", "blanc"], 7);
+      }
+      ctx.fillStyle = `rgba(255, 255, 255, ${voile})`;
+      for (const f of fuite) { f.x += f.vx * dt; f.y += f.vy * dt; ctx.beginPath(); ctx.ellipse(f.x, f.y, 7, 4, 0, 0, Math.PI * 2); ctx.fill(); }
+      // PV
+      ctx.globalAlpha = voile;
+      ctx.font = "26px 'VT323', monospace"; ctx.textAlign = "left"; ctx.textBaseline = "middle";
+      ctx.fillStyle = "#fff"; ctx.fillText("PV", L / 2 - 90, H - 40);
+      ctx.fillStyle = "#c00"; ctx.fillRect(L / 2 - 55, H - 50, 80, 20);
+      ctx.fillStyle = "#ff0"; ctx.fillRect(L / 2 - 55, H - 50, 80 * (pv / 20), 20);
+      ctx.fillStyle = "#fff"; ctx.fillText(`${pv} / 20`, L / 2 + 35, H - 40);
+      ctx.globalAlpha = 1;
+    }, DUREE, () => { cv.remove(); fini(); });
+  });
+
+  // ==================================================================
+  // TEMMIE : les titres sont « temmifiés »
+  // ==================================================================
+  function temmifier(texte) {
+    return [...texte].map((c, i) => {
+      if (!/[a-zà-ÿ]/i.test(c)) return c;
+      let x = Math.random() < 0.5 ? c.toUpperCase() : c.toLowerCase();
+      if (/[aeiouy]/i.test(c) && Math.random() < 0.2) x += x;
+      return x;
+    }).join("");
+  }
+  const temmie = unique("temmie", (fini) => {
+    policePixel();
+    const DUREE = 7000;
+    // tous les morceaux de texte des titres, boutons et liens du menu
+    const cibles = [];
+    document.querySelectorAll("main h1, main h2, main h3, .bouton, .entete .logo, .entete nav a").forEach((el) => {
+      const w = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+      for (let n = w.nextNode(); n && cibles.length < 200; n = w.nextNode()) if (n.nodeValue.trim()) cibles.push({ n, original: n.nodeValue, el });
+    });
+    const tremblent = new Set(cibles.map((c) => c.el));
+    cibles.forEach((c) => { c.n.nodeValue = temmifier(c.original); });
+    tremblent.forEach((el) => el.classList.add("tem-tremble"));
+    dialogue("* hOI !! bIEnvENuuE oO pOrTfOLIo d'EvAN !! tEm a bESoIN d'aRgEnT pOuR l'ÉcOOLe !!", { duree: 3600 });
+    const id = setInterval(() => cibles.forEach((c) => { c.n.nodeValue = temmifier(c.original); }), 700);
+    setTimeout(() => {
+      clearInterval(id);
+      cibles.forEach((c) => { c.n.nodeValue = c.original; });
+      tremblent.forEach((el) => el.classList.remove("tem-tremble"));
+      fini();
+    }, reduit ? 2500 : DUREE);
+  });
+
+  // ==================================================================
+  // PAPYRUS : la police… particulière
+  // ==================================================================
+  const papyrus = unique("papyrus", (fini) => {
+    racine.classList.add("papyrus");
+    const titre = document.createElement("div");
+    titre.className = "papyrus-cri";
+    titre.setAttribute("aria-hidden", "true");
+    titre.innerHTML = "NYEH HEH HEH !<span>🍝</span>";
+    document.body.append(titre);
+    notifier("Le site entier est maintenant écrit en Papyrus. Quelle élégance.");
+    setTimeout(() => { titre.remove(); racine.classList.remove("papyrus"); fini(); }, reduit ? 3000 : 7000);
+  });
+
+  // ==================================================================
+  // JEVIL : le chaos
+  // ==================================================================
+  const jevil = unique("jevil", (fini) => {
+    if (reduit) { notifier("* CHAOS, CHAOS !"); fini(); return; }
+    const DUREE = 7.5;
+    const [cv, ctx] = toile("sort-jevil");
+    const L = cv.width, H = cv.height, cx = L / 2, cy = H / 2;
+    const els = [...document.querySelectorAll("main h1, main h2, .bouton, .carte-projet, .profil, .competence, figure")]
+      .filter((el) => { const r = el.getBoundingClientRect(); return r.bottom > 0 && r.top < H && r.width * r.height < L * H * 0.35; })
+      .slice(0, 24).map((el) => ({ el, avant: el.style.cssText, v: alea(180, 540) * (Math.random() < 0.5 ? -1 : 1) }));
+    els.forEach((e) => { e.el.style.transition = "none"; });
+    const couleurs = { "♠": "#2b2b2b", "♣": "#2b2b2b", "♥": "#e0213a", "♦": "#e0213a" };
+    const cartes = Array.from({ length: leger() ? 24 : 48 }, (_, i) => ({ s: "♠♥♣♦"[i % 4], a: (i / 48) * Math.PI * 2, r: alea(80, Math.min(L, H) * 0.5), v: alea(0.8, 2) * (i % 2 ? 1 : -1), rot: 0 }));
+    dialogue("* CHAOS, CHAOS !", { duree: 2000, haut: true });
+    boucle((t, dt) => {
+      ctx.clearRect(0, 0, L, H);
+      const force = lisse(t / 0.8) * (1 - lisse((t - (DUREE - 1.2)) / 1));
+      ctx.fillStyle = `rgba(30, 0, 50, ${0.35 * force})`;
+      ctx.fillRect(0, 0, L, H);
+      // carrousel de cartes
+      ctx.textAlign = "center"; ctx.textBaseline = "middle";
+      for (const c of cartes) {
+        c.a += c.v * dt * force; c.rot += dt * 4;
+        const x = cx + Math.cos(c.a) * c.r, y = cy + Math.sin(c.a) * c.r * 0.7;
+        ctx.save(); ctx.translate(x, y); ctx.rotate(c.rot); ctx.globalAlpha = force;
+        ctx.fillStyle = "#fff"; ctx.fillRect(-14, -19, 28, 38);
+        ctx.strokeStyle = "#9b4dff"; ctx.lineWidth = 2; ctx.strokeRect(-14, -19, 28, 38);
+        ctx.fillStyle = couleurs[c.s]; ctx.font = "22px serif"; ctx.fillText(c.s, 0, 1);
+        ctx.restore();
+      }
+      // la page tourne sur elle-même
+      for (const e of els) e.el.style.transform = `rotate(${(e.v * t * force).toFixed(1)}deg)`;
+    }, DUREE, () => { els.forEach((e) => { e.el.style.cssText = e.avant; }); cv.remove(); fini(); });
+  });
+
+  // ==================================================================
+  // METTATON : le show télévisé
+  // ==================================================================
+  const mettaton = unique("mettaton", (fini) => {
+    if (reduit) { notifier("Audience record pour ce portfolio !"); fini(); return; }
+    const DUREE = 8;
+    const [cv, ctx] = toile("sort-mettaton");
+    const L = cv.width, H = cv.height;
+    const confettis = [];
+    const bandeau = document.createElement("div");
+    bandeau.className = "show-bandeau";
+    bandeau.setAttribute("aria-hidden", "true");
+    bandeau.innerHTML = `<span class="show-direct">● EN DIRECT</span><span class="show-titre">LE GRAND SHOW DU PORTFOLIO</span><span class="show-audience">Audience : <b>0</b></span>`;
+    document.body.append(bandeau);
+    const audience = bandeau.querySelector("b");
+    dialogue("* MESDAMES ET MESSIEURS… bienvenue dans le show le plus glamour du web !", { duree: 3200 });
+    boucle((t, dt) => {
+      ctx.clearRect(0, 0, L, H);
+      const vis = lisse(t / 0.6) * (1 - lisse((t - (DUREE - 0.7)) / 0.7));
+      ctx.fillStyle = `rgba(0, 0, 0, ${0.5 * vis})`;
+      ctx.fillRect(0, 0, L, H);
+      // projecteurs
+      ctx.globalCompositeOperation = "lighter";
+      [[0.2, 1.3, "255,120,200"], [0.8, -1.1, "120,200,255"], [0.5, 0.7, "255,230,140"]].forEach(([px, v, col]) => {
+        const a = Math.sin(t * v) * 0.5;
+        const x0 = L * px, x1 = x0 + Math.sin(a) * H;
+        const g = ctx.createLinearGradient(x0, 0, x1, H);
+        g.addColorStop(0, `rgba(${col}, ${0.45 * vis})`); g.addColorStop(1, `rgba(${col}, 0)`);
+        ctx.fillStyle = g;
+        ctx.beginPath(); ctx.moveTo(x0 - 10, 0); ctx.lineTo(x0 + 10, 0); ctx.lineTo(x1 + 160, H); ctx.lineTo(x1 - 160, H); ctx.closePath(); ctx.fill();
+      });
+      ctx.globalCompositeOperation = "source-over";
+      // confettis
+      if (t < DUREE - 1.5) for (let i = 0; i < (leger() ? 2 : 5); i++) confettis.push({ x: alea(0, L), y: -10, vx: alea(-40, 40), vy: alea(120, 260), rot: alea(0, 6), vr: alea(-8, 8), c: `hsl(${(Math.random() * 360) | 0}, 90%, 60%)` });
+      for (const c of confettis) {
+        c.x += c.vx * dt; c.y += c.vy * dt; c.rot += c.vr * dt;
+        ctx.save(); ctx.translate(c.x, c.y); ctx.rotate(c.rot); ctx.globalAlpha = vis; ctx.fillStyle = c.c; ctx.fillRect(-4, -2, 8, 4); ctx.restore();
+      }
+      for (let i = confettis.length - 1; i >= 0; i--) if (confettis[i].y > H + 20) confettis.splice(i, 1);
+      audience.textContent = Math.floor(Math.min(1, t / 5) ** 2 * 99999).toLocaleString("fr-FR");
+    }, DUREE, () => { cv.remove(); bandeau.remove(); notifier("Audience record : 99 999 spectateurs !"); fini(); });
+  });
+
+  window.Sorts.enregistrerAilleurs({ gaster, determination, sans, toby, spamton, chara, flowey, temmie, papyrus, jevil, mettaton });
 })();

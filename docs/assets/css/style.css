@@ -1347,3 +1347,14 @@ html.plante main, html.plante .entete { translate: var(--plante-x, 0) 0; filter:
 @keyframes spam-arrive { from { transform: scale(0.2) rotate(-8deg); opacity: 0; } }
 @keyframes spam-tremble { 50% { translate: 1px -1px; } }
 @keyframes spam-clignote { 50% { background: #ff0090; } }
+.tem-tremble { animation: tem-tremble 0.12s steps(2) infinite; }
+@keyframes tem-tremble { 50% { translate: 1px -1px; } }
+html.papyrus body, html.papyrus h1, html.papyrus h2, html.papyrus h3, html.papyrus .bouton, html.papyrus input, html.papyrus textarea { font-family: Papyrus, "Papyrus Std", fantasy !important; letter-spacing: 0.02em; }
+.papyrus-cri { position: fixed; left: 50%; top: 18%; z-index: 2600; translate: -50% 0; pointer-events: none; font: 700 clamp(2rem, 6vw, 4.5rem) Papyrus, fantasy; color: #fff; text-shadow: 3px 3px 0 #ff8a1f, 0 0 20px rgba(255, 138, 31, 0.6); white-space: nowrap; animation: papyrus-saute 0.6s ease-in-out infinite alternate; }
+.papyrus-cri span { display: inline-block; margin-left: 12px; animation: papyrus-tourne 1.2s linear infinite; }
+@keyframes papyrus-saute { to { translate: -50% -12px; } }
+@keyframes papyrus-tourne { to { rotate: 360deg; } }
+.show-bandeau { position: fixed; left: 0; right: 0; bottom: 0; z-index: 2650; display: flex; align-items: center; gap: 18px; padding: 10px 18px; font: 700 16px var(--ui); color: #fff; background: linear-gradient(90deg, #c2185b, #6a1b9a); box-shadow: 0 -6px 24px rgba(255, 95, 162, 0.5); animation: grimoire-fondu 0.4s ease both; }
+.show-direct { padding: 2px 8px; background: #e00; border-radius: 3px; animation: spam-clignote 1s steps(2) infinite; }
+.show-titre { flex: 1; letter-spacing: 3px; }
+.show-audience b { font-variant-numeric: tabular-nums; }

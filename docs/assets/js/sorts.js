@@ -61,6 +61,12 @@
     { id: "sans", nom: "Sans", mot: "sans", element: "Os", couleur: "#5aa0ff", desc: "Un combat d'os : déplacez l'âme avec la souris pour les éviter.", indice: "Un squelette farceur, plus fort qu'il n'en a l'air." },
     { id: "toby", nom: "Toby", mot: "toby", element: "Chien", couleur: "#f2f2f2", desc: "Un petit chien blanc traverse la page et vole le titre.", indice: "Le créateur… ou son chien." },
     { id: "spamton", nom: "Spamton", mot: "spamton", element: "[[Affaires]]", couleur: "#ff4fd8", desc: "Des publicités [[Incroyables]] envahissent l'écran.", indice: "Un vendeur de [[Bonnes Affaires]]." },
+    { id: "chara", nom: "Chara", mot: "chara", element: "Inquiétant", couleur: "#d10f2a", desc: "L'écran se teinte de rouge, quelqu'un prend la parole… puis tranche la page.", indice: "Le tout premier humain tombé." },
+    { id: "flowey", nom: "Flowey", mot: "flowey", element: "Fleur", couleur: "#ffd400", desc: "Une fleur offre ses « grains d'amitié » : ils encerclent votre curseur…", indice: "Une fleur qui sourit un peu trop." },
+    { id: "temmie", nom: "Temmie", mot: "temmie", element: "tEm", couleur: "#f5e6c8", desc: "LeS TItrEs dU sItE sOnT tEmmIFiéS !!", indice: "hOI !! (elle veut aller à l'école)" },
+    { id: "papyrus", nom: "Papyrus", mot: "papyrus", element: "Spaghettis", couleur: "#ff8a1f", desc: "Le site entier passe dans une police… très particulière. Nyeh heh heh !", indice: "Un grand squelette, et une police d'écriture." },
+    { id: "jevil", nom: "Jevil", mot: "jevil", element: "Chaos", couleur: "#9b4dff", desc: "Le chaos s'empare de la page : tout tourne et des cartes volent.", indice: "Un bouffon qui peut tout faire." },
+    { id: "mettaton", nom: "Mettaton", mot: "mettaton", element: "Spectacle", couleur: "#ff5fa2", desc: "Le portfolio devient un show télévisé : projecteurs, confettis et audience.", indice: "Une star de la télé, en métal." },
   ];
 
   // ------------------------------------------------------------------ sorts découverts (session)

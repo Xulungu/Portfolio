@@ -95,6 +95,12 @@ Chaque grimoire refuse les sorts de l'autre.
 | `sans` | combat d'os : l'âme suit la souris et doit les éviter (les os bleus ne blessent que si elle bouge) |
 | `toby` | un petit chien traverse la page et vole le titre, puis le rapporte |
 | `spamton` | des publicités [[Incroyables]] envahissent l'écran (en fermer une en ouvre deux) |
+| `chara` | l'écran rougit, quelqu'un prend la parole, puis trois entailles traversent la page |
+| `flowey` | des « grains d'amitié » encerclent le curseur et se referment… |
+| `temmie` | les titres et les boutons sont « temmifiés » (lEttRes aU HasArD) |
+| `papyrus` | tout le site passe en police Papyrus. Nyeh heh heh ! |
+| `jevil` | le chaos : les éléments tournent sur eux-mêmes, des cartes volent |
+| `mettaton` | show télévisé : projecteurs, confettis, bandeau « en direct » et audience |
 
 | Mot | Effet |
 |---|---|
