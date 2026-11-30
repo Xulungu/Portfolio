@@ -1,0 +1,835 @@
+/* ==========================================================================
+   sorts.js — les sorts secrets et le grimoire.
+   Taper au clavier (hors formulaire) :
+     overdrive  -> mode cybernétique (scanlines, glitchs, pluie de caractères, terminal)
+     umbra      -> une ombre du curseur le suit avec quelques secondes de retard
+     fulgur     -> le curseur se charge, la foudre frappe, puis une décharge traverse la page
+     zephyr     -> une tornade aspire l'interface, la fait tourner puis la remet en place
+     terra      -> la terre se fissure, des rochers flottent autour du curseur
+     void       -> une faille aspire l'interface, qui revient dans une dimension alternative
+                   (retaper pour revenir)
+     chronos    -> le temps s'arrête puis remonte en arrière
+     spellbook  -> ouvre le grimoire des sorts découverts
+   Les sorts découverts sont gardés le temps de la session (sessionStorage « grimoire »).
+   ========================================================================== */
+(function () {
+  "use strict";
+  const reduit = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const racine = document.documentElement;
+  const leger = () => !!(window.Perf && window.Perf.legere());
+  const notifier = (t, type) => window.notifier && window.notifier(t, type);
+  const alea = (a, b) => a + Math.random() * (b - a);
+  const lisse = (k) => { k = Math.max(0, Math.min(1, k)); return k * k * (3 - 2 * k); };
+
+  // ------------------------------------------------------------------ registre des sorts
+  const SORTS = [
+    { id: "ignis", nom: "Ignis", mot: "ignis", element: "Feu", couleur: "#ff7a3d", desc: "Des explosions de flammes s'enchaînent au centre de l'écran.", indice: "Le feu, dans la langue des anciens." },
+    { id: "glacies", nom: "Glacies", mot: "glacies", element: "Glace", couleur: "#7fd6ff", desc: "L'écran gèle, se fissure puis vole en éclats.", indice: "Le contraire du feu, dans la même langue." },
+    { id: "arise", nom: "Arise", mot: "arise", element: "Ombre", couleur: "#a77bff", desc: "Déploie le Domaine du Monarque : tout passe au violet.", indice: "L'ordre qu'un monarque donne à ses ombres." },
+    { id: "fulgur", nom: "Fulgur", mot: "fulgur", element: "Foudre", couleur: "#ffd84d", desc: "Le curseur se charge, la foudre frappe, puis une décharge traverse la page.", indice: "La foudre, dans la langue des anciens." },
+    { id: "zephyr", nom: "Zephyr", mot: "zephyr", element: "Vent", couleur: "#8ff0c8", desc: "Une tornade aspire l'interface, la fait tourner puis la remet en place.", indice: "Un vent doux venu de l'ouest." },
+    { id: "terra", nom: "Terra", mot: "terra", element: "Terre", couleur: "#e0a35c", desc: "Le sol se fissure et des rochers flottent autour du curseur.", indice: "La terre, dans la langue des anciens." },
+    { id: "umbra", nom: "Umbra", mot: "umbra", element: "Ombre", couleur: "#8b5cf6", desc: "Une ombre du curseur le suit, avec quelques secondes de retard.", indice: "Ce qui vous suit quand la lumière est derrière vous." },
+    { id: "overdrive", nom: "Overdrive", mot: "overdrive", element: "Technologie", couleur: "#39ff88", desc: "Le portfolio passe en mode cybernétique.", indice: "Pousser la machine au-delà de ses limites." },
+    { id: "void", nom: "Void", mot: "void", element: "Néant", couleur: "#c084fc", desc: "Une faille aspire l'interface, qui revient dans une dimension alternative.", indice: "Le vide, dans la langue d'aujourd'hui." },
+    { id: "chronos", nom: "Chronos", mot: "chronos", element: "Temps", couleur: "#f5d68a", desc: "Le temps s'arrête, puis remonte en arrière.", indice: "Le dieu qui dévore les heures." },
+    { id: "monika", nom: "Just Monika", mot: "monika", element: "Cœur", couleur: "#f387b4", desc: "Une présidente de club s'invite, et tout passe au vert émeraude.", indice: "Just…" },
+    { id: "surcharge", nom: "Surcharge de mana", mot: "↑ ↑ ↓ ↓ ← → ← → B A", element: "Mana", couleur: "#4fd8ff", mystere: true, desc: "Un cercle magique se charge puis explose.", indice: "Emplacement mystérieux." },
+  ];
+
+  // ------------------------------------------------------------------ sorts découverts (session)
+  function lireDecouverts() {
+    try { return JSON.parse(sessionStorage.getItem("grimoire")) || []; } catch (e) { return []; }
+  }
+  function decouvrir(id) {
+    const sort = SORTS.find((s) => s.id === id);
+    if (!sort) return;
+    const liste = lireDecouverts();
+    if (liste.includes(id)) return;
+    liste.push(id);
+    try { sessionStorage.setItem("grimoire", JSON.stringify(liste)); } catch (e) { /* stockage indisponible */ }
+    setTimeout(() => notifier(`Nouveau sort inscrit dans le grimoire : ${sort.nom} (${liste.length}/${SORTS.length}).`, "ombre"), 1200);
+  }
+
+  // ------------------------------------------------------------------ outils communs
+  function toile(classe = "") {
+    const c = document.createElement("canvas");
+    c.className = "sort-canvas " + classe;
+    c.setAttribute("aria-hidden", "true");
+    c.width = window.innerWidth;
+    c.height = window.innerHeight;
+    document.body.append(c);
+    return [c, c.getContext("2d")];
+  }
+  /** Boucle d'animation : maj(t, dt) jusqu'à « duree » secondes, puis fin(). */
+  function boucle(maj, duree, fin) {
+    const t0 = performance.now();
+    let prec = t0;
+    function image(n) {
+      const dt = Math.max(0, Math.min((n - prec) / 1000, 1 / 20));
+      prec = n;
+      const t = (n - t0) / 1000;
+      if (t >= duree) { if (fin) fin(); return; }
+      maj(t, dt);
+      requestAnimationFrame(image);
+    }
+    requestAnimationFrame(image);
+  }
+  const enCours = new Set();
+  function unique(id, fn) {
+    return function () {
+      if (enCours.has(id)) return;
+      enCours.add(id);
+      fn(() => enCours.delete(id));
+    };
+  }
+  function trembler(duree = 500) {
+    racine.classList.add("tremblement");
+    setTimeout(() => racine.classList.remove("tremblement"), duree);
+  }
+
+  // position du pointeur
+  const souris = { x: window.innerWidth / 2, y: window.innerHeight / 2 };
+  window.addEventListener("pointermove", (e) => { souris.x = e.clientX; souris.y = e.clientY; }, { passive: true });
+  window.addEventListener("pointerdown", (e) => { souris.x = e.clientX; souris.y = e.clientY; }, { passive: true });
+
+  // éléments visibles de l'interface, sans doublons parent/enfant
+  function elementsVisibles(max) {
+    const sel = ".entete .logo, .entete nav, h1, h2, h3, main p, .bouton, .carte-projet, .carte, .profil, figure, .competence, .badge-rang, .tech, .chip";
+    const L = window.innerWidth, H = window.innerHeight;
+    const liste = [];
+    for (const el of document.querySelectorAll(sel)) {
+      const r = el.getBoundingClientRect();
+      if (r.width < 8 || r.height < 8 || r.bottom < 0 || r.top > H || r.right < 0 || r.left > L) continue;
+      if (r.width * r.height > L * H * 0.35) continue;
+      if (liste.some((x) => x.contains(el) || el.contains(x))) continue;
+      liste.push(el);
+      if (liste.length >= max) break;
+    }
+    return liste;
+  }
+
+  // ==================================================================
+  // OVERDRIVE : mode cybernétique
+  // ==================================================================
+  const CARACTERES = "01アイウエオカキクケコサシスセソタチツテト<>/{}[]#$%&*+=ABCDEF";
+  const overdrive = unique("overdrive", (fini) => {
+    const DUREE = 9;
+    racine.classList.add("overdrive");
+    const scan = document.createElement("div");
+    scan.className = "overdrive-scan";
+    scan.setAttribute("aria-hidden", "true");
+    const hud = document.createElement("div");
+    hud.className = "overdrive-hud";
+    hud.setAttribute("aria-hidden", "true");
+    document.body.append(scan, hud);
+
+    // textes brouillés puis décodés
+    const textes = elementsVisibles(40)
+      .flatMap((el) => [el, ...el.querySelectorAll("h1, h2, h3, strong, .bouton")])
+      .filter((el) => el.childElementCount === 0 && el.textContent.trim().length > 1 && el.textContent.length < 80)
+      .slice(0, 30)
+      .map((el) => ({ el, original: el.textContent }));
+    function brouiller(versOriginal, duree) {
+      return new Promise((ok) => {
+        const t0 = performance.now();
+        (function pas() {
+          const k = Math.min(1, (performance.now() - t0) / duree);
+          for (const t of textes) {
+            const n = t.original.length;
+            const net = Math.floor((versOriginal ? k : 1 - k) * n);
+            t.el.textContent = t.original.slice(0, net) + Array.from({ length: n - net }, (_, i) =>
+              t.original[net + i] === " " ? " " : CARACTERES[(Math.random() * CARACTERES.length) | 0]).join("");
+          }
+          if (k < 1) requestAnimationFrame(pas); else ok();
+        })();
+      });
+    }
+    if (!reduit) brouiller(false, 250).then(() => brouiller(true, 900));
+
+    // terminal
+    const lignes = ["> overdrive --engager", "[ OK ] noyau neural synchronisé", "[ OK ] interface cybernétique active", "[ !! ] surchauffe du processeur : 97 %", "[ .. ] refroidissement en cours", "> retour au mode normal"];
+    lignes.forEach((l, i) => setTimeout(() => {
+      const p = document.createElement("p");
+      hud.append(p);
+      let j = 0;
+      const id = setInterval(() => { p.textContent = l.slice(0, ++j); if (j >= l.length) clearInterval(id); }, reduit ? 1 : 22);
+    }, 300 + i * 1350));
+
+    // glitchs ponctuels
+    let glitchs = 0;
+    function glitch() {
+      if (!racine.classList.contains("overdrive") || reduit) return;
+      const cibles = elementsVisibles(30);
+      const el = cibles[(Math.random() * cibles.length) | 0];
+      if (el) { el.classList.add("od-glitch"); setTimeout(() => el.classList.remove("od-glitch"), 220); }
+      if (++glitchs % 5 === 0) { racine.classList.add("od-glitch-ecran"); setTimeout(() => racine.classList.remove("od-glitch-ecran"), 160); }
+      setTimeout(glitch, alea(250, 750));
+    }
+    setTimeout(glitch, 600);
+
+    // pluie de caractères
+    const [cv, ctx] = toile("overdrive-pluie");
+    const L = cv.width, H = cv.height, pas = 20;
+    const colonnes = [];
+    for (let x = 0; x < L; x += pas * (leger() ? 2.2 : 1.1)) colonnes.push({ x, y: alea(-H, 0), v: alea(120, 380), n: (alea(8, 22)) | 0, car: [] });
+    ctx.font = "16px monospace";
+    boucle((t, dt) => {
+      ctx.clearRect(0, 0, L, H);
+      const fondu = Math.min(1, t / 0.6, (DUREE - t) / 0.8);
+      for (const c of colonnes) {
+        c.y += c.v * dt;
+        if (c.y - c.n * pas > H) { c.y = alea(-200, 0); c.v = alea(120, 380); }
+        for (let i = 0; i < c.n; i++) {
+          if (!c.car[i] || Math.random() < 0.04) c.car[i] = CARACTERES[(Math.random() * CARACTERES.length) | 0];
+          const y = c.y - i * pas;
+          if (y < -pas || y > H + pas) continue;
+          const a = (i === 0 ? 0.95 : 0.55 * (1 - i / c.n)) * fondu * 0.6;
+          ctx.fillStyle = i === 0 ? `rgba(220,255,235,${a})` : `rgba(57,255,136,${a})`;
+          ctx.fillText(c.car[i], c.x, y);
+        }
+      }
+    }, reduit ? 0.01 : DUREE, () => {
+      cv.remove();
+      const finir = () => {
+        textes.forEach((t) => { t.el.textContent = t.original; });
+        racine.classList.remove("overdrive", "od-glitch-ecran");
+        scan.remove(); hud.remove();
+        fini();
+      };
+      if (reduit) setTimeout(finir, DUREE * 1000); else brouiller(false, 200).then(() => brouiller(true, 500)).then(finir);
+    });
+  });
+
+  // ==================================================================
+  // UMBRA : l'ombre du curseur
+  // ==================================================================
+  const FLECHE = [[0, 0], [0, 17], [4.2, 13], [7.2, 20], [10, 18.8], [7.2, 12.2], [12.5, 12.2]];
+  const umbra = unique("umbra", (fini) => {
+    const DUREE = 13, RETARD = 1.6;
+    const [cv, ctx] = toile();
+    const histo = [];
+    const debut = performance.now();
+    const noter = () => histo.push({ t: (performance.now() - debut) / 1000, x: souris.x, y: souris.y });
+    noter();
+    const suivi = (e) => noter();
+    window.addEventListener("pointermove", suivi, { passive: true });
+    const fumee = [];
+    let ombre = { x: souris.x, y: souris.y };
+    notifier("Une ombre s'est détachée de votre curseur…", "ombre");
+
+    function positionA(t) {
+      // position du curseur à l'instant t (interpolée)
+      if (t <= histo[0].t) return histo[0];
+      for (let i = histo.length - 1; i >= 0; i--) {
+        if (histo[i].t <= t) {
+          const a = histo[i], b = histo[i + 1];
+          if (!b) return a;
+          const k = (t - a.t) / Math.max(0.0001, b.t - a.t);
+          return { x: a.x + (b.x - a.x) * k, y: a.y + (b.y - a.y) * k };
+        }
+      }
+      return histo[0];
+    }
+    boucle((t, dt) => {
+      noter();
+      while (histo.length > 2 && histo[1].t < t - RETARD - 0.5) histo.shift();
+      const ctxT = t;
+      let cible = positionA(ctxT - RETARD);
+      // à la fin, l'ombre rattrape le curseur
+      const rattrape = lisse((t - (DUREE - 1.6)) / 1.2);
+      cible = { x: cible.x + (souris.x - cible.x) * rattrape, y: cible.y + (souris.y - cible.y) * rattrape };
+      ombre.x += (cible.x - ombre.x) * Math.min(1, dt * 14);
+      ombre.y += (cible.y - ombre.y) * Math.min(1, dt * 14);
+      const apparition = lisse(t / 0.8) * (1 - lisse((t - (DUREE - 0.5)) / 0.5));
+
+      if (Math.random() < (leger() ? 0.4 : 0.9)) fumee.push({ x: ombre.x + alea(2, 12), y: ombre.y + alea(4, 20), vx: alea(-12, 12), vy: alea(-30, -8), vie: 1, taille: alea(6, 16) });
+      ctx.clearRect(0, 0, cv.width, cv.height);
+      for (const f of fumee) {
+        f.x += f.vx * dt; f.y += f.vy * dt; f.vie -= dt * 1.1;
+        const g = ctx.createRadialGradient(f.x, f.y, 0, f.x, f.y, f.taille);
+        g.addColorStop(0, `rgba(150, 90, 240, ${0.4 * f.vie * apparition})`);
+        g.addColorStop(1, "rgba(20, 5, 40, 0)");
+        ctx.fillStyle = g;
+        ctx.fillRect(f.x - f.taille, f.y - f.taille, f.taille * 2, f.taille * 2);
+      }
+      for (let i = fumee.length - 1; i >= 0; i--) if (fumee[i].vie <= 0) fumee.splice(i, 1);
+
+      // la flèche sombre
+      ctx.save();
+      ctx.globalAlpha = apparition;
+      ctx.translate(ombre.x, ombre.y);
+      // aura
+      const aura = ctx.createRadialGradient(10, 18, 0, 10, 18, 46);
+      aura.addColorStop(0, "rgba(139, 92, 246, 0.35)");
+      aura.addColorStop(1, "rgba(139, 92, 246, 0)");
+      ctx.fillStyle = aura;
+      ctx.fillRect(-40, -30, 100, 100);
+      ctx.scale(2.1, 2.1);
+      ctx.beginPath();
+      FLECHE.forEach(([x, y], i) => (i ? ctx.lineTo(x, y) : ctx.moveTo(x, y)));
+      ctx.closePath();
+      ctx.shadowColor = "#8b5cf6";
+      ctx.shadowBlur = 18;
+      ctx.fillStyle = "#0b0614";
+      ctx.fill();
+      ctx.shadowBlur = 0;
+      ctx.strokeStyle = "rgba(183, 148, 255, 0.9)";
+      ctx.lineWidth = 1;
+      ctx.stroke();
+      // deux yeux rouges
+      ctx.fillStyle = "#ff3b5c";
+      ctx.fillRect(2.2, 7, 1.6, 1.6);
+      ctx.fillRect(5.2, 9.2, 1.6, 1.6);
+      ctx.restore();
+    }, DUREE, () => {
+      window.removeEventListener("pointermove", suivi);
+      cv.remove();
+      if (window.Magie) window.Magie.explosion(souris.x, souris.y, 18, ["violet", "blanc"], 4);
+      fini();
+    });
+  });
+
+  // ==================================================================
+  // FULGUR : la foudre
+  // ==================================================================
+  /** Éclair entre deux points (déplacement du point milieu), avec ramifications. */
+  function eclair(x1, y1, x2, y2, ecart, branches = true) {
+    let pts = [[x1, y1], [x2, y2]];
+    let e = ecart;
+    for (let n = 0; n < 7; n++) {
+      const suite = [pts[0]];
+      for (let i = 0; i < pts.length - 1; i++) {
+        const [ax, ay] = pts[i], [bx, by] = pts[i + 1];
+        const dx = bx - ax, dy = by - ay, l = Math.hypot(dx, dy) || 1;
+        const d = alea(-e, e);
+        suite.push([(ax + bx) / 2 - (dy / l) * d, (ay + by) / 2 + (dx / l) * d], pts[i + 1]);
+      }
+      pts = suite;
+      e *= 0.55;
+    }
+    const traits = [pts];
+    if (branches) {
+      for (let i = 0; i < 4; i++) {
+        const k = (alea(0.2, 0.8) * pts.length) | 0;
+        const [bx, by] = pts[k];
+        const ang = Math.atan2(y2 - y1, x2 - x1) + alea(-1, 1);
+        const lg = Math.hypot(x2 - x1, y2 - y1) * alea(0.15, 0.35);
+        traits.push(...eclair(bx, by, bx + Math.cos(ang) * lg, by + Math.sin(ang) * lg, ecart * 0.35, false).map((t) => Object.assign(t, { fin: true })));
+      }
+    }
+    return traits;
+  }
+  function dessinerEclair(ctx, traits, epaisseur, alpha) {
+    ctx.lineJoin = "round";
+    ctx.lineCap = "round";
+    for (const [lw, col] of [[epaisseur * 6, `rgba(90, 150, 255, ${0.18 * alpha})`], [epaisseur * 2.2, `rgba(170, 210, 255, ${0.6 * alpha})`], [epaisseur, `rgba(255, 255, 255, ${alpha})`]]) {
+      for (const pts of traits) {
+        ctx.lineWidth = pts.fin ? lw * 0.5 : lw;
+        ctx.strokeStyle = col;
+        ctx.beginPath();
+        pts.forEach(([x, y], i) => (i ? ctx.lineTo(x, y) : ctx.moveTo(x, y)));
+        ctx.stroke();
+      }
+    }
+  }
+  const fulgur = unique("fulgur", (fini) => {
+    const DUREE = 6.4, DECHARGE = 4.3;
+    const [cv, ctx] = toile();
+    const L = cv.width, H = cv.height;
+    const frappes = [0.5, 1.3, 1.9, 2.4, 2.75, 3.05, 3.3, 3.5, 3.7, 3.85, 4.0].map((t) => ({ t, faite: false }));
+    let actifs = [];
+    let flash = 0;
+    let grande = null;
+    boucle((t, dt) => {
+      ctx.clearRect(0, 0, L, H);
+      flash *= Math.pow(0.004, dt);
+      // éclairs aléatoires
+      for (const f of frappes) {
+        if (f.faite || t < f.t) continue;
+        f.faite = true;
+        const presDuCurseur = Math.random() < 0.4;
+        const cx = presDuCurseur ? souris.x + alea(-80, 80) : alea(L * 0.05, L * 0.95);
+        const cy = presDuCurseur ? souris.y + alea(-60, 60) : alea(H * 0.3, H * 0.95);
+        actifs.push({ traits: eclair(cx + alea(-120, 120), -10, cx, cy, 90), vie: 0.28 });
+        flash = Math.max(flash, 0.18);
+        if (window.Magie && !leger()) window.Magie.explosion(cx, cy, 10, ["blanc", "cyan"], 4);
+      }
+      // la grande décharge
+      if (t >= DECHARGE && !grande) {
+        const y = Math.min(H * 0.85, Math.max(H * 0.15, souris.y));
+        grande = { traits: [...eclair(-20, y + alea(-60, 60), L + 20, y + alea(-60, 60), 140), ...eclair(-20, y, L + 20, y + alea(-120, 120), 110)], vie: 1.4, y };
+        flash = 0.75;
+        trembler(700);
+        if (window.Magie) { window.Magie.onde(souris.x, souris.y, "blanc"); window.Magie.explosion(L / 2, y, 50, ["blanc", "cyan", "bleu"], 12); }
+      }
+      // le curseur chargé (arcs autour du pointeur)
+      if (t < DECHARGE + 0.2) {
+        const charge = Math.min(1, t / DECHARGE);
+        const n = 1 + Math.round(charge * 3);
+        for (let i = 0; i < n; i++) {
+          const a = alea(0, Math.PI * 2), r = alea(12, 26 + charge * 30);
+          dessinerEclair(ctx, eclair(souris.x, souris.y, souris.x + Math.cos(a) * r, souris.y + Math.sin(a) * r, 8, false), 0.8, alea(0.5, 1));
+        }
+        const g = ctx.createRadialGradient(souris.x, souris.y, 0, souris.x, souris.y, 40 + charge * 30);
+        g.addColorStop(0, `rgba(180, 220, 255, ${0.25 + charge * 0.3})`);
+        g.addColorStop(1, "rgba(80, 140, 255, 0)");
+        ctx.fillStyle = g;
+        ctx.fillRect(souris.x - 80, souris.y - 80, 160, 160);
+      }
+      for (const a of actifs) { a.vie -= dt; dessinerEclair(ctx, a.traits, 1.6, Math.max(0, a.vie / 0.28) * alea(0.6, 1)); }
+      actifs = actifs.filter((a) => a.vie > 0);
+      if (grande && grande.vie > 0) {
+        grande.vie -= dt;
+        if (Math.random() < 0.25) grande.traits = [...eclair(-20, grande.y + alea(-50, 50), L + 20, grande.y + alea(-50, 50), 140), ...eclair(-20, grande.y, L + 20, grande.y + alea(-120, 120), 110)];
+        dessinerEclair(ctx, grande.traits, 4, Math.min(1, grande.vie / 0.6) * alea(0.7, 1));
+      }
+      if (flash > 0.01) { ctx.fillStyle = `rgba(220, 235, 255, ${flash})`; ctx.fillRect(0, 0, L, H); }
+    }, reduit ? 0.01 : DUREE, () => { cv.remove(); if (reduit) notifier("Fulgur : la foudre gronde au loin."); fini(); });
+  });
+
+  // ==================================================================
+  // ZEPHYR : la tornade
+  // ==================================================================
+  const zephyr = unique("zephyr", (fini) => {
+    const DUREE = 5.6;
+    const [cv, ctx] = toile();
+    const L = cv.width, H = cv.height, cx = L / 2, cy = H / 2;
+    const bas = cy + H * 0.36, haut = cy - H * 0.42;
+    const grains = [];
+    for (let i = 0; i < (leger() ? 220 : 520); i++) grains.push({ h: Math.random(), a: alea(0, Math.PI * 2), v: alea(2.5, 5), px: null, py: null });
+
+    // éléments aspirés
+    const els = reduit ? [] : elementsVisibles(leger() ? 18 : 36).map((el) => {
+      const r = el.getBoundingClientRect();
+      const ox = r.left + r.width / 2, oy = r.top + r.height / 2;
+      return {
+        el, ox, oy, avant: el.style.cssText,
+        retard: Math.min(0.6, Math.hypot(ox - cx, oy - cy) / Math.hypot(cx, cy) * 0.6),
+        rayon: alea(60, 260), hauteur: alea(-0.32, 0.22) * H, a0: Math.atan2(oy - cy, ox - cx), w: alea(2.4, 4.2) * (Math.random() < 0.5 ? 1 : 1),
+        tour: alea(-540, 540), echelle: alea(0.35, 0.6),
+      };
+    });
+    els.forEach((e) => { e.el.style.transition = "none"; e.el.style.willChange = "transform"; });
+
+    boucle((t, dt) => {
+      ctx.clearRect(0, 0, L, H);
+      const force = lisse(t / 0.7) * (1 - lisse((t - (DUREE - 1)) / 0.9));
+      // entonnoir
+      ctx.lineWidth = 2;
+      for (let k = 0; k < 22; k++) {
+        const h = k / 21, y = bas + (haut - bas) * h, rx = (18 + h * h * 250) * force, ry = rx * 0.22;
+        ctx.strokeStyle = `rgba(200, 255, 235, ${0.13 * force})`;
+        ctx.beginPath();
+        const dep = t * 6 + k;
+        ctx.ellipse(cx + Math.sin(t * 2 + h * 4) * 18 * h, y, rx, ry, 0, dep % (Math.PI * 2), dep % (Math.PI * 2) + Math.PI * 1.3);
+        ctx.stroke();
+      }
+      // poussière qui tourne
+      ctx.lineWidth = 1.5;
+      for (const g of grains) {
+        g.a += g.v * (1.3 + (1 - g.h)) * dt;
+        const r = (16 + g.h * g.h * 260) * force;
+        const x = cx + Math.cos(g.a) * r + Math.sin(t * 2 + g.h * 4) * 18 * g.h;
+        const y = bas + (haut - bas) * g.h + Math.sin(g.a) * r * 0.22;
+        if (g.px !== null) {
+          ctx.strokeStyle = `rgba(220, 255, 240, ${0.5 * force})`;
+          ctx.beginPath(); ctx.moveTo(g.px, g.py); ctx.lineTo(x, y); ctx.stroke();
+        }
+        g.px = x; g.py = y;
+      }
+      // éléments de l'interface
+      for (const e of els) {
+        const aller = lisse((t - 0.3 - e.retard) / 1.4);
+        const retour = lisse((t - 3.5 + e.retard * 0.4) / 1.2);
+        const p = aller * (1 - retour);
+        const ang = e.a0 + e.w * Math.max(0, t - 0.3 - e.retard);
+        const tx = cx + Math.cos(ang) * e.rayon, ty = cy + e.hauteur + Math.sin(ang) * e.rayon * 0.28;
+        const dx = (tx - e.ox) * p, dy = (ty - e.oy) * p;
+        e.el.style.transform = `translate(${dx.toFixed(1)}px, ${dy.toFixed(1)}px) rotate(${(e.tour * p).toFixed(1)}deg) scale(${(1 - (1 - e.echelle) * p).toFixed(3)})`;
+      }
+    }, DUREE, () => {
+      els.forEach((e) => { e.el.style.cssText = e.avant; });
+      cv.remove();
+      fini();
+    });
+  });
+
+  // ==================================================================
+  // TERRA : fissures et rochers
+  // ==================================================================
+  function rocher() {
+    const n = 6 + ((Math.random() * 3) | 0), r = alea(10, 26);
+    const pts = [];
+    for (let i = 0; i < n; i++) { const a = (i / n) * Math.PI * 2 + alea(-0.25, 0.25); pts.push([Math.cos(a) * r * alea(0.7, 1.15), Math.sin(a) * r * alea(0.7, 1.15)]); }
+    return { pts, r };
+  }
+  const terra = unique("terra", (fini) => {
+    const DUREE = 9.5;
+    const [cv, ctx] = toile();
+    const L = cv.width, H = cv.height;
+    // fissures pré-calculées (segments avec date d'apparition)
+    const segs = [];
+    function fendre(x, y, ang, lg, t0, ep, niv) {
+      const pas = 9;
+      for (let d = 0; d < lg; d += pas) {
+        ang += alea(-0.35, 0.35);
+        const nx = x + Math.cos(ang) * pas, ny = y + Math.sin(ang) * pas;
+        segs.push({ x1: x, y1: y, x2: nx, y2: ny, t: t0 + d / 700, ep });
+        if (niv < 2 && Math.random() < 0.07) fendre(nx, ny, ang + alea(0.5, 1.1) * (Math.random() < 0.5 ? -1 : 1), (lg - d) * 0.5, t0 + d / 700, ep * 0.6, niv + 1);
+        x = nx; y = ny;
+      }
+    }
+    const origines = [[L / 2, H], [alea(0, L * 0.3), H], [alea(L * 0.7, L), H], [alea(L * 0.2, L * 0.8), alea(H * 0.3, H * 0.7)]];
+    origines.forEach(([x, y], i) => {
+      const n = i === 3 ? 5 : 2;
+      for (let k = 0; k < n; k++) fendre(x, y, i === 3 ? alea(0, Math.PI * 2) : -Math.PI / 2 + alea(-0.8, 0.8), alea(H * 0.35, H * 0.75), i * 0.15, 3, 0);
+    });
+    const departs = segs.filter((s, i) => i % 25 === 0);
+    const rochers = [];
+    for (let i = 0; i < (leger() ? 8 : 15); i++) {
+      const s = departs[(Math.random() * departs.length) | 0];
+      rochers.push(Object.assign(rocher(), {
+        x: s.x2, y: s.y2, vx: 0, vy: 0, apparait: 0.7 + Math.random() * 1.1, rot: alea(0, 6), vrot: alea(-1.5, 1.5),
+        orbite: alea(60, 170), ang: alea(0, Math.PI * 2), w: alea(0.8, 1.8) * (Math.random() < 0.5 ? -1 : 1), chute: false,
+      }));
+    }
+    const poussiere = [];
+    let tremble = false;
+    boucle((t, dt) => {
+      ctx.clearRect(0, 0, L, H);
+      const fondu = 1 - lisse((t - (DUREE - 1.2)) / 1.2);
+      if (!tremble && t > 0.1) { tremble = true; trembler(600); }
+      // fissures lumineuses (pulsation)
+      const pulse = 0.75 + 0.25 * Math.sin(t * 5);
+      ctx.lineCap = "round";
+      for (const [lw, col] of [[7, `rgba(255, 120, 30, ${0.25 * pulse * fondu})`], [2.4, `rgba(255, 190, 90, ${0.85 * fondu})`], [1, `rgba(255, 245, 210, ${fondu})`]]) {
+        ctx.strokeStyle = col;
+        ctx.beginPath();
+        for (const s of segs) {
+          if (s.t > t) continue;
+          ctx.moveTo(s.x1, s.y1); ctx.lineTo(s.x2, s.y2);
+        }
+        ctx.lineWidth = lw;
+        ctx.stroke();
+      }
+      // rochers
+      for (const r of rochers) {
+        if (t < r.apparait) continue;
+        const age = t - r.apparait;
+        if (age < dt * 1.5) for (let i = 0; i < 10; i++) poussiere.push({ x: r.x, y: r.y, vx: alea(-80, 80), vy: alea(-160, -40), vie: alea(0.5, 1) });
+        if (t > DUREE - 1.8 && !r.chute) { r.chute = true; r.vy = alea(-80, 0); }
+        if (r.chute) { r.vy += 900 * dt; r.x += r.vx * dt; r.y += r.vy * dt; }
+        else {
+          r.ang += r.w * dt;
+          const tx = souris.x + Math.cos(r.ang) * r.orbite, ty = souris.y + Math.sin(r.ang) * r.orbite * 0.75 + Math.sin(t * 2 + r.orbite) * 6;
+          r.vx += (tx - r.x) * 9 * dt; r.vy += (ty - r.y) * 9 * dt;
+          r.vx *= Math.pow(0.08, dt); r.vy *= Math.pow(0.08, dt);
+          r.x += r.vx * dt; r.y += r.vy * dt;
+        }
+        r.rot += r.vrot * dt;
+        const s = lisse(age / 0.5);
+        ctx.save();
+        ctx.globalAlpha = fondu;
+        ctx.translate(r.x, r.y); ctx.rotate(r.rot); ctx.scale(s, s);
+        ctx.beginPath();
+        r.pts.forEach(([x, y], i) => (i ? ctx.lineTo(x, y) : ctx.moveTo(x, y)));
+        ctx.closePath();
+        const g = ctx.createLinearGradient(-r.r, -r.r, r.r, r.r);
+        g.addColorStop(0, "#8d7a66"); g.addColorStop(0.5, "#5b4c3e"); g.addColorStop(1, "#2e251d");
+        ctx.fillStyle = g;
+        ctx.shadowColor = "rgba(255, 140, 40, 0.8)"; ctx.shadowBlur = leger() ? 0 : 12;
+        ctx.fill();
+        ctx.shadowBlur = 0;
+        ctx.strokeStyle = "rgba(255, 180, 80, 0.7)"; ctx.lineWidth = 1.2;
+        ctx.stroke();
+        // une veine de lave
+        ctx.beginPath(); ctx.moveTo(r.pts[0][0] * 0.6, r.pts[0][1] * 0.6); ctx.lineTo(0, 0); ctx.lineTo(r.pts[3][0] * 0.5, r.pts[3][1] * 0.5);
+        ctx.strokeStyle = "rgba(255, 200, 100, 0.8)"; ctx.stroke();
+        ctx.restore();
+      }
+      ctx.fillStyle = "rgba(200, 170, 130, 0.8)";
+      for (const p of poussiere) { p.vy += 300 * dt; p.x += p.vx * dt; p.y += p.vy * dt; p.vie -= dt; ctx.globalAlpha = Math.max(0, p.vie) * fondu; ctx.fillRect(p.x, p.y, 2.5, 2.5); }
+      ctx.globalAlpha = 1;
+      for (let i = poussiere.length - 1; i >= 0; i--) if (poussiere[i].vie <= 0) poussiere.splice(i, 1);
+    }, reduit ? 0.01 : DUREE, () => { cv.remove(); if (reduit) notifier("Terra : le sol gronde sous vos pieds."); fini(); });
+  });
+
+  // ==================================================================
+  // VOID : la faille et la dimension alternative
+  // ==================================================================
+  const voidSort = unique("void", (fini) => {
+    const versNeant = !racine.classList.contains("neant");
+    const basculer = () => window.EasterEggs && window.EasterEggs.basculerTheme && window.EasterEggs.basculerTheme("neant");
+    if (reduit) { basculer(); notifier(versNeant ? "Vous avez basculé dans une autre dimension." : "Retour dans votre dimension."); fini(); return; }
+    const DUREE = 5.2, BASCULE = 2.7;
+    const [cv, ctx] = toile("void-canvas");
+    const L = cv.width, H = cv.height, cx = L / 2, cy = H / 2;
+    const blocs = [...document.querySelectorAll("body > .entete, body > main, body > .pied, #mana")].map((el) => {
+      const r = el.getBoundingClientRect();
+      return { el, avant: el.style.cssText, origine: `${(cx - r.left).toFixed(0)}px ${(cy - r.top).toFixed(0)}px` };
+    });
+    blocs.forEach((b) => { b.el.style.transition = "none"; b.el.style.transformOrigin = b.origine; b.el.style.willChange = "transform, filter"; });
+    const grains = [];
+    let bascule = false;
+    boucle((t, dt) => {
+      ctx.clearRect(0, 0, L, H);
+      // ouverture puis fermeture de la faille
+      const ouvre = lisse(t / 1.1);
+      const engloutit = lisse((t - 2.0) / 0.6);
+      const referme = lisse((t - (BASCULE + 0.3)) / 1.6);
+      const largeur = (6 + ouvre * 80 + engloutit * Math.max(L, H) * 1.2) * (1 - referme);
+      const hauteur = (ouvre * H * 0.7 + engloutit * H * 1.5) * (1 - referme);
+      // aspiration / retour de l'interface
+      const p = t < BASCULE ? lisse((t - 0.8) / 1.6) : 1 - lisse((t - BASCULE - 0.2) / 1.6);
+      const sens = t < BASCULE ? 1 : -1;
+      for (const b of blocs) {
+        b.el.style.transform = `scale(${(1 - p * 0.97).toFixed(3)}) rotate(${(sens * p * 140).toFixed(1)}deg)`;
+        b.el.style.filter = `blur(${(p * 6).toFixed(1)}px)`;
+      }
+      if (t >= BASCULE && !bascule) { bascule = true; basculer(); }
+      // particules aspirées
+      if (t < BASCULE + 0.5) for (let i = 0; i < (leger() ? 2 : 6); i++) {
+        const a = alea(0, Math.PI * 2), d = Math.hypot(L, H) / 2;
+        grains.push({ a, d, v: alea(200, 500) });
+      }
+      ctx.lineWidth = 1.5;
+      for (const g of grains) {
+        const d0 = g.d;
+        g.d -= g.v * dt * (1 + (1 - g.d / Math.hypot(L, H))) ;
+        g.a += dt * 1.6;
+        const x0 = cx + Math.cos(g.a - dt * 1.6) * d0, y0 = cy + Math.sin(g.a - dt * 1.6) * d0 * 0.8;
+        const x1 = cx + Math.cos(g.a) * g.d, y1 = cy + Math.sin(g.a) * g.d * 0.8;
+        ctx.strokeStyle = `rgba(200, 150, 255, ${Math.min(0.7, g.d / 300)})`;
+        ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x1, y1); ctx.stroke();
+      }
+      for (let i = grains.length - 1; i >= 0; i--) if (grains[i].d < 10) grains.splice(i, 1);
+      // la faille : un trou noir bordé de violet, aux bords déchirés
+      if (largeur > 1 && hauteur > 1) {
+        ctx.save();
+        ctx.translate(cx, cy);
+        ctx.beginPath();
+        const n = 60;
+        for (let i = 0; i <= n; i++) {
+          const a = (i / n) * Math.PI * 2;
+          const dech = 1 + Math.sin(a * 7 + t * 9) * 0.06 + Math.sin(a * 13 - t * 7) * 0.04;
+          const x = Math.cos(a) * largeur / 2 * dech, y = Math.sin(a) * hauteur / 2 * dech;
+          i ? ctx.lineTo(x, y) : ctx.moveTo(x, y);
+        }
+        ctx.closePath();
+        ctx.fillStyle = "#000";
+        ctx.shadowColor = "#a855f7";
+        ctx.shadowBlur = 40;
+        ctx.fill();
+        ctx.shadowBlur = 0;
+        ctx.strokeStyle = "rgba(216, 180, 254, 0.9)";
+        ctx.lineWidth = 2;
+        ctx.stroke();
+        ctx.restore();
+      }
+    }, DUREE, () => {
+      blocs.forEach((b) => { b.el.style.cssText = b.avant; });
+      cv.remove();
+      notifier(versNeant ? "Bienvenue dans la dimension alternative. Retapez « void » pour revenir." : "Retour dans votre dimension.", "ombre");
+      fini();
+    });
+  });
+
+  // ==================================================================
+  // CHRONOS : le temps s'arrête puis remonte
+  // ==================================================================
+  const ROMAINS = ["XII", "I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X", "XI"];
+  const chronos = unique("chronos", (fini) => {
+    const DUREE = 6.2;
+    racine.classList.add("chronos");
+    if (window.Magie && window.Magie.geler) window.Magie.geler(true);
+    const [cv, ctx] = toile();
+    const L = cv.width, H = cv.height, cx = L / 2, cy = H / 2, R = Math.min(L, H) * 0.32;
+    const scrollDepart = window.scrollY;
+    const maintenant = new Date();
+    let angH = ((maintenant.getHours() % 12) + maintenant.getMinutes() / 60) / 12 * Math.PI * 2;
+    let angM = maintenant.getMinutes() / 60 * Math.PI * 2;
+    let angS = maintenant.getSeconds() / 60 * Math.PI * 2;
+    const sable = [];
+    const ondes = [{ t: 0.1 }];
+    let ondeFin = false;
+    boucle((t, dt) => {
+      ctx.clearRect(0, 0, L, H);
+      const vis = lisse(t / 0.7) * (1 - lisse((t - (DUREE - 0.9)) / 0.8));
+      // vitesse des aiguilles : arrêt, saccades, puis marche arrière de plus en plus rapide
+      let v = 0;
+      if (t < 0.6) v = 1 - t / 0.6;
+      else if (t < 1.8) v = Math.random() < 0.04 ? 6 : 0;
+      else if (t < 4.6) v = -Math.pow((t - 1.8) / 2.8, 2) * 60;
+      else v = 2;
+      angS += v * dt * (Math.PI * 2 / 60) * 6;
+      angM += v * dt * (Math.PI * 2 / 60) * 0.6;
+      angH += v * dt * (Math.PI * 2 / 60) * 0.05;
+      // remontée du défilement
+      if (scrollDepart > 0 && t > 1.8 && t < 4.6) window.scrollTo(0, scrollDepart * (1 - lisse((t - 1.8) / 2.8)));
+      if (t > 4.6 && !ondeFin) { ondeFin = true; ondes.push({ t }); racine.classList.remove("chronos"); if (window.Magie && window.Magie.geler) window.Magie.geler(false); }
+
+      // grains de sable qui remontent pendant le retour en arrière
+      if (t > 1.8 && t < 4.8 && Math.random() < (leger() ? 0.4 : 1)) sable.push({ x: cx + alea(-R, R), y: H + 5, v: alea(120, 320), vie: 1 });
+      ctx.fillStyle = "rgba(245, 214, 138, 0.8)";
+      for (const g of sable) { g.y -= g.v * dt; g.vie -= dt * 0.4; ctx.globalAlpha = Math.max(0, g.vie) * vis; ctx.fillRect(g.x, g.y, 2, 2); }
+      ctx.globalAlpha = 1;
+
+      // ondes « le temps s'arrête »
+      for (const o of ondes) {
+        const k = (t - o.t) / 1.2;
+        if (k < 0 || k > 1) continue;
+        ctx.strokeStyle = `rgba(245, 214, 138, ${0.6 * (1 - k)})`;
+        ctx.lineWidth = 3;
+        ctx.beginPath(); ctx.arc(cx, cy, k * Math.hypot(L, H) / 1.6, 0, Math.PI * 2); ctx.stroke();
+      }
+
+      // le cadran
+      ctx.save();
+      ctx.globalAlpha = vis;
+      ctx.translate(cx, cy);
+      ctx.scale(0.85 + 0.15 * vis, 0.85 + 0.15 * vis);
+      const fond = ctx.createRadialGradient(0, 0, R * 0.1, 0, 0, R);
+      fond.addColorStop(0, "rgba(40, 30, 10, 0.25)"); fond.addColorStop(1, "rgba(20, 14, 4, 0.55)");
+      ctx.fillStyle = fond;
+      ctx.beginPath(); ctx.arc(0, 0, R, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = "rgba(245, 214, 138, 0.9)"; ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.arc(0, 0, R, 0, Math.PI * 2); ctx.stroke();
+      ctx.lineWidth = 1;
+      ctx.beginPath(); ctx.arc(0, 0, R * 0.92, 0, Math.PI * 2); ctx.stroke();
+      ctx.beginPath(); ctx.arc(0, 0, R * 0.62, 0, Math.PI * 2); ctx.stroke();
+      // anneau extérieur qui tourne à l'envers
+      ctx.save(); ctx.rotate(-t * 0.6);
+      for (let i = 0; i < 60; i++) {
+        ctx.rotate(Math.PI / 30);
+        ctx.beginPath(); ctx.moveTo(0, -R * 0.92); ctx.lineTo(0, -R * (i % 5 ? 0.88 : 0.84)); ctx.stroke();
+      }
+      ctx.restore();
+      ctx.fillStyle = "rgba(255, 236, 190, 0.95)";
+      ctx.font = `600 ${Math.round(R * 0.11)}px Cinzel, serif`;
+      ctx.textAlign = "center"; ctx.textBaseline = "middle";
+      ROMAINS.forEach((r, i) => { const a = (i / 12) * Math.PI * 2 - Math.PI / 2; ctx.fillText(r, Math.cos(a) * R * 0.75, Math.sin(a) * R * 0.75); });
+      // aiguilles
+      const aiguille = (ang, lg, ep, col) => {
+        ctx.save(); ctx.rotate(ang);
+        ctx.strokeStyle = col; ctx.lineWidth = ep; ctx.lineCap = "round";
+        ctx.beginPath(); ctx.moveTo(0, R * 0.08); ctx.lineTo(0, -lg); ctx.stroke();
+        ctx.restore();
+      };
+      aiguille(angH, R * 0.42, 6, "rgba(255, 236, 190, 0.95)");
+      aiguille(angM, R * 0.6, 4, "rgba(255, 236, 190, 0.95)");
+      aiguille(angS, R * 0.7, 1.5, "rgba(255, 120, 90, 0.95)");
+      ctx.fillStyle = "#f5d68a"; ctx.beginPath(); ctx.arc(0, 0, 6, 0, Math.PI * 2); ctx.fill();
+      ctx.restore();
+    }, reduit ? 0.01 : DUREE, () => {
+      cv.remove();
+      racine.classList.remove("chronos");
+      if (window.Magie && window.Magie.geler) window.Magie.geler(false);
+      if (reduit) notifier("Chronos : le temps s'est arrêté un instant.");
+      fini();
+    });
+  });
+
+  // ==================================================================
+  // GRIMOIRE
+  // ==================================================================
+  const EMBLEME = `<svg viewBox="0 0 120 120" aria-hidden="true">
+    <circle cx="60" cy="60" r="54" fill="none" stroke="currentColor" stroke-width="2"/>
+    <circle cx="60" cy="60" r="46" fill="none" stroke="currentColor" stroke-width="1" stroke-dasharray="2 4"/>
+    <path d="M60 14 L71 47 L106 47 L78 67 L89 100 L60 80 L31 100 L42 67 L14 47 L49 47 Z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>
+    <circle cx="60" cy="60" r="12" fill="currentColor" opacity="0.85"/>
+  </svg>`;
+
+  function ficheSort(s, connu) {
+    const li = document.createElement("li");
+    li.className = "sort-entree" + (connu ? "" : " verrou") + (s.mystere && !connu ? " mystere" : "");
+    li.style.setProperty("--sort", s.couleur);
+    const nom = s.mystere && !connu ? "???" : s.nom;
+    const sceau = connu ? s.nom[0] : s.mystere ? "?" : "🔒";
+    li.innerHTML = `
+      <span class="sort-sceau" aria-hidden="true"></span>
+      <div class="sort-texte">
+        <h3><span class="sort-nom"></span> <span class="sort-element"></span></h3>
+        <p class="sort-statut"></p>
+        <p class="sort-desc"></p>
+      </div>`;
+    li.querySelector(".sort-sceau").textContent = sceau;
+    li.querySelector(".sort-nom").textContent = nom;
+    li.querySelector(".sort-element").textContent = connu || !s.mystere ? s.element : "";
+    li.querySelector(".sort-statut").textContent = connu ? `Incantation : ${s.mot}` : s.mystere ? "Emplacement mystérieux" : "Sort inconnu";
+    li.querySelector(".sort-desc").textContent = connu ? s.desc : s.mystere ? "Certains sorts ne se prononcent pas…" : s.indice;
+    if (connu) {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.className = "sort-lancer";
+      b.textContent = "Lancer";
+      b.addEventListener("click", () => { fermerGrimoire(); setTimeout(() => lancerSort(s.id), 450); });
+      li.querySelector(".sort-texte").append(b);
+    }
+    return li;
+  }
+
+  let grimoire = null;
+  function ouvrirGrimoire() {
+    if (grimoire) return;
+    const connus = lireDecouverts();
+    const total = SORTS.length, n = SORTS.filter((s) => connus.includes(s.id)).length;
+    const fond = document.createElement("div");
+    fond.className = "grimoire-fond";
+    const livre = document.createElement("div");
+    livre.className = "grimoire" + (reduit ? " sans-anim" : "");
+    livre.setAttribute("role", "dialog");
+    livre.setAttribute("aria-modal", "true");
+    livre.setAttribute("aria-label", "Grimoire des sorts");
+    livre.innerHTML = `
+      <div class="grimoire-pages">
+        <section class="grimoire-page gauche">
+          <header class="grimoire-tete">
+            <p class="grimoire-sur">Grimoire</p>
+            <h2>Sorts découverts</h2>
+            <div class="grimoire-jauge"><span style="width:${(n / total) * 100}%"></span></div>
+            <p class="grimoire-compte">${n} / ${total}${n === total ? " — grimoire complet !" : ""}</p>
+          </header>
+          <ul class="grimoire-liste"></ul>
+        </section>
+        <section class="grimoire-page droite"><ul class="grimoire-liste"></ul></section>
+      </div>
+      <div class="grimoire-couverture" aria-hidden="true">
+        <div class="grimoire-embleme">${EMBLEME}</div>
+        <p class="grimoire-titre">Grimoire</p>
+        <p class="grimoire-sous-titre">${n} / ${total} sorts</p>
+      </div>
+      <button type="button" class="grimoire-fermer" aria-label="Fermer le grimoire">✕</button>`;
+    const [g, d] = livre.querySelectorAll(".grimoire-liste");
+    const moitie = Math.ceil(SORTS.length / 2) - 1; // la page de gauche a aussi l'en-tête
+    SORTS.forEach((s, i) => (i < moitie ? g : d).append(ficheSort(s, connus.includes(s.id))));
+    document.body.append(fond, livre);
+    grimoire = { fond, livre };
+    fond.addEventListener("click", fermerGrimoire);
+    livre.querySelector(".grimoire-fermer").addEventListener("click", fermerGrimoire);
+    document.addEventListener("keydown", echapGrimoire);
+    livre.querySelector(".grimoire-fermer").focus({ preventScroll: true });
+    if (window.Magie && !reduit) setTimeout(() => window.Magie.explosion(window.innerWidth / 2, window.innerHeight / 2, 40, ["violet", "blanc", "cyan"], 8), 500);
+  }
+  function echapGrimoire(e) { if (e.key === "Escape") fermerGrimoire(); }
+  function fermerGrimoire() {
+    if (!grimoire) return;
+    const { fond, livre } = grimoire;
+    grimoire = null;
+    document.removeEventListener("keydown", echapGrimoire);
+    livre.classList.add("sortie");
+    fond.classList.add("sortie");
+    setTimeout(() => { livre.remove(); fond.remove(); }, reduit ? 0 : 420);
+  }
+
+  // ------------------------------------------------------------------ point d'entrée
+  const ACTIONS = { overdrive, umbra, fulgur, zephyr, terra, void: voidSort, chronos };
+  function lancerSort(id) {
+    if (ACTIONS[id]) { ACTIONS[id](); decouvrir(id); return true; }
+    const anciens = { ignis: "ignis", glacies: "glacies", arise: "domaine", monika: "monika", surcharge: "surcharge" };
+    if (anciens[id] && window.EasterEggs && window.EasterEggs[anciens[id]]) { window.EasterEggs[anciens[id]](); decouvrir(id); return true; }
+    return false;
+  }
+
+  window.Sorts = { lancer: lancerSort, decouvrir, ouvrirGrimoire, liste: SORTS };
+})();

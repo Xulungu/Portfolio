@@ -52,13 +52,25 @@ puis ouvrir http://localhost:8000.
 
 Taper au clavier, n'importe où sur le site (hors formulaire) :
 
-- `arise` : tout le site passe au violet (retaper pour revenir au bleu) ;
-- `monika` : boîte de dialogue « Just Monika » et thème vert émeraude ;
-- `ignis` : explosions de flammes en chaîne ;
-- `glacies` : l'écran gèle, se fissure puis vole en éclats ;
-- code Konami (↑ ↑ ↓ ↓ ← → ← → B A) : surcharge de mana.
+| Mot | Effet |
+|---|---|
+| `arise` | tout le site passe au violet (retaper pour revenir au bleu) |
+| `monika` | boîte de dialogue « Just Monika » et thème vert émeraude |
+| `ignis` | explosions de flammes en chaîne |
+| `glacies` | l'écran gèle, se fissure puis vole en éclats |
+| `fulgur` | le curseur se charge, la foudre frappe, puis une décharge traverse la page |
+| `zephyr` | une tornade aspire l'interface, la fait tourner puis la remet en place |
+| `terra` | le sol se fissure, des rochers flottent autour du curseur |
+| `umbra` | une ombre du curseur le suit avec quelques secondes de retard |
+| `overdrive` | mode cybernétique : scanlines, glitchs, pluie de caractères, terminal |
+| `void` | une faille aspire l'interface, qui revient dans une dimension alternative (retaper pour revenir) |
+| `chronos` | le temps s'arrête puis remonte en arrière |
+| code Konami (↑ ↑ ↓ ↓ ← → ← → B A) | surcharge de mana (l'emplacement mystérieux du grimoire) |
+| `spellbook` | ouvre le grimoire : les sorts découverts, les autres restent verrouillés |
 
-Les mots se règlent dans `assets/js/interface.js` (cherche `endsWith(`), le feu dans `assets/js/ignis.js`, la glace dans `assets/js/glacies.js`.
+Les mots se règlent dans `assets/js/interface.js` (liste `MOTS`). Les effets sont dans `assets/js/ignis.js`,
+`assets/js/glacies.js` et `assets/js/sorts.js` (nouveaux sorts et grimoire : liste `SORTS`).
+Le grimoire garde les sorts découverts le temps de la session (onglet ouvert).
 
 ## Données et cookies
 

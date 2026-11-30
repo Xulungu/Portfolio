@@ -357,9 +357,10 @@
   //   « arise »  -> Domaine du Monarque : tout le site passe au violet (retaper pour en sortir)
   //   « monika » -> Just Monika : boîte de dialogue, et le site passe au vert émeraude (retaper pour en sortir)
   //   Code Konami (↑ ↑ ↓ ↓ ← → ← → B A) -> surcharge de mana
+  //   Les autres sorts et le grimoire (« spellbook ») sont dans assets/js/sorts.js
   (function () {
     const racine = document.documentElement;
-    const THEMES = ["monarque", "monika"];
+    const THEMES = ["monarque", "monika", "neant"];
     let saisie = "";
     let konami = [];
     const KONAMI = ["ArrowUp", "ArrowUp", "ArrowDown", "ArrowDown", "ArrowLeft", "ArrowRight", "ArrowLeft", "ArrowRight", "b", "a"];
@@ -507,17 +508,19 @@
       if (e.target instanceof Element && e.target.closest("input, textarea")) return;
 
       konami = konami.concat(e.key.length === 1 ? e.key.toLowerCase() : e.key).slice(-KONAMI.length);
-      if (konami.join() === KONAMI.join()) { konami = []; surcharge(); return; }
+      if (konami.join() === KONAMI.join()) { konami = []; if (window.Sorts) window.Sorts.lancer("surcharge"); else surcharge(); return; }
 
       if (e.key.length !== 1) return;
-      saisie = (saisie + e.key.toLowerCase()).slice(-7);
-      if (saisie.endsWith("arise")) { saisie = ""; domaine(); }
-      else if (saisie.endsWith("monika")) { saisie = ""; monika(); }
-      else if (saisie.endsWith("ignis")) { saisie = ""; ignis(); }
-      else if (saisie.endsWith("glacies")) { saisie = ""; glacies(); }
+      saisie = (saisie + e.key.toLowerCase()).slice(-9);
+      const S = window.Sorts;
+      // sorts déjà présents ici, et nouveaux sorts (assets/js/sorts.js)
+      const MOTS = ["arise", "monika", "ignis", "glacies", "overdrive", "umbra", "fulgur", "zephyr", "terra", "void", "chronos"];
+      const mot = MOTS.find((m) => saisie.endsWith(m));
+      if (mot) { saisie = ""; if (S) S.lancer(mot); else ({ arise: domaine, monika, ignis, glacies })[mot]?.(); return; }
+      if (saisie.endsWith("spellbook")) { saisie = ""; if (S) S.ouvrirGrimoire(); }
     });
 
-    window.EasterEggs = { domaine, monika, surcharge, ignis, glacies };
+    window.EasterEggs = { domaine, monika, surcharge, ignis, glacies, basculerTheme };
 
     // Un indice pour les curieux qui ouvrent la console
     console.log("%c✦ Ce site cache quelques secrets… essaie de taper certains mots au clavier.", "color:#4fd8ff;font-size:14px;font-weight:bold");
