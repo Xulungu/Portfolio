@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html lang="fr" data-statique="1">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Questionnaires IUT — Application web de questionnaires (SAE) — Arranga Evan</title>
+  <meta name="description" content="Remplacer les questionnaires papier de fin de stage : création par les enseignants, réponse en ligne par les étudiants, administration.">
+  <meta name="theme-color" content="#05060f">
+  <script>document.documentElement.classList.add("js");try{if(sessionStorage.getItem("transition"))document.documentElement.classList.add("arrivee");var t=sessionStorage.getItem("theme");if(t==="monarque"||t==="monika")document.documentElement.classList.add(t);}catch(e){}</script>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>✦</text></svg>">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;800&family=Rajdhani:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/css/style.css">
+  <link rel="stylesheet" href="assets/css/consentement.css">
+  <script src="assets/js/performance.js"></script>
+  <script src="assets/js/consentement.js"></script>
+</head>
+<body>
+
+<!-- Fond : particules de mana (dessinées par assets/js/magie.js) -->
+<canvas id="mana" aria-hidden="true"></canvas>
+<div class="voile" aria-hidden="true"></div>
+
+<a class="evitement" href="#contenu">Aller au contenu</a>
+
+<header class="entete">
+  <a class="logo" href="index.html" aria-label="Accueil">
+    <span class="logo-rune"><span>E</span></span>
+    <span class="logo-texte">
+      <strong>Arranga Evan</strong>
+      <small>BUT Informatique · 2ᵉ année</small>
+    </span>
+  </a>
+
+  <button class="burger" aria-label="Ouvrir le menu" aria-expanded="false" aria-controls="menu">
+    <span></span><span></span><span></span>
+  </button>
+
+  <nav id="menu" class="menu">
+    <a href="index.html">Accueil</a>
+    <a href="index.html#projets">Projets</a>
+    <a href="index.html#competences">Compétences</a>
+    <a href="index.html#technologies">Technologies</a>
+    <a href="index.html#a-propos">À propos</a>
+    <a href="index.html#enseignants">Enseignants</a>
+    <a href="index.html#contact" class="menu-cta">Contact</a>
+  </nav>
+
+  <!-- Barre de progression : se remplit en faisant défiler la page -->
+  <div class="barre-mp" aria-hidden="true"><span class="barre-mp-label">MP</span><div class="barre-mp-fond"><div class="barre-mp-remplie"></div></div></div>
+</header>
+
+<main id="contenu">
+
+<div class="liens-haut apparition">
+  <a class="retour" href="index.html#projets">← Retour aux projets</a>
+  <a class="lien-prof" href="#enseignants">Partie enseignants ↓</a>
+</div>
+
+<section class="donjon-entree rang-b">
+  <svg class="cercle-magique donjon-cercle" viewBox="0 0 400 400" aria-hidden="true">
+  <defs>
+    <path id="runes1" d="M200,200 m-168,0 a168,168 0 1,1 336,0 a168,168 0 1,1 -336,0"/>
+  </defs>
+  <g class="anneau anneau-1">
+    <circle cx="200" cy="200" r="190"/>
+    <circle cx="200" cy="200" r="182" class="fin"/>
+    <text><textPath href="#runes1">ᚠ ᚢ ᚦ ᚨ ᚱ ᚲ ᚷ ᚹ ᚺ ᚾ ᛁ ᛃ ᛇ ᛈ ᛉ ᛊ ᛏ ᛒ ᛖ ᛗ ᛚ ᛜ ᛞ ᛟ ᚠ ᚢ ᚦ ᚨ ᚱ ᚲ ᚷ ᚹ ᚺ ᚾ ᛁ ᛃ</textPath></text>
+    <circle cx="200" cy="200" r="150" class="fin"/>
+  </g>
+  <g class="anneau anneau-2">
+    <polygon points="200,58 323,271 77,271"/>
+    <polygon points="200,342 77,129 323,129"/>
+    <circle cx="200" cy="200" r="142" class="tirets"/>
+  </g>
+  <g class="anneau anneau-3">
+    <circle cx="200" cy="200" r="88"/>
+    <rect x="138" y="138" width="124" height="124" transform="rotate(45 200 200)"/>
+    <rect x="138" y="138" width="124" height="124"/>
+    <circle cx="200" cy="200" r="30" class="coeur"/>
+  </g>
+</svg>  <div class="donjon-titre">
+    <p class="systeme-ligne" data-ecrire="> SAE — BUT 2 · 2025-2026"></p>
+    <h1><span class="lueur" data-glitch="Questionnaires IUT">Questionnaires IUT</span></h1>
+    <p class="donjon-sous">Application web de questionnaires (SAE)</p>
+    <p>Remplacer les questionnaires papier de fin de stage : création par les enseignants, réponse en ligne par les étudiants, administration.</p>
+  </div>
+  <figure class="donjon-image apparition">
+    <img src="assets/img/sae/couverture.webp" alt="Aperçu du projet Questionnaires IUT" class="" data-agrandir>
+  </figure>
+</section>
+
+<aside class="fenetre infos-donjon apparition" aria-label="Fiche du projet">
+  <div class="fenetre-titre"><span>i</span> FICHE DU PROJET</div>
+  <dl>
+    <div><dt>Cadre</dt><dd>SAE — BUT 2</dd></div>
+    <div><dt>Équipe</dt><dd>5 personnes</dd></div>
+    <div><dt>Statut</dt><dd class="statut-fini">Terminé</dd></div>
+    <div><dt>Année</dt><dd>2025-2026</dd></div>
+    <div><dt>Technologies</dt><dd><ul class="puces-tech"><li>HTML</li><li>CSS</li><li>JavaScript</li><li>Git</li></ul></dd></div>
+          <div><dt>Code</dt><dd><a href="https://github.com/Ferdisk/SAE-BUT-2" target="_blank" rel="noopener">Voir sur GitHub ↗</a></dd></div>
+      </dl>
+</aside>
+
+<div class="donjon-contenu">
+  
+<section class="fenetre apparition">
+  <h2>Contexte</h2>
+  <p>
+    SAE de 2ᵉ année du BUT Informatique (2025-2026), réalisée à cinq.
+    Après les soutenances de stage, l'IUT du Limousin fait remplir aux étudiants de BUT 2 et BUT 3
+    des questionnaires <strong>sur papier</strong> : difficiles à lire, coûteux à imprimer et longs à exploiter.
+    Nous avons conçu une <strong>application web</strong> pour les remplacer.
+  </p>
+</section>
+
+<section class="fenetre apparition">
+  <h2>Analyse et choix de la solution</h2>
+  <p>Trois pistes ont été étudiées :</p>
+  <ul class="liste-quete">
+    <li><strong>Retenue</strong> : un outil en ligne pour créer, personnaliser, diffuser et exploiter les questionnaires.</li>
+    <li><strong>Écartée</strong> : générer des questionnaires papier puis lire l'écriture avec une IA, jugée trop peu fiable.</li>
+    <li><strong>Écartée</strong> : une proposition libre, moins réaliste dans le temps imparti.</li>
+  </ul>
+  <p>
+    Le cahier des charges distingue les besoins fonctionnels (types de questions, champs obligatoires,
+    accès par code, statistiques, exports) et non fonctionnels (sécurité, accès sur téléphone et tablette).
+  </p>
+  <div class="galerie">
+    <figure><img src="assets/img/sae/schema_bdd.webp" alt="Schéma de la base de données" data-agrandir loading="lazy"><figcaption>Modèle de données conçu en équipe</figcaption></figure>
+    <figure><img src="assets/img/sae/maquette_admin.webp" alt="Maquette de la page d'administration des utilisateurs" data-agrandir loading="lazy"><figcaption>Maquette de l'administration</figcaption></figure>
+  </div>
+</section>
+
+<section class="fenetre apparition">
+  <h2>Fonctionnalités de l'application</h2>
+  <div class="cartes">
+    <div class="carte">
+      <h3>Enseignants</h3>
+      <ul>
+        <li>Création de questionnaires : QCM, texte libre, échelle de notation.</li>
+        <li>Questions obligatoires, sous-questions, groupe ciblé.</li>
+        <li>Brouillon, envoi, import et export.</li>
+        <li>Suivi des réponses et statistiques.</li>
+      </ul>
+    </div>
+    <div class="carte">
+      <h3>Étudiants</h3>
+      <ul>
+        <li>Accès à un questionnaire par code ou QR code.</li>
+        <li>Vérification des champs obligatoires avant l'envoi.</li>
+      </ul>
+    </div>
+    <div class="carte">
+      <h3>Administration</h3>
+      <ul>
+        <li>Gestion des utilisateurs (ajout, suppression).</li>
+        <li>Vue sur tous les questionnaires.</li>
+        <li>Journal d'activité, connexion en deux étapes.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section class="fenetre apparition">
+  <h2>Mon rôle</h2>
+  <p>Dans l'équipe, j'ai surtout travaillé sur l'interface et sur la conformité :</p>
+  <ul>
+    <li>les premières pages HTML/CSS du questionnaire, puis la vue enseignant ;</li>
+    <li>les trois pages d'administration (utilisateurs, questionnaires, journal), reprises pour correspondre aux maquettes ;</li>
+    <li>les boutons de retour et de déconnexion ;</li>
+    <li>l'affichage des QCM dans le questionnaire ;</li>
+    <li>la version <strong>responsive</strong> de toutes les pages (téléphone et tablette) ;</li>
+    <li>la réorganisation des fichiers du projet et le renommage du CSS pour plus de clarté ;</li>
+    <li>la rédaction du document <strong>RGPD</strong> de l'application.</li>
+  </ul>
+  <div class="galerie">
+    <figure><img src="assets/img/sae/creation.webp" alt="Création d'un questionnaire avec trois types de questions" data-agrandir loading="lazy"><figcaption>Création d'un questionnaire</figcaption></figure>
+    <figure><img src="assets/img/sae/vue_prof.webp" alt="Vue enseignant : liste des questionnaires" data-agrandir loading="lazy"><figcaption>Vue enseignant</figcaption></figure>
+    <figure><img src="assets/img/sae/connexion.webp" alt="Page de connexion avec choix du type de compte" data-agrandir loading="lazy"><figcaption>Connexion</figcaption></figure>
+    <figure><img src="assets/img/sae/code_etudiant.webp" alt="Accès étudiant par code" data-agrandir loading="lazy"><figcaption>Accès étudiant par code</figcaption></figure>
+    <figure><img src="assets/img/sae/rgpd.webp" alt="Page de politique de confidentialité et RGPD" data-agrandir loading="lazy"><figcaption>Politique de confidentialité</figcaption></figure>
+  </div>
+  <p class="note">Captures de l'interface sans serveur : les listes apparaissent donc vides.</p>
+</section>
+
+<section class="fenetre apparition">
+  <h2>Travail en équipe</h2>
+  <p>
+    Le projet a été mené à cinq sur un dépôt GitHub commun, avec plus de 200 commits.
+    Travailler à plusieurs sur les mêmes fichiers CSS et HTML a demandé de l'organisation :
+    fusions régulières, résolution de conflits et récupération de fichiers oubliés lors des envois.
+  </p>
+</section>
+
+<section class="fenetre apparition" id="analyse">
+  <h2>Analyse réflexive</h2>
+  <p>
+    Cette SAE m'a montré qu'un projet commence bien avant le code : analyser le besoin,
+    comparer des solutions et dessiner des maquettes évite de refaire les pages ensuite.
+    Côté technique, j'ai progressé en CSS et en responsive design, et j'ai appris à garder une
+    arborescence claire quand plusieurs personnes modifient les mêmes fichiers.
+    La rédaction du document RGPD m'a fait réfléchir aux données réellement nécessaires
+    et à leur durée de conservation. Mon principal axe de progrès reste Git : mieux découper
+    mes commits et synchroniser plus souvent pour limiter les conflits.
+  </p>
+</section>
+</div>
+
+<section class="espace-prof apparition" id="enseignants" aria-labelledby="titre-enseignants">
+  <header class="espace-prof-entete">
+    <span class="espace-prof-badge">Espace enseignants</span>
+    <h2 id="titre-enseignants">Pour les enseignants</h2>
+    <p>Synthèse des compétences du BUT Informatique et des apprentissages critiques (AC) mobilisés dans ce projet.</p>
+  </header>
+
+  <div class="espace-prof-corps">
+    <h3>Compétences mobilisées</h3>
+    <ul class="liste-competences">
+              <li class="element-feu">
+          <span class="competence-rune" aria-hidden="true">✦</span>
+          <div><strong>C1 — Réaliser un développement d&#039;application</strong><p>Interfaces HTML/CSS des vues enseignant et administrateur, responsive.</p></div>
+        </li>
+              <li class="element-glace">
+          <span class="competence-rune" aria-hidden="true">◈</span>
+          <div><strong>C4 — Gérer des données</strong><p>Document RGPD : données collectées, conservation, droits des étudiants.</p></div>
+        </li>
+              <li class="element-ombre">
+          <span class="competence-rune" aria-hidden="true">◎</span>
+          <div><strong>C5 — Conduire un projet</strong><p>Analyse du besoin, comparaison de trois solutions, planning.</p></div>
+        </li>
+              <li class="element-ombre">
+          <span class="competence-rune" aria-hidden="true">⇄</span>
+          <div><strong>C6 — Collaborer au sein d&#039;une équipe</strong><p>Travail à cinq sous Git : branches, fusions, résolution de conflits.</p></div>
+        </li>
+          </ul>
+
+    <h3>Apprentissages critiques démontrés</h3>
+    <div class="tableau-defile">
+      <table class="tableau-ac">
+        <thead>
+          <tr><th scope="col">AC</th><th scope="col">Apprentissage critique</th><th scope="col">Compétence</th><th scope="col">Niveau</th><th scope="col">Ce que le projet démontre</th></tr>
+        </thead>
+        <tbody>
+                      <tr class="element-feu">
+              <th scope="row">AC21.01</th>
+              <td>Élaborer des spécifications</td>
+              <td><span class="puce-competence">C1</span></td>
+              <td>BUT 2</td>
+              <td>Cahier des charges : besoins fonctionnels et non fonctionnels.</td>
+            </tr>
+                      <tr class="element-feu">
+              <th scope="row">AC21.02</th>
+              <td>Appliquer des principes d&#039;accessibilité et d&#039;ergonomie</td>
+              <td><span class="puce-competence">C1</span></td>
+              <td>BUT 2</td>
+              <td>Pages fidèles aux maquettes, adaptées au téléphone et à la tablette.</td>
+            </tr>
+                      <tr class="element-feu">
+              <th scope="row">AC21.03</th>
+              <td>Adopter de bonnes pratiques</td>
+              <td><span class="puce-competence">C1</span></td>
+              <td>BUT 2</td>
+              <td>Réorganisation des fichiers et renommage pour la lisibilité du CSS.</td>
+            </tr>
+                      <tr class="element-glace">
+              <th scope="row">AC24.02</th>
+              <td>Assurer la confidentialité des données</td>
+              <td><span class="puce-competence">C4</span></td>
+              <td>BUT 2</td>
+              <td>Rédaction du document RGPD de l&#039;application.</td>
+            </tr>
+                      <tr class="element-ombre">
+              <th scope="row">AC25.02</th>
+              <td>Formaliser les besoins du client et de l&#039;utilisateur</td>
+              <td><span class="puce-competence">C5</span></td>
+              <td>BUT 2</td>
+              <td>Besoins de l&#039;IUT formalisés et choix argumenté entre trois solutions.</td>
+            </tr>
+                      <tr class="element-ombre">
+              <th scope="row">AC26.03</th>
+              <td>Collaborer efficacement</td>
+              <td><span class="puce-competence">C6</span></td>
+              <td>BUT 2</td>
+              <td>Coordination à cinq sur un même dépôt GitHub.</td>
+            </tr>
+                  </tbody>
+      </table>
+    </div>
+
+    <h3>Traces disponibles</h3>
+    <ul class="traces">
+      <li><a href="#analyse">Analyse réflexive</a> — retour sur les difficultés et les apprentissages du projet.</li>
+              <li><a href="https://github.com/Ferdisk/SAE-BUT-2" target="_blank" rel="noopener">Code source sur GitHub ↗</a></li>
+            <li>Captures d'écran et description des fonctionnalités dans les sections ci-dessus.</li>
+      <li><a href="index.html#enseignants">Tableau récapitulatif de tous les AC du portfolio</a></li>
+    </ul>
+  </div>
+</section>
+
+<nav class="donjons-voisins apparition" aria-label="Autres projets">
+  <a href="projet-lacosina.html" data-portail>
+    <small>← Projet précédent</small><strong>La Cosina</strong>
+  </a>
+  <a href="projet-latice.html" data-portail>
+    <small>Projet suivant →</small><strong>Latice</strong>
+  </a>
+</nav>
+
+</main>
+
+<footer class="pied">
+  <div class="pied-cercle" aria-hidden="true"></div>
+  <p>© 2026 Arranga Evan — BUT Informatique, IUT du Limousin</p>
+  <p><button type="button" class="lien-donnees">Données et cookies</button> · <button type="button" class="bouton-animations" aria-pressed="false">Animations : complètes</button></p>
+</footer>
+
+<!-- Notifications (formulaire de contact) -->
+<div class="notifications" aria-live="polite"></div>
+
+<!-- Transition animée vers une page projet -->
+<div class="page-transition" aria-hidden="true"></div>
+
+<!-- Agrandissement des images -->
+<div class="visionneuse" hidden>
+  <button class="visionneuse-fermer" aria-label="Fermer">✕</button>
+  <img alt="">
+</div>
+
+<script src="assets/js/magie.js" defer></script>
+<script src="assets/js/interface.js" defer></script>
+<script src="assets/js/contact.js" defer></script>
+<script src="assets/js/ignis.js" defer></script>
+</body>
+</html>
