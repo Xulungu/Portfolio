@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html lang="fr" data-statique="1">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>La Cosina — Site de recettes en PHP (MVC) — Arranga Evan</title>
+  <meta name="description" content="Site de recettes en architecture MVC : comptes, rôle administrateur, favoris, commentaires, filtres et recherche en JavaScript.">
+  <meta name="theme-color" content="#05060f">
+  <script>document.documentElement.classList.add("js");try{if(sessionStorage.getItem("transition"))document.documentElement.classList.add("arrivee");var t=sessionStorage.getItem("theme");if(t==="monarque"||t==="monika")document.documentElement.classList.add(t);}catch(e){}</script>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>✦</text></svg>">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;800&family=Rajdhani:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/css/style.css">
+  <link rel="stylesheet" href="assets/css/consentement.css">
+  <script src="assets/js/performance.js"></script>
+  <script src="assets/js/consentement.js"></script>
+</head>
+<body>
+
+<!-- Fond : particules de mana (dessinées par assets/js/magie.js) -->
+<canvas id="mana" aria-hidden="true"></canvas>
+<div class="voile" aria-hidden="true"></div>
+
+<a class="evitement" href="#contenu">Aller au contenu</a>
+
+<header class="entete">
+  <a class="logo" href="index.html" aria-label="Accueil">
+    <span class="logo-rune"><span>E</span></span>
+    <span class="logo-texte">
+      <strong>Arranga Evan</strong>
+      <small>BUT Informatique · 2ᵉ année</small>
+    </span>
+  </a>
+
+  <button class="burger" aria-label="Ouvrir le menu" aria-expanded="false" aria-controls="menu">
+    <span></span><span></span><span></span>
+  </button>
+
+  <nav id="menu" class="menu">
+    <a href="index.html">Accueil</a>
+    <a href="index.html#projets">Projets</a>
+    <a href="index.html#competences">Compétences</a>
+    <a href="index.html#technologies">Technologies</a>
+    <a href="index.html#a-propos">À propos</a>
+    <a href="index.html#enseignants">Enseignants</a>
+    <a href="index.html#contact" class="menu-cta">Contact</a>
+  </nav>
+
+  <!-- Barre de progression : se remplit en faisant défiler la page -->
+  <div class="barre-mp" aria-hidden="true"><span class="barre-mp-label">MP</span><div class="barre-mp-fond"><div class="barre-mp-remplie"></div></div></div>
+</header>
+
+<main id="contenu">
+
+<div class="liens-haut apparition">
+  <a class="retour" href="index.html#projets">← Retour aux projets</a>
+  <a class="lien-prof" href="#enseignants">Partie enseignants ↓</a>
+</div>
+
+<section class="donjon-entree rang-b">
+  <svg class="cercle-magique donjon-cercle" viewBox="0 0 400 400" aria-hidden="true">
+  <defs>
+    <path id="runes1" d="M200,200 m-168,0 a168,168 0 1,1 336,0 a168,168 0 1,1 -336,0"/>
+  </defs>
+  <g class="anneau anneau-1">
+    <circle cx="200" cy="200" r="190"/>
+    <circle cx="200" cy="200" r="182" class="fin"/>
+    <text><textPath href="#runes1">ᚠ ᚢ ᚦ ᚨ ᚱ ᚲ ᚷ ᚹ ᚺ ᚾ ᛁ ᛃ ᛇ ᛈ ᛉ ᛊ ᛏ ᛒ ᛖ ᛗ ᛚ ᛜ ᛞ ᛟ ᚠ ᚢ ᚦ ᚨ ᚱ ᚲ ᚷ ᚹ ᚺ ᚾ ᛁ ᛃ</textPath></text>
+    <circle cx="200" cy="200" r="150" class="fin"/>
+  </g>
+  <g class="anneau anneau-2">
+    <polygon points="200,58 323,271 77,271"/>
+    <polygon points="200,342 77,129 323,129"/>
+    <circle cx="200" cy="200" r="142" class="tirets"/>
+  </g>
+  <g class="anneau anneau-3">
+    <circle cx="200" cy="200" r="88"/>
+    <rect x="138" y="138" width="124" height="124" transform="rotate(45 200 200)"/>
+    <rect x="138" y="138" width="124" height="124"/>
+    <circle cx="200" cy="200" r="30" class="coeur"/>
+  </g>
+</svg>  <div class="donjon-titre">
+    <p class="systeme-ligne" data-ecrire="> R3.01 Web — BUT 2 · 2026"></p>
+    <h1><span class="lueur" data-glitch="La Cosina">La Cosina</span></h1>
+    <p class="donjon-sous">Site de recettes en PHP (MVC)</p>
+    <p>Site de recettes en architecture MVC : comptes, rôle administrateur, favoris, commentaires, filtres et recherche en JavaScript.</p>
+  </div>
+  <figure class="donjon-image apparition">
+    <img src="assets/img/lacosina/couverture.webp" alt="Aperçu du projet La Cosina" class="" data-agrandir>
+  </figure>
+</section>
+
+<aside class="fenetre infos-donjon apparition" aria-label="Fiche du projet">
+  <div class="fenetre-titre"><span>i</span> FICHE DU PROJET</div>
+  <dl>
+    <div><dt>Cadre</dt><dd>R3.01 Web — BUT 2</dd></div>
+    <div><dt>Équipe</dt><dd>Individuel</dd></div>
+    <div><dt>Statut</dt><dd class="statut-actif">En cours</dd></div>
+    <div><dt>Année</dt><dd>2026</dd></div>
+    <div><dt>Technologies</dt><dd><ul class="puces-tech"><li>PHP</li><li>MySQL</li><li>JavaScript</li><li>Bootstrap</li><li>Composer</li></ul></dd></div>
+      </dl>
+</aside>
+
+<div class="donjon-contenu">
+  
+<section class="fenetre apparition">
+  <h2>Contexte</h2>
+  <p>
+    Projet construit au fil des TP de la ressource <strong>R3.01 Développement web</strong>, en 2ᵉ année du BUT Informatique.
+    Objectif : réaliser <strong>La Cosina</strong>, un site de recettes de cuisine en PHP orienté objet,
+    sur une architecture <strong>MVC</strong> avec une base MySQL, puis l'enrichir TP après TP
+    (comptes, favoris, commentaires, filtres, recherche).
+  </p>
+</section>
+
+<section class="fenetre apparition">
+  <h2>Objectifs</h2>
+  <ul class="liste-quete">
+    <li>Structurer une application web en modèles, vues et contrôleurs.</li>
+    <li>Gérer les recettes en base de données (ajout, modification, suppression).</li>
+    <li>Mettre en place des comptes utilisateurs et un rôle administrateur.</li>
+    <li>Ajouter des interactions en JavaScript sans recharger la page.</li>
+    <li>Sécuriser les formulaires, les sessions et les téléversements.</li>
+  </ul>
+</section>
+
+<section class="fenetre apparition">
+  <h2>Architecture</h2>
+  <div class="cartes">
+    <div class="carte">
+      <h3>Routeur</h3>
+      <p>
+        Un point d'entrée unique, <code>index.php</code>, lit le contrôleur et l'action dans l'URL
+        (<code>?c=Recette&amp;a=detail&amp;id=2</code>) et appelle la bonne méthode.
+        Toute route inconnue renvoie vers l'accueil avec un message.
+      </p>
+    </div>
+    <div class="carte">
+      <h3>Modèles</h3>
+      <p>
+        Une classe par table (<code>Recette</code>, <code>User</code>, <code>Favori</code>,
+        <code>Commentaire</code>, <code>Contact</code>) qui passe par PDO
+        avec des requêtes préparées. La recherche par critères n'accepte que des champs autorisés.
+      </p>
+    </div>
+    <div class="carte">
+      <h3>Contrôleurs et vues</h3>
+      <p>
+        Six contrôleurs portent la logique et les contrôles d'accès ; les vues ne font qu'afficher,
+        avec un échappement systématique des données. Mise en page avec Bootstrap 5.
+      </p>
+    </div>
+    <div class="carte">
+      <h3>Outillage</h3>
+      <p>
+        Chargement automatique des classes par <strong>Composer</strong> (PSR-4) et journal des
+        actions sensibles (connexion, création, modification, suppression) avec <strong>Monolog</strong>.
+      </p>
+    </div>
+  </div>
+</section>
+
+<section class="fenetre apparition">
+  <h2>Fonctionnalités</h2>
+  <div class="cartes">
+    <div class="carte">
+      <h3>Recettes</h3>
+      <ul>
+        <li>Liste en cartes, page de détail.</li>
+        <li>Filtre par type de plat (entrée, plat, dessert) chargé en <code>fetch</code>.</li>
+        <li>Recherche instantanée par titre à partir d'une liste JSON.</li>
+      </ul>
+    </div>
+    <div class="carte">
+      <h3>Comptes</h3>
+      <ul>
+        <li>Inscription, connexion, déconnexion.</li>
+        <li>Profil modifiable (le bouton n'apparaît qu'en cas de changement).</li>
+        <li>Recettes favorites marquées d'un cœur.</li>
+      </ul>
+    </div>
+    <div class="carte">
+      <h3>Administration</h3>
+      <ul>
+        <li>Ajout, modification et suppression des recettes avec image.</li>
+        <li>Suppression en cascade des favoris et commentaires liés.</li>
+        <li>Liste et modération des commentaires.</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="galerie">
+    <figure><img src="assets/img/lacosina/couverture.webp" alt="Liste des recettes vue par l'administrateur" data-agrandir loading="lazy"><figcaption>Liste des recettes (vue administrateur)</figcaption></figure>
+    <figure><img src="assets/img/lacosina/filtre.webp" alt="Recettes filtrées sur les entrées" data-agrandir loading="lazy"><figcaption>Filtre par type de plat</figcaption></figure>
+    <figure><img src="assets/img/lacosina/detail.webp" alt="Détail d'une recette avec ses commentaires" data-agrandir loading="lazy"><figcaption>Détail et commentaires</figcaption></figure>
+    <figure><img src="assets/img/lacosina/favoris.webp" alt="Page des recettes favorites" data-agrandir loading="lazy"><figcaption>Recettes favorites</figcaption></figure>
+    <figure><img src="assets/img/lacosina/recherche.webp" alt="Résultats de la recherche" data-agrandir loading="lazy"><figcaption>Recherche instantanée</figcaption></figure>
+  </div>
+  <p class="note">Captures réalisées avec des recettes de démonstration.</p>
+</section>
+
+<section class="fenetre apparition">
+  <h2>Sécurité</h2>
+  <ul>
+    <li>Mots de passe hachés avec <code>password_hash</code> et vérifiés avec <code>password_verify</code>.</li>
+    <li>Cookie de session <code>httponly</code> et <code>SameSite</code>, identifiant régénéré à la connexion.</li>
+    <li>Actions d'administration vérifiées côté serveur (codes 401 / 403).</li>
+    <li>Images téléversées contrôlées par leur type réel (JPEG, PNG, GIF, WebP) et renommées aléatoirement.</li>
+    <li>Identifiants d'URL validés, données affichées avec <code>htmlspecialchars</code>.</li>
+  </ul>
+</section>
+
+<section class="fenetre apparition" id="analyse">
+  <h2>Analyse réflexive</h2>
+  <p>
+    La Cosina m'a appris à organiser une vraie application web : séparer les responsabilités entre
+    modèles, vues et contrôleurs rend chaque nouveau TP plus simple à intégrer.
+    La partie la plus délicate a été la sécurité : vérifier chaque entrée, protéger les sessions,
+    réserver les actions sensibles à l'administrateur et contrôler les fichiers envoyés.
+    J'ai aussi découvert Composer et Monolog, et la façon de faire dialoguer PHP et JavaScript
+    avec des réponses JSON.
+  </p>
+</section>
+</div>
+
+<section class="espace-prof apparition" id="enseignants" aria-labelledby="titre-enseignants">
+  <header class="espace-prof-entete">
+    <span class="espace-prof-badge">Espace enseignants</span>
+    <h2 id="titre-enseignants">Pour les enseignants</h2>
+    <p>Synthèse des compétences du BUT Informatique et des apprentissages critiques (AC) mobilisés dans ce projet.</p>
+  </header>
+
+  <div class="espace-prof-corps">
+    <h3>Compétences mobilisées</h3>
+    <ul class="liste-competences">
+              <li class="element-feu">
+          <span class="competence-rune" aria-hidden="true">✦</span>
+          <div><strong>C1 — Réaliser un développement d&#039;application</strong><p>Architecture MVC en PHP objet, routeur, autoload Composer, interface Bootstrap.</p></div>
+        </li>
+              <li class="element-foudre">
+          <span class="competence-rune" aria-hidden="true">⚡</span>
+          <div><strong>C2 — Optimiser des applications</strong><p>Sécurisation : mots de passe hachés, sessions durcies, contrôle des téléversements.</p></div>
+        </li>
+              <li class="element-glace">
+          <span class="competence-rune" aria-hidden="true">◈</span>
+          <div><strong>C4 — Gérer des données</strong><p>Base MySQL, requêtes préparées PDO, échanges JSON avec le JavaScript.</p></div>
+        </li>
+          </ul>
+
+    <h3>Apprentissages critiques démontrés</h3>
+    <div class="tableau-defile">
+      <table class="tableau-ac">
+        <thead>
+          <tr><th scope="col">AC</th><th scope="col">Apprentissage critique</th><th scope="col">Compétence</th><th scope="col">Niveau</th><th scope="col">Ce que le projet démontre</th></tr>
+        </thead>
+        <tbody>
+                      <tr class="element-feu">
+              <th scope="row">AC21.01</th>
+              <td>Élaborer des spécifications</td>
+              <td><span class="puce-competence">C1</span></td>
+              <td>BUT 2</td>
+              <td>Recettes, comptes, favoris, commentaires et droits administrateur.</td>
+            </tr>
+                      <tr class="element-feu">
+              <th scope="row">AC21.02</th>
+              <td>Appliquer des principes d&#039;accessibilité et d&#039;ergonomie</td>
+              <td><span class="puce-competence">C1</span></td>
+              <td>BUT 2</td>
+              <td>Cartes accessibles au clavier, libellés ARIA, retours clairs à l&#039;utilisateur.</td>
+            </tr>
+                      <tr class="element-feu">
+              <th scope="row">AC21.03</th>
+              <td>Adopter de bonnes pratiques</td>
+              <td><span class="puce-competence">C1</span></td>
+              <td>BUT 2</td>
+              <td>Modèles, vues et contrôleurs séparés, autoload PSR-4, journal Monolog.</td>
+            </tr>
+                      <tr class="element-foudre">
+              <th scope="row">AC22.03</th>
+              <td>Sécuriser les données et le code</td>
+              <td><span class="puce-competence">C2</span></td>
+              <td>BUT 2</td>
+              <td>password_hash, cookies de session httponly/SameSite, vérification du type des images.</td>
+            </tr>
+                      <tr class="element-glace">
+              <th scope="row">AC14.01</th>
+              <td>Interroger une base de données</td>
+              <td><span class="puce-competence">C4</span></td>
+              <td>BUT 1</td>
+              <td>CRUD des recettes, favoris et commentaires en SQL.</td>
+            </tr>
+                      <tr class="element-glace">
+              <th scope="row">AC24.02</th>
+              <td>Assurer la confidentialité des données</td>
+              <td><span class="puce-competence">C4</span></td>
+              <td>BUT 2</td>
+              <td>Requêtes préparées, champs filtrés par liste blanche, actions réservées à l&#039;administrateur.</td>
+            </tr>
+                      <tr class="element-glace">
+              <th scope="row">AC24.03</th>
+              <td>Restituer des données par la programmation</td>
+              <td><span class="puce-competence">C4</span></td>
+              <td>BUT 2</td>
+              <td>Recettes et favoris servis en JSON et affichés en JavaScript (fetch).</td>
+            </tr>
+                  </tbody>
+      </table>
+    </div>
+
+    <h3>Traces disponibles</h3>
+    <ul class="traces">
+      <li><a href="#analyse">Analyse réflexive</a> — retour sur les difficultés et les apprentissages du projet.</li>
+            <li>Captures d'écran et description des fonctionnalités dans les sections ci-dessus.</li>
+      <li><a href="index.html#enseignants">Tableau récapitulatif de tous les AC du portfolio</a></li>
+    </ul>
+  </div>
+</section>
+
+<nav class="donjons-voisins apparition" aria-label="Autres projets">
+  <a href="projet-motrilem.html" data-portail>
+    <small>← Projet précédent</small><strong>Motrilem</strong>
+  </a>
+  <a href="projet-latice.html" data-portail>
+    <small>Projet suivant →</small><strong>Latice</strong>
+  </a>
+</nav>
+
+</main>
+
+<footer class="pied">
+  <div class="pied-cercle" aria-hidden="true"></div>
+  <p>© 2026 Arranga Evan — BUT Informatique, IUT du Limousin</p>
+  <p><button type="button" class="lien-donnees">Données et cookies</button> · <button type="button" class="bouton-animations" aria-pressed="false">Animations : complètes</button></p>
+</footer>
+
+<!-- Notifications (formulaire de contact) -->
+<div class="notifications" aria-live="polite"></div>
+
+<!-- Transition animée vers une page projet -->
+<div class="page-transition" aria-hidden="true"></div>
+
+<!-- Agrandissement des images -->
+<div class="visionneuse" hidden>
+  <button class="visionneuse-fermer" aria-label="Fermer">✕</button>
+  <img alt="">
+</div>
+
+<script src="assets/js/magie.js" defer></script>
+<script src="assets/js/interface.js" defer></script>
+<script src="assets/js/contact.js" defer></script>
+<script src="assets/js/ignis.js" defer></script>
+</body>
+</html>

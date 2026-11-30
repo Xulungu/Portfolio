@@ -50,7 +50,7 @@ require __DIR__ . '/includes/haut.php';
 <!-- ============================================================ PROJETS -->
 <section class="bloc" id="projets">
   <?= titre_section('Réalisations', 'Projets') ?>
-  <p class="bloc-intro apparition">Une sélection de projets universitaires et personnels, en Java, Python et C#.</p>
+  <p class="bloc-intro apparition">Une sélection de projets universitaires et personnels, en Java, Python, C# et PHP.</p>
   <div class="portails">
     <?php foreach (PROJETS as $id => $p): ?>
       <?= carte_projet($id, $p) ?>

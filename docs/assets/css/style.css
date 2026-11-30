@@ -829,6 +829,7 @@ html.glitch-monika main, html.glitch-monika .entete { animation: monika-glitch 0
 .ligne-competence th { padding-top: 16px !important; font-size: 13px; letter-spacing: 1px; text-transform: uppercase; color: var(--el) !important; background: rgba(255, 255, 255, 0.02); border-left: 0 !important; }
 .coche { display: inline-grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; color: #04050d; font-weight: 800; background: var(--el, var(--cyan)); box-shadow: 0 0 10px -2px var(--el, var(--cyan)); cursor: help; }
 .note-prof { margin: 14px 0 0; font-size: 14px; color: var(--texte-doux); }
+.note { margin: 12px 0 0; font-size: 14px; color: var(--texte-doux); font-style: italic; }
 .traces { padding-left: 22px; margin: 0; }
 .traces li { margin-bottom: 6px; }
 .traces li::marker { color: var(--or); }
