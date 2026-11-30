@@ -1235,3 +1235,67 @@ html.possede main h1, html.possede main h2 { animation: possede-texte 0.18s step
   40% { filter: sepia(1) saturate(3) brightness(0.8) drop-shadow(0 0 20px #ff4400); clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%); }
   100% { filter: brightness(0.2) drop-shadow(0 0 30px #ff2200); clip-path: polygon(0 0, 100% 0, 100% 0%, 80% 5%, 55% 0%, 30% 6%, 0 0); opacity: 0; }
 }
+
+/* ================================================================ Latice jouable (assets/js/latice.js) */
+.latice { margin-top: 18px; }
+.latice-accueil { display: grid; grid-template-columns: minmax(0, 300px) 1fr; gap: 26px; align-items: center; }
+.latice-accueil-plateau { width: 100%; height: auto; border-radius: 8px; box-shadow: 0 20px 50px -20px rgba(0, 0, 0, 0.9), 0 0 30px rgba(47, 123, 255, 0.25); }
+.latice-choix { margin: 0; font-weight: 700; color: var(--texte); }
+.latice-modes { display: flex; flex-wrap: wrap; gap: 12px; margin: 16px 0; }
+.latice-regles summary { cursor: pointer; color: var(--cyan); font-weight: 700; }
+.latice-regles ul { margin: 10px 0 0; padding-left: 20px; color: var(--texte-doux); }
+
+.latice-zone { position: relative; display: grid; grid-template-columns: minmax(0, 558px) minmax(240px, 1fr); grid-template-areas: "plateau panneau" "rack panneau"; gap: 16px 24px; align-items: start; }
+.latice-cadre-plateau { grid-area: plateau; position: relative; width: 100%; aspect-ratio: 1; }
+.latice-plateau { display: grid; grid-template-columns: repeat(9, 1fr); grid-template-rows: repeat(9, 1fr); width: 100%; height: 100%; background-size: 100% 100%; border-radius: 6px; box-shadow: 0 25px 60px -25px #000, 0 0 0 2px rgba(255, 255, 255, 0.08); }
+.latice-case { position: relative; display: grid; place-items: center; padding: 6%; margin: 0; background: transparent; border: 0; cursor: pointer; }
+.latice-case:disabled { cursor: default; }
+.latice-case.possible { background: rgba(80, 255, 160, 0.28); box-shadow: inset 0 0 0 2px rgba(120, 255, 190, 0.9); }
+.latice-case.possible:hover, .latice-case.possible:focus-visible { background: rgba(80, 255, 160, 0.5); }
+.latice-case.interdite:hover { background: rgba(255, 40, 60, 0.45); box-shadow: inset 0 0 0 2px rgba(255, 90, 100, 0.9); cursor: not-allowed; }
+.latice-case.occupee { padding: 3%; }
+.latice-case.derniere .latice-tuile { box-shadow: 0 0 0 2px #fff, 0 0 14px 3px rgba(255, 230, 120, 0.9); }
+.latice-case .latice-tuile { animation: latice-pose 0.3s cubic-bezier(0.2, 1.4, 0.4, 1) both; }
+@keyframes latice-pose { from { transform: scale(1.6); opacity: 0; } }
+.latice-tuile { display: block; width: 100%; aspect-ratio: 1; background-image: url("../img/latice/jeu/tuiles.webp"); background-size: 600% 600%; border-radius: 3px; image-rendering: pixelated; box-shadow: 0 2px 4px rgba(0, 0, 0, 0.5); }
+.latice-bulles { position: absolute; inset: 0; pointer-events: none; }
+.latice-bulle { position: absolute; translate: -50% -100%; padding: 3px 9px; white-space: nowrap; font: 800 13px var(--ui); color: #1a1405; background: linear-gradient(180deg, #fff3b0, #ffd04d); border-radius: 999px; box-shadow: 0 4px 14px rgba(0, 0, 0, 0.5); animation: latice-bulle 1.7s ease forwards; }
+@keyframes latice-bulle { 0% { opacity: 0; transform: translateY(8px) scale(0.8); } 15% { opacity: 1; transform: none; } 75% { opacity: 1; } 100% { opacity: 0; transform: translateY(-26px); } }
+
+.latice-rack { grid-area: rack; display: flex; justify-content: center; gap: 10px; min-height: 108px; padding: 22px 30px; background-size: 100% 100%; image-rendering: pixelated; }
+.latice-rack-tuile { width: min(62px, 15vw); padding: 0; background: none; border: 0; cursor: grab; transition: transform 0.15s ease; }
+.latice-rack-tuile:not(:disabled):hover, .latice-rack-tuile:focus-visible { transform: translateY(-5px); }
+.latice-rack-tuile.choisie { transform: translateY(-9px) scale(1.08); }
+.latice-rack-tuile.choisie .latice-tuile { box-shadow: 0 0 0 3px #fff, 0 0 18px 4px rgba(120, 255, 190, 0.9); }
+.latice-rack-tuile:disabled { cursor: default; opacity: 0.75; }
+
+.latice-panneau { grid-area: panneau; display: grid; gap: 14px; padding: 18px; background: rgba(10, 16, 36, 0.7); border: 1px solid var(--bord); border-radius: 10px; }
+.latice-joueurs { display: grid; gap: 10px; }
+.latice-joueur { display: grid; grid-template-columns: 1fr auto auto; gap: 14px; align-items: center; padding: 10px 12px; border: 1px solid rgba(255, 255, 255, 0.08); border-radius: 8px; color: var(--texte-doux); }
+.latice-joueur strong { color: var(--texte); }
+.latice-joueur b { color: var(--texte); font-size: 1.1rem; }
+.latice-joueur.actif { border-color: var(--cyan); box-shadow: 0 0 16px rgba(79, 216, 255, 0.3); background: rgba(79, 216, 255, 0.07); }
+.latice-joueur.actif strong::before { content: "▶ "; color: var(--cyan); }
+.latice-tour { margin: 0; font-size: 14px; color: var(--texte-doux); }
+.latice-actions { display: grid; gap: 8px; }
+.latice-actions .bouton { justify-content: space-between; width: 100%; }
+.latice-actions small { opacity: 0.7; font-weight: 600; }
+.latice-actions .bouton:disabled { opacity: 0.45; cursor: not-allowed; }
+.latice-message { min-height: 3em; margin: 0; padding: 10px 12px; font-size: 14px; border-left: 3px solid var(--cyan); background: rgba(79, 216, 255, 0.06); }
+.latice-message.erreur { border-left-color: #ff5a6a; background: rgba(255, 60, 80, 0.1); color: #ffc7cd; }
+.latice-quitter { justify-self: start; padding: 0; background: none; border: 0; color: var(--texte-doux); font: inherit; font-size: 13px; text-decoration: underline; cursor: pointer; }
+
+.latice-fin { position: absolute; inset: 0; z-index: 5; display: grid; place-items: center; background: rgba(3, 6, 18, 0.75); border-radius: 10px; animation: grimoire-fondu 0.4s ease both; }
+.latice-fin-boite { width: min(420px, 92%); padding: 26px; text-align: center; background: var(--fond, #0b1124); border: 1px solid var(--cyan); border-radius: 12px; box-shadow: 0 0 40px rgba(79, 216, 255, 0.35); }
+.latice-fin-sur { margin: 0; font-size: 12px; letter-spacing: 4px; text-transform: uppercase; color: var(--texte-doux); }
+.latice-fin h3 { margin: 6px 0 14px; font: 800 1.8rem var(--titre); }
+.latice-fin table { width: 100%; margin-bottom: 18px; border-collapse: collapse; }
+.latice-fin th, .latice-fin td { padding: 6px; border-bottom: 1px solid rgba(255, 255, 255, 0.1); }
+.latice-fin th { font-size: 12px; color: var(--texte-doux); text-transform: uppercase; letter-spacing: 1px; }
+
+@media (max-width: 900px) {
+  .latice-accueil { grid-template-columns: 1fr; }
+  .latice-accueil-plateau { max-width: 260px; }
+  .latice-zone { grid-template-columns: 1fr; grid-template-areas: "panneau" "plateau" "rack"; }
+  .latice-rack { padding: 16px 14px; gap: 6px; }
+}

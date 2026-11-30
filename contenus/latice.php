@@ -40,7 +40,7 @@
         <li>Case soleil : <strong>+2 points</strong></li>
         <li>Double : <strong>+1 point</strong></li>
         <li>Triple : <strong>+2 points</strong></li>
-        <li>Latice : <strong>+3 points</strong></li>
+        <li>Latice : <strong>+4 points</strong></li>
       </ul>
     </div>
     <div class="carte">
@@ -68,6 +68,19 @@
   </div>
 </section>
 
+<section class="fenetre apparition" id="jouer">
+  <h2>Jouer une partie</h2>
+  <p>
+    Une version web du jeu, recréée en JavaScript avec les règles et les visuels de notre version JavaFX.
+    Jouez contre l'ordinateur ou à deux sur le même écran : cliquez sur une tuile de votre rack, puis sur une case
+    (vous pouvez aussi la faire glisser).
+  </p>
+  <div id="latice-jeu" class="latice" data-images="<?= e(image('latice', 'jeu/')) ?>">
+    <noscript><p>Activez JavaScript pour jouer.</p></noscript>
+  </div>
+  <script src="<?= e(ressource('assets/js/latice.js')) ?>" defer></script>
+</section>
+
 <section class="fenetre apparition">
   <h2>Livrables</h2>
   <ul>
@@ -75,6 +88,7 @@
     <li>Gestion des règles et du score</li>
     <li>Intégration audio et vidéo</li>
     <li>Code source commenté</li>
+    <li>Une version web jouable, sur cette page</li>
   </ul>
 </section>
 
