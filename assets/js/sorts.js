@@ -792,7 +792,7 @@
         <p class="sort-desc"></p>
       </div>`;
     li.querySelector(".sort-sceau").textContent = connu ? s.nom[0].toUpperCase() : s.mystere ? "?" : "🔒";
-    li.querySelector(".sort-nom").textContent = connu ? s.nom : "???";
+    li.querySelector(".sort-nom").textContent = connu || !s.mystere ? s.nom : "???";
     const el = li.querySelector(".sort-element");
     if (connu || !s.mystere) el.textContent = s.element; else el.remove();
     li.querySelector(".sort-statut").textContent = connu ? `Incantation : ${s.mot}` : s.mystere ? "Emplacement mystérieux" : "Sort inconnu";

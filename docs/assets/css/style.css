@@ -1063,7 +1063,7 @@ html.neant img, html.neant video, html.neant canvas, html.neant .sprite-anime, h
 .grimoire.maudit .sort-lancer { background: #2a0006; border-color: #ff3346; }
 .sort-lancer:hover, .sort-lancer:focus-visible { background: var(--sort); color: #1a1208; }
 .sort-entree.verrou .sort-sceau { background: #5a4a35; box-shadow: none; filter: grayscale(1); font-size: 16px; }
-.sort-entree.verrou .sort-nom { color: #7a6548; letter-spacing: 3px; }
+.sort-entree.verrou .sort-nom { color: #7a6548; }
 .sort-entree.verrou .sort-element { background: #8c7a5c; }
 .sort-entree.verrou .sort-desc { font-style: italic; color: #7a6548; }
 .grimoire.maudit .sort-entree.verrou .sort-sceau { background: #2a1a1c; }
