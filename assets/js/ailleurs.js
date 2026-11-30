@@ -13,6 +13,8 @@
      papyrus        -> tout le site passe en police Papyrus
      jevil          -> le chaos : la page tourne, des cartes volent
      mettaton       -> show télévisé : projecteurs, confettis, audience
+   Sorts sombres, réservés au grimoire maudit :
+     omega, knight, roaring, genocide, kris
    ========================================================================== */
 (function () {
   "use strict";
@@ -577,6 +579,255 @@
       audience.textContent = Math.floor(Math.min(1, t / 5) ** 2 * 99999).toLocaleString("fr-FR");
     }, DUREE, () => { cv.remove(); bandeau.remove(); notifier("Audience record : 99 999 spectateurs !"); fini(); });
   });
+
+  // ==================================================================
+  // Sorts sombres (grimoire maudit uniquement)
+  // ==================================================================
+
+  // OMEGA : la sauvegarde volée, lianes et parasites
+  const omega = unique("omega", (fini) => {
+    if (reduit) { notifier("* Vos sauvegardes m'appartiennent maintenant."); fini(); return; }
+    policePixel();
+    const DUREE = 8.5;
+    const [cv, ctx] = toile("sort-omega");
+    const L = cv.width, H = cv.height, cx = L / 2, cy = H / 2;
+    // parasites de télévision (petite image agrandie)
+    const bruit = document.createElement("canvas");
+    bruit.width = 160; bruit.height = 100;
+    const bctx = bruit.getContext("2d");
+    const img = bctx.createImageData(160, 100);
+    // lianes épineuses depuis les bords
+    const lianes = Array.from({ length: leger() ? 10 : 18 }, (_, i) => {
+      const a = (i / 18) * Math.PI * 2 + alea(-0.2, 0.2);
+      const d = Math.hypot(L, H) / 2 + 20;
+      const pts = [];
+      let x = cx + Math.cos(a) * d, y = cy + Math.sin(a) * d, ang = a + Math.PI;
+      const lg = alea(0.45, 0.8) * d;
+      for (let k = 0; k < lg; k += 14) { ang += alea(-0.35, 0.35); x += Math.cos(ang) * 14; y += Math.sin(ang) * 14; pts.push([x, y, ang]); }
+      return { pts, depart: 1 + Math.random() * 1.2, ep: alea(6, 13) };
+    });
+    const bouton = document.createElement("div");
+    bouton.className = "omega-sauvegarde";
+    bouton.setAttribute("aria-hidden", "true");
+    bouton.textContent = "★ SAUVEGARDER";
+    setTimeout(() => document.body.append(bouton), 1500);
+    setTimeout(() => { bouton.textContent = "S̷A̸U̵V̶E̷G̴A̷R̸D̵E̶ ̷C̸O̷R̴R̵O̸M̵P̷U̶E̴"; bouton.classList.add("corrompue"); trembler(500); }, 4300);
+    setTimeout(() => dialogue("* Vos sauvegardes m'appartiennent maintenant.", { duree: 2800, haut: true }), 900);
+    boucle((t) => {
+      ctx.clearRect(0, 0, L, H);
+      const vis = lisse(t / 0.8) * (1 - lisse((t - (DUREE - 0.9)) / 0.9));
+      // parasites
+      for (let i = 0; i < img.data.length; i += 4) { const v = (Math.random() * 255) | 0; img.data[i] = v * 0.7; img.data[i + 1] = v; img.data[i + 2] = v * 0.7; img.data[i + 3] = 255; }
+      bctx.putImageData(img, 0, 0);
+      ctx.globalAlpha = 0.28 * vis;
+      ctx.imageSmoothingEnabled = false;
+      ctx.drawImage(bruit, 0, 0, L, H);
+      ctx.globalAlpha = 1;
+      ctx.fillStyle = `rgba(0, 20, 0, ${0.55 * vis})`;
+      ctx.fillRect(0, 0, L, H);
+      for (let y = 0; y < H; y += 3) { ctx.fillStyle = `rgba(0,0,0,${0.25 * vis})`; ctx.fillRect(0, y, L, 1); }
+      // lianes
+      for (const v of lianes) {
+        const n = Math.floor(Math.max(0, Math.min(1, (t - v.depart) / 2.6)) * v.pts.length * (1 - lisse((t - (DUREE - 1.6)) / 1.2)));
+        if (n < 2) continue;
+        ctx.lineCap = "round"; ctx.lineJoin = "round";
+        for (const [lw, col] of [[v.ep + 4, `rgba(10, 30, 10, ${vis})`], [v.ep, `rgba(60, 140, 70, ${vis})`], [v.ep * 0.3, `rgba(170, 230, 150, ${0.6 * vis})`]]) {
+          ctx.lineWidth = lw; ctx.strokeStyle = col;
+          ctx.beginPath();
+          for (let i = 0; i < n; i++) { const [x, y] = v.pts[i]; i ? ctx.lineTo(x, y) : ctx.moveTo(x, y); }
+          ctx.stroke();
+        }
+        // épines
+        ctx.fillStyle = `rgba(220, 240, 200, ${vis})`;
+        for (let i = 2; i < n; i += 3) {
+          const [x, y, a] = v.pts[i], s = i % 2 ? 1 : -1;
+          const px = x + Math.cos(a + s * Math.PI / 2) * (v.ep / 2), py = y + Math.sin(a + s * Math.PI / 2) * (v.ep / 2);
+          ctx.beginPath(); ctx.moveTo(px, py);
+          ctx.lineTo(px + Math.cos(a + s * Math.PI / 2) * 9, py + Math.sin(a + s * Math.PI / 2) * 9);
+          ctx.lineTo(px + Math.cos(a) * 6, py + Math.sin(a) * 6);
+          ctx.fill();
+        }
+      }
+    }, DUREE, () => { cv.remove(); bouton.remove(); fini(); });
+  });
+
+  // KNIGHT : fontaine de ténèbres et pluie d'épées
+  const knight = unique("knight", (fini) => {
+    if (reduit) { notifier("* Une présence écrasante s'approche…"); fini(); return; }
+    policePixel();
+    const DUREE = 8;
+    const [cv, ctx] = toile("sort-knight");
+    const L = cv.width, H = cv.height, cx = L / 2;
+    const volutes = [];
+    const epees = [];
+    let prochaine = 2.8;
+    dialogue("* Une présence écrasante s'approche.", { duree: 2400, haut: true });
+    boucle((t, dt) => {
+      ctx.clearRect(0, 0, L, H);
+      const nuit = lisse(t / 1.2) * (1 - lisse((t - (DUREE - 1)) / 1));
+      ctx.fillStyle = `rgba(0, 0, 0, ${0.92 * nuit})`;
+      ctx.fillRect(0, 0, L, H);
+      // la fontaine : une colonne noire bordée de blanc, avec des volutes qui montent
+      const larg = 90 * lisse((t - 0.8) / 1.2) * (1 - lisse((t - (DUREE - 1.4)) / 1));
+      if (larg > 1) {
+        const g = ctx.createLinearGradient(cx - larg, 0, cx + larg, 0);
+        g.addColorStop(0, "rgba(255,255,255,0)"); g.addColorStop(0.15, "rgba(255,255,255,0.35)"); g.addColorStop(0.3, "#000"); g.addColorStop(0.7, "#000"); g.addColorStop(0.85, "rgba(255,255,255,0.35)"); g.addColorStop(1, "rgba(255,255,255,0)");
+        ctx.fillStyle = g;
+        ctx.fillRect(cx - larg, 0, larg * 2, H);
+        if (Math.random() < 0.9) volutes.push({ x: cx + alea(-larg, larg) * 0.6, y: H + 10, v: alea(150, 380), r: alea(2, 5), ph: alea(0, 6) });
+      }
+      ctx.fillStyle = "rgba(255,255,255,0.85)";
+      for (const v of volutes) { v.y -= v.v * dt; v.x += Math.sin(v.y * 0.02 + v.ph) * 0.8; ctx.beginPath(); ctx.arc(v.x, v.y, v.r, 0, Math.PI * 2); ctx.fill(); }
+      for (let i = volutes.length - 1; i >= 0; i--) if (volutes[i].y < -10) volutes.splice(i, 1);
+      // pluie d'épées
+      if (t > prochaine && t < DUREE - 1.5) {
+        const ang = alea(0.25, 0.5) * (Math.random() < 0.5 ? 1 : -1);
+        const x = alea(0, L);
+        epees.push({ x, y: -80, vx: Math.sin(ang) * 1300, vy: Math.cos(ang) * 1300, ang, vie: 1.2, plantee: false });
+        prochaine = t + alea(0.05, 0.16);
+      }
+      for (const e of epees) {
+        if (!e.plantee) {
+          e.x += e.vx * dt; e.y += e.vy * dt;
+          if (e.y > H * alea(0.55, 0.95)) { e.plantee = true; if (Math.random() < 0.15) trembler(120); }
+        } else e.vie -= dt * 1.4;
+        ctx.save();
+        ctx.translate(e.x, e.y); ctx.rotate(-e.ang);
+        ctx.globalAlpha = Math.max(0, Math.min(1, e.vie));
+        ctx.shadowColor = "#fff"; ctx.shadowBlur = 12;
+        ctx.fillStyle = "#fff";
+        ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(-4, -70); ctx.lineTo(0, -78); ctx.lineTo(4, -70); ctx.closePath(); ctx.fill(); // lame (pointe en bas)
+        ctx.fillRect(-12, -82, 24, 4); // garde
+        ctx.fillRect(-2, -100, 4, 18); // poignée
+        ctx.restore();
+      }
+      for (let i = epees.length - 1; i >= 0; i--) if (epees[i].vie <= 0) epees.splice(i, 1);
+    }, DUREE, () => { cv.remove(); fini(); });
+  });
+
+  // ROARING : la marée noire et les yeux dans le noir
+  const roaring = unique("roaring", (fini) => {
+    if (reduit) { notifier("* Le monde rugit."); fini(); return; }
+    policePixel();
+    const DUREE = 8.5;
+    const [cv, ctx] = toile("sort-roaring");
+    const L = cv.width, H = cv.height;
+    const etoiles = Array.from({ length: 90 }, () => ({ x: alea(0, L), y: alea(0, H), v: alea(10, 50), s: alea(1, 2.5) }));
+    const yeux = Array.from({ length: 5 }, (_, i) => ({ x: L * (0.15 + i * 0.175) + alea(-30, 30), y: alea(H * 0.12, H * 0.32), t: 2.6 + i * 0.35 + Math.random() * 0.3, taille: alea(0.7, 1.3) }));
+    setTimeout(() => dialogue("* Le monde rugit.", { duree: 2200, haut: true }), 2200);
+    boucle((t) => {
+      ctx.clearRect(0, 0, L, H);
+      const nuit = lisse(t / 1.5) * (1 - lisse((t - (DUREE - 1)) / 1));
+      ctx.fillStyle = `rgba(2, 2, 12, ${0.85 * nuit})`;
+      ctx.fillRect(0, 0, L, H);
+      // étoiles qui montent
+      ctx.fillStyle = `rgba(255,255,255,${0.8 * nuit})`;
+      for (const e of etoiles) { const y = (e.y - t * e.v + H) % H; ctx.fillRect(e.x, y, e.s, e.s); }
+      // des paires d'yeux s'ouvrent dans le noir
+      for (const o of yeux) {
+        const k = lisse((t - o.t) / 0.4) * (1 - lisse((t - (DUREE - 1.6)) / 0.6));
+        if (k <= 0) continue;
+        for (const s of [-1, 1]) {
+          ctx.save();
+          ctx.translate(o.x + s * 26 * o.taille, o.y);
+          ctx.shadowColor = "#fff"; ctx.shadowBlur = 16;
+          ctx.fillStyle = `rgba(255,255,255,${k})`;
+          ctx.beginPath(); ctx.ellipse(0, 0, 16 * o.taille, 6 * o.taille * k, s * 0.2, 0, Math.PI * 2); ctx.fill();
+          ctx.restore();
+        }
+      }
+      // la marée noire monte puis redescend
+      const niveau = H * (1 - 0.72 * lisse((t - 0.8) / 3) * (1 - lisse((t - (DUREE - 2.2)) / 1.6)));
+      ctx.fillStyle = "#000";
+      ctx.beginPath(); ctx.moveTo(0, H);
+      for (let x = 0; x <= L; x += 12) ctx.lineTo(x, niveau + Math.sin(x * 0.012 + t * 2.2) * 10 + Math.sin(x * 0.03 - t * 3) * 5);
+      ctx.lineTo(L, H); ctx.closePath(); ctx.fill();
+      ctx.strokeStyle = "rgba(255,255,255,0.7)"; ctx.lineWidth = 2;
+      ctx.beginPath();
+      for (let x = 0; x <= L; x += 12) { const y = niveau + Math.sin(x * 0.012 + t * 2.2) * 10 + Math.sin(x * 0.03 - t * 3) * 5; x ? ctx.lineTo(x, y) : ctx.moveTo(x, y); }
+      ctx.stroke();
+      if (t > 3.2 && t < 3.3) trembler(600);
+    }, DUREE, () => { cv.remove(); fini(); });
+  });
+
+  // GENOCIDE : tout tombe en poussière
+  const genocide = unique("genocide", (fini) => {
+    policePixel();
+    const H = window.innerHeight;
+    const cibles = [...document.querySelectorAll("main h1, main h2, main h3, main p, .bouton, .carte-projet, .carte, .profil, .competence, figure, .entete .logo, .entete nav")]
+      .filter((el) => { const r = el.getBoundingClientRect(); return r.bottom > 60 && r.top < H && r.width > 10; });
+    const liste = cibles.filter((el, i) => !cibles.some((x, j) => j !== i && x.contains(el))).slice(0, 30);
+    const compteur = document.createElement("div");
+    compteur.className = "genocide-compteur";
+    compteur.setAttribute("aria-hidden", "true");
+    document.body.append(compteur);
+    let restants = liste.length;
+    const maj = () => { compteur.textContent = `* Restants : ${restants}`; };
+    maj();
+    racine.classList.add("genocide");
+    const pas = reduit ? 60 : 380;
+    liste.forEach((el, i) => setTimeout(() => {
+      el.classList.add("poussiere");
+      const r = el.getBoundingClientRect();
+      if (window.Magie && !reduit && !leger()) window.Magie.explosion(r.left + r.width / 2, r.top + r.height / 2, 14, ["blanc"], 3);
+      restants--; maj();
+      if (restants === 0) dialogue("* Il ne reste personne.", { duree: 2200 });
+    }, 900 + i * pas));
+    setTimeout(() => {
+      liste.forEach((el) => el.classList.remove("poussiere"));
+      racine.classList.remove("genocide");
+      compteur.remove();
+      notifier("Tout est revenu… pour cette fois.");
+      fini();
+    }, 900 + liste.length * pas + 2800);
+  });
+
+  // KRIS : l'âme arrachée, le curseur perdu
+  const kris = unique("kris", (fini) => {
+    if (reduit) { notifier("* Vous n'avez plus le contrôle."); fini(); return; }
+    policePixel();
+    const DUREE = 8;
+    const [cv, ctx] = toile("sort-kris");
+    const L = cv.width, H = cv.height;
+    racine.classList.add("sans-controle");
+    const cage = { x: L - 120, y: 130 };
+    const ame = { x: L / 2, y: H / 2 };
+    setTimeout(() => dialogue("* Vous n'avez plus le contrôle.", { duree: 2600 }), 3300);
+    boucle((t) => {
+      ctx.clearRect(0, 0, L, H);
+      const vis = lisse(t / 0.7) * (1 - lisse((t - (DUREE - 0.8)) / 0.8));
+      ctx.fillStyle = `rgba(0, 0, 0, ${0.85 * vis})`;
+      ctx.fillRect(0, 0, L, H);
+      // l'âme tremble, est arrachée, puis jetée dans la cage
+      let x = L / 2, y = H / 2;
+      if (t > 0.8 && t < 2.2) { const f = (t - 0.8) * 6; x += (Math.random() - 0.5) * f; y += (Math.random() - 0.5) * f; }
+      else if (t >= 2.2) {
+        const k = lisse((t - 2.2) / 0.7);
+        x = L / 2 + (cage.x - L / 2) * k;
+        y = H / 2 + (cage.y + 30 - H / 2) * k - Math.sin(k * Math.PI) * 120;
+      }
+      if (t > 2.15 && t < 2.3) trembler(250);
+      ame.x = x; ame.y = y;
+      ctx.globalAlpha = vis;
+      dessinerCoeur(ctx, ame.x, ame.y, 34, "#ff1a1a");
+      // la cage
+      const c = lisse((t - 1.8) / 0.5);
+      if (c > 0) {
+        ctx.strokeStyle = `rgba(220,220,230,${c})`; ctx.lineWidth = 3;
+        ctx.beginPath(); ctx.arc(cage.x, cage.y, 36, Math.PI, 0); ctx.stroke();
+        for (let i = -3; i <= 3; i++) { ctx.beginPath(); ctx.moveTo(cage.x + i * 11, cage.y - (i === 0 ? 36 : Math.sqrt(36 * 36 - (i * 11) ** 2))); ctx.lineTo(cage.x + i * 11, cage.y + 60); ctx.stroke(); }
+        ctx.beginPath(); ctx.moveTo(cage.x - 40, cage.y + 60); ctx.lineTo(cage.x + 40, cage.y + 60); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(cage.x, cage.y - 36); ctx.lineTo(cage.x, cage.y - 60); ctx.stroke();
+        ctx.beginPath(); ctx.arc(cage.x, cage.y - 66, 6, 0, Math.PI * 2); ctx.stroke();
+        // la porte se referme
+        const p = lisse((t - 2.9) / 0.3);
+        if (p > 0) { ctx.strokeStyle = `rgba(255,255,255,${p})`; ctx.lineWidth = 4; ctx.beginPath(); ctx.moveTo(cage.x - 33, cage.y + 60 - 40 * p); ctx.lineTo(cage.x + 33, cage.y + 60 - 40 * p); ctx.stroke(); }
+      }
+      ctx.globalAlpha = 1;
+    }, DUREE, () => { racine.classList.remove("sans-controle"); cv.remove(); fini(); });
+  });
+
+  window.Sorts.enregistrerDemons({ omega, knight, roaring, genocide, kris });
 
   window.Sorts.enregistrerAilleurs({ gaster, determination, sans, toby, spamton, chara, flowey, temmie, papyrus, jevil, mettaton });
 })();

@@ -82,6 +82,11 @@ Taper au clavier, n'importe où sur le site (hors formulaire).
 | `possessio` | la page est possédée : les textes se retournent, des voix murmurent |
 | `pactum` | un contrat se signe tout seul en lettres de sang, puis brûle |
 | `ruina` | des météores noirs s'écrasent sur la page |
+| `omega` | la sauvegarde est volée : parasites de télévision, lianes épineuses, bouton de sauvegarde corrompu |
+| `knight` | une fontaine de ténèbres jaillit, puis une pluie d'épées blanches s'abat |
+| `roaring` | une marée noire engloutit la page, des yeux s'ouvrent dans l'obscurité |
+| `genocide` | les éléments de la page tombent en poussière un par un (compteur « Restants »), puis reviennent |
+| `kris` | l'âme est arrachée et enfermée dans une cage, le curseur disparaît |
 | code Konami | le sceau du démon (emplacement mystérieux) |
 
 Chaque grimoire refuse les sorts de l'autre.

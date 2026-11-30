@@ -50,6 +50,11 @@
     { id: "possessio", nom: "Possessio", mot: "possessio", element: "Possession", couleur: "#9b1d3a", desc: "La page est possédée : les textes se retournent et des voix murmurent.", indice: "Quand un démon prend le contrôle." },
     { id: "pactum", nom: "Pactum", mot: "pactum", element: "Contrat", couleur: "#d6a24a", desc: "Un contrat se déroule et se signe tout seul, en lettres de sang, avant de brûler.", indice: "Un accord que l'on ne rompt pas." },
     { id: "ruina", nom: "Ruina", mot: "ruina", element: "Météores", couleur: "#ff5a36", desc: "Des météores noirs s'écrasent sur la page.", indice: "Ce qui reste quand tout s'effondre." },
+    { id: "omega", nom: "Omega", mot: "omega", element: "Corruption", couleur: "#5cc26b", desc: "La sauvegarde est volée : l'écran grésille et des lianes épineuses envahissent la page.", indice: "Une fleur devenue toute-puissante, sous sa forme ultime." },
+    { id: "knight", nom: "Knight", mot: "knight", element: "Ténèbres", couleur: "#e8e8ff", desc: "Une fontaine de ténèbres jaillit, puis une pluie d'épées blanches s'abat sur la page.", indice: "Un chevalier qui ouvre des fontaines." },
+    { id: "roaring", nom: "Roaring", mot: "roaring", element: "Fin du monde", couleur: "#9aa0ff", desc: "Une marée noire monte et engloutit la page, des yeux s'ouvrent dans l'obscurité.", indice: "Quand les ténèbres rugissent." },
+    { id: "genocide", nom: "Génocide", mot: "genocide", element: "Poussière", couleur: "#bdbdbd", desc: "Les éléments de la page tombent en poussière un par un, jusqu'au dernier.", indice: "La route sans pitié (en anglais)." },
+    { id: "kris", nom: "Kris", mot: "kris", element: "Âme", couleur: "#ff2a2a", desc: "L'âme est arrachée et enfermée dans une cage : vous perdez le contrôle du curseur.", indice: "Ce n'est pas vous qui décidez." },
     { id: "sigillum", nom: "Sceau du démon", mot: "↑ ↑ ↓ ↓ ← → ← → B A", element: "Sceau", couleur: "#ff1f3d", mystere: true, desc: "Un sceau de sang se trace sur l'écran, et le démon ouvre les yeux.", indice: "Emplacement mystérieux." },
   ];
 

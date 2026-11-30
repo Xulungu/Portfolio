@@ -518,7 +518,9 @@
         // sorts du grimoire maudit (assets/js/demons.js)
         "sanguis", "inferno", "catena", "oculus", "lamina", "spiritus", "possessio", "pactum", "ruina",
         // sorts venus d'ailleurs (assets/js/ailleurs.js)
-        "gaster", "determination", "sans", "toby", "spamton", "chara", "flowey", "temmie", "papyrus", "jevil", "mettaton"];
+        "gaster", "determination", "sans", "toby", "spamton", "chara", "flowey", "temmie", "papyrus", "jevil", "mettaton",
+        // sorts sombres du grimoire maudit (assets/js/ailleurs.js)
+        "omega", "knight", "roaring", "genocide", "kris"];
       const mot = MOTS.find((m) => saisie.endsWith(m));
       if (mot) { saisie = ""; if (S) S.lancer(mot); else ({ arise: domaine, monika, ignis, glacies })[mot]?.(); return; }
       if (saisie.endsWith("spellbook")) { saisie = ""; if (S) S.ouvrirGrimoire(); }
