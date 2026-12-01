@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>La Cosina — Site de recettes en PHP (MVC) — Arranga Evan</title>
-  <meta name="description" content="Site de recettes en architecture MVC : comptes, rôle administrateur, favoris, commentaires, filtres et recherche en JavaScript.">
+  <meta name="description" content="Site de recettes en architecture MVC : comptes, rôle administrateur, favoris, commentaires, filtres, recherche en JavaScript et modération des recettes et commentaires proposés par les utilisateurs.">
   <meta name="theme-color" content="#05060f">
   <script>document.documentElement.classList.add("js");try{if(sessionStorage.getItem("transition"))document.documentElement.classList.add("arrivee");var t=sessionStorage.getItem("theme");if(t==="monarque"||t==="monika"||t==="neant"||t==="enfer")document.documentElement.classList.add(t);if(sessionStorage.getItem("grimoire-maudit"))document.documentElement.classList.add("maudit");}catch(e){}</script>
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>✦</text></svg>">
@@ -84,7 +84,7 @@
     <p class="systeme-ligne" data-ecrire="> R3.01 Web — BUT 2 · 2026"></p>
     <h1><span class="lueur" data-glitch="La Cosina">La Cosina</span></h1>
     <p class="donjon-sous">Site de recettes en PHP (MVC)</p>
-    <p>Site de recettes en architecture MVC : comptes, rôle administrateur, favoris, commentaires, filtres et recherche en JavaScript.</p>
+    <p>Site de recettes en architecture MVC : comptes, rôle administrateur, favoris, commentaires, filtres, recherche en JavaScript et modération des recettes et commentaires proposés par les utilisateurs.</p>
   </div>
   <figure class="donjon-image apparition">
     <img src="assets/img/lacosina/couverture.webp" alt="Aperçu du projet La Cosina" class="" data-agrandir>
@@ -96,7 +96,7 @@
   <dl>
     <div><dt>Cadre</dt><dd>R3.01 Web — BUT 2</dd></div>
     <div><dt>Équipe</dt><dd>Individuel</dd></div>
-    <div><dt>Statut</dt><dd class="statut-actif">En cours</dd></div>
+    <div><dt>Statut</dt><dd class="statut-fini">Terminé</dd></div>
     <div><dt>Année</dt><dd>2026</dd></div>
     <div><dt>Technologies</dt><dd><ul class="puces-tech"><li>PHP</li><li>MySQL</li><li>JavaScript</li><li>Bootstrap</li><li>Composer</li></ul></dd></div>
       </dl>
@@ -110,7 +110,8 @@
     Projet construit au fil des TP de la ressource <strong>R3.01 Développement web</strong>, en 2ᵉ année du BUT Informatique.
     Objectif : réaliser <strong>La Cosina</strong>, un site de recettes de cuisine en PHP orienté objet,
     sur une architecture <strong>MVC</strong> avec une base MySQL, puis l'enrichir TP après TP
-    (comptes, favoris, commentaires, filtres, recherche).
+    (comptes, favoris, commentaires, filtres, recherche, modération).
+    Le projet est terminé : la dernière étape ajoute un circuit de validation des contenus proposés par les utilisateurs.
   </p>
 </section>
 
@@ -122,6 +123,7 @@
     <li>Mettre en place des comptes utilisateurs et un rôle administrateur.</li>
     <li>Ajouter des interactions en JavaScript sans recharger la page.</li>
     <li>Sécuriser les formulaires, les sessions et les téléversements.</li>
+    <li>Faire valider par l'administrateur les recettes et commentaires proposés.</li>
   </ul>
 </section>
 
@@ -178,6 +180,7 @@
         <li>Inscription, connexion, déconnexion.</li>
         <li>Profil modifiable (le bouton n'apparaît qu'en cas de changement).</li>
         <li>Recettes favorites marquées d'un cœur.</li>
+        <li>Proposition de recettes, suivies dans « Mes recettes en cours de validation ».</li>
       </ul>
     </div>
     <div class="carte">
@@ -185,7 +188,7 @@
       <ul>
         <li>Ajout, modification et suppression des recettes avec image.</li>
         <li>Suppression en cascade des favoris et commentaires liés.</li>
-        <li>Liste et modération des commentaires.</li>
+        <li>Liste et suppression des commentaires.</li>
       </ul>
     </div>
   </div>
@@ -198,7 +201,45 @@
     <figure><img src="assets/img/lacosina/favoris.webp" alt="Page des recettes favorites" data-agrandir loading="lazy"><figcaption>Recettes favorites</figcaption></figure>
     <figure><img src="assets/img/lacosina/recherche.webp" alt="Résultats de la recherche" data-agrandir loading="lazy"><figcaption>Recherche instantanée</figcaption></figure>
   </div>
-  <p class="note">Captures réalisées avec les recettes du site ; le compte administrateur et les commentaires sont des données de test.</p>
+  <p class="note">Captures réalisées avec les recettes du site ; les comptes et les commentaires sont des données de test.</p>
+</section>
+
+<section class="fenetre apparition">
+  <h2>Modération</h2>
+  <p>
+    Dernière étape du projet : un utilisateur peut proposer une recette ou un commentaire,
+    mais rien n'est publié tant que l'administrateur ne l'a pas validé.
+  </p>
+  <div class="cartes">
+    <div class="carte">
+      <h3>Base de données</h3>
+      <p>
+        Une colonne <code>isApproved</code> ajoutée aux recettes et aux commentaires.
+        Ce que crée l'administrateur est approuvé d'office, le reste attend sa validation.
+      </p>
+    </div>
+    <div class="carte">
+      <h3>Côté visiteur</h3>
+      <p>
+        Les listes, la recherche, les filtres et le détail ne montrent que les contenus approuvés.
+        L'auteur garde accès à ses propres recettes en attente.
+      </p>
+    </div>
+    <div class="carte">
+      <h3>Côté administrateur</h3>
+      <p>
+        Deux pages « à approuver » avec un bouton Valider, et une pastille rouge dans le menu
+        qui affiche le nombre d'éléments en attente, chargé en <code>fetch</code> depuis des réponses JSON.
+      </p>
+    </div>
+  </div>
+
+  <div class="galerie">
+    <figure><img src="assets/img/lacosina/menu-admin.webp" alt="Menu administrateur avec le nombre de recettes et de commentaires à approuver" data-agrandir loading="lazy"><figcaption>Pastilles du menu administrateur</figcaption></figure>
+    <figure><img src="assets/img/lacosina/approuver-recettes.webp" alt="Liste des recettes à approuver" data-agrandir loading="lazy"><figcaption>Recettes à approuver</figcaption></figure>
+    <figure><img src="assets/img/lacosina/approuver-commentaires.webp" alt="Liste des commentaires à approuver" data-agrandir loading="lazy"><figcaption>Commentaires à approuver</figcaption></figure>
+    <figure><img src="assets/img/lacosina/en-attente.webp" alt="Recettes d'un utilisateur en attente de validation" data-agrandir loading="lazy"><figcaption>Côté utilisateur : recettes en attente</figcaption></figure>
+  </div>
 </section>
 
 <section class="fenetre apparition">
@@ -206,7 +247,8 @@
   <ul>
     <li>Mots de passe hachés avec <code>password_hash</code> et vérifiés avec <code>password_verify</code>.</li>
     <li>Cookie de session <code>httponly</code> et <code>SameSite</code>, identifiant régénéré à la connexion.</li>
-    <li>Actions d'administration vérifiées côté serveur (codes 401 / 403).</li>
+    <li>Actions d'administration vérifiées côté serveur (codes 401 / 403), y compris la validation.</li>
+    <li>Une recette non approuvée n'est visible que par son auteur et l'administrateur, même avec son adresse directe.</li>
     <li>Images téléversées contrôlées par leur type réel (JPEG, PNG, GIF, WebP) et renommées aléatoirement.</li>
     <li>Identifiants d'URL validés, données affichées avec <code>htmlspecialchars</code>.</li>
   </ul>
@@ -221,6 +263,8 @@
     réserver les actions sensibles à l'administrateur et contrôler les fichiers envoyés.
     J'ai aussi découvert Composer et Monolog, et la façon de faire dialoguer PHP et JavaScript
     avec des réponses JSON.
+    La modération, ajoutée en dernier, m'a montré l'intérêt d'une bonne architecture :
+    une seule méthode du contrôleur filtre la liste, les filtres et la recherche, sans toucher aux vues.
   </p>
 </section>
 </div>
@@ -237,7 +281,7 @@
     <ul class="liste-competences">
               <li class="element-feu">
           <span class="competence-rune" aria-hidden="true">✦</span>
-          <div><strong>C1 — Réaliser un développement d&#039;application</strong><p>Architecture MVC en PHP objet, routeur, autoload Composer, interface Bootstrap.</p></div>
+          <div><strong>C1 — Réaliser un développement d&#039;application</strong><p>Architecture MVC en PHP objet, routeur, autoload Composer, interface Bootstrap, circuit de validation par l&#039;administrateur.</p></div>
         </li>
               <li class="element-foudre">
           <span class="competence-rune" aria-hidden="true">⚡</span>
@@ -261,7 +305,7 @@
               <td>Implémenter des conceptions simples</td>
               <td><span class="puce-competence">C1</span></td>
               <td>BUT 1</td>
-              <td>CRUD des recettes, comptes, favoris et commentaires en PHP objet.</td>
+              <td>CRUD des recettes, comptes, favoris et commentaires en PHP objet, puis validation des propositions par l&#039;administrateur.</td>
             </tr>
                       <tr class="element-feu">
               <th scope="row">AC11.02</th>
@@ -289,7 +333,7 @@
               <td>Élaborer des spécifications</td>
               <td><span class="puce-competence">C1</span></td>
               <td>BUT 2</td>
-              <td>Recettes, comptes, favoris, commentaires et droits administrateur.</td>
+              <td>Recettes, comptes, favoris, commentaires, droits administrateur et modération des contenus proposés.</td>
             </tr>
                       <tr class="element-feu">
               <th scope="row">AC21.02</th>
@@ -324,7 +368,7 @@
               <td>Concevoir une base de données</td>
               <td><span class="puce-competence">C4</span></td>
               <td>BUT 1</td>
-              <td>Scripts SQL des tables favoris et commentaires, ajout du type de plat.</td>
+              <td>Scripts SQL des tables favoris et commentaires, ajout du type de plat et des colonnes d&#039;approbation.</td>
             </tr>
                       <tr class="element-glace">
               <th scope="row">AC24.02</th>
@@ -338,7 +382,7 @@
               <td>Restituer des données par la programmation</td>
               <td><span class="puce-competence">C4</span></td>
               <td>BUT 2</td>
-              <td>Recettes et favoris servis en JSON et affichés en JavaScript (fetch).</td>
+              <td>Recettes, favoris et compteurs de modération servis en JSON et affichés en JavaScript (fetch).</td>
             </tr>
                   </tbody>
       </table>
