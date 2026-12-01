@@ -904,11 +904,13 @@
     let f = nouvelleFeuille(true, livre);
     zone.replaceChildren(f);
     const unePage = petitEcran(); // sur mobile : une seule colonne qui défile
+    // hauteur utile de la page (sans la marge du bas réservée au numéro et aux flèches)
+    const dispo = gauche.clientHeight - parseFloat(getComputedStyle(gauche).paddingBottom) - 4;
     for (const s of livre._liste) {
       const li = ficheSort(s, connus.includes(s.id));
       const ul = f.querySelector(".grimoire-liste");
       ul.append(li);
-      if (!unePage && gauche.scrollHeight > gauche.clientHeight + 1 && ul.children.length > 1) {
+      if (!unePage && f.offsetTop + f.offsetHeight > dispo && ul.children.length > 1) {
         li.remove();
         feuilles.push(f);
         f = nouvelleFeuille(false, livre);
@@ -920,6 +922,30 @@
     if (feuilles.length % 2) feuilles.push(nouvelleFeuille(false, livre)); // page de fin laissée blanche
     livre._feuilles = feuilles;
     afficherPlanche(livre, Math.min(livre._planche || 0, feuilles.length / 2 - 1));
+    surveillerMise(livre);
+  }
+  // Les polices du grimoire se chargent parfois après la première mesure, et la fenêtre peut
+  // changer de taille (zoom compris) : on recompose alors les pages pour que rien ne dépasse.
+  function surveillerMise(livre) {
+    if (livre._surveille) return;
+    livre._surveille = true;
+    const refaire = () => {
+      clearTimeout(livre._refaire);
+      livre._refaire = setTimeout(() => {
+        if (!livre.isConnected) return;
+        if (livre._tourne) { refaire(); return; }
+        paginer(livre);
+      }, 120);
+    };
+    if (document.fonts && document.fonts.status !== "loaded") document.fonts.ready.then(refaire);
+    const page = livre.querySelector(".grimoire-page.gauche");
+    let taille = `${page.clientWidth}x${page.clientHeight}`;
+    if (window.ResizeObserver) {
+      new ResizeObserver(() => {
+        const t = `${page.clientWidth}x${page.clientHeight}`;
+        if (t !== taille) { taille = t; refaire(); }
+      }).observe(page);
+    }
   }
   function poser(page, feuille, numero) {
     page.querySelector(".grimoire-contenu").replaceChildren(feuille);
@@ -1099,13 +1125,14 @@
         ...phrases.map((p, i) => [700 + i * 650, () => { texte.textContent = p; texte.classList.remove("apparait"); void texte.offsetWidth; texte.classList.add("apparait"); }]),
         [3300, () => { livre.classList.add("pousse"); trembler(1200); pousserFeuille(livre); }],
         [4700, devenirMaudit],
-        [5900, ouvrir],
-        [7300, terminer],
+        [6700, ouvrir],
+        [8100, terminer],
       ];
     function devenirMaudit() {
       racine.classList.add("maudit");
       try { sessionStorage.setItem("grimoire-maudit", "1"); } catch (e) { /* rien */ }
       livre.classList.add("maudit");
+      livre.classList.remove("pousse", "trouble"); // la couverture devient du vieux cuir noir
       fond.classList.add("maudit");
       texte.textContent = "…réside le démon.";
       texte.classList.add("demon");
