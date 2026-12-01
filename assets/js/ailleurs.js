@@ -1,7 +1,7 @@
 /* ==========================================================================
    ailleurs.js — sorts « venus d'ailleurs » : clins d'œil à Undertale et Deltarune.
    Les effets et les textes sont originaux (aucun personnage, image ou réplique
-   des jeux n'est reproduit). Ils répondent avec les deux grimoires.
+   des jeux n'est reproduit). Ils sont répartis entre les deux grimoires (listes SORTS et DEMONS de sorts.js).
      gaster         -> le site « plante » : glitchs, écran noir, symboles, redémarrage
      determination  -> l'âme se brise (GAME OVER), se reforme, et le portfolio est sauvegardé
      sans           -> tout le site passe en Comic Sans

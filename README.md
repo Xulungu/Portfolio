@@ -67,6 +67,16 @@ Taper au clavier, n'importe où sur le site (hors formulaire).
 | `overdrive` | mode cybernétique : scanlines, glitchs, pluie de caractères, terminal |
 | `void` | une faille aspire l'interface, qui revient dans une dimension alternative (retaper pour revenir) |
 | `chronos` | le temps s'arrête puis remonte en arrière |
+| `determination` | l'âme se brise (GAME OVER), se reforme, puis le portfolio est sauvegardé |
+| `sans` | tout le site passe en Comic Sans |
+| `toby` | un petit chien traverse la page et vole le titre, puis le rapporte |
+| `temmie` | les titres et les boutons sont « temmifiés » (lEttRes aU HasArD) |
+| `papyrus` | tout le site passe en police Papyrus. Nyeh heh heh ! |
+| `mettaton` | show télévisé : projecteurs, confettis, bandeau « en direct » et audience |
+| `noelle` | neige et guirlandes ; un clic lance un éclat de glace |
+| `ralsei` | soins pour toute la page, et un gâteau |
+| `berdly` | notes pédantes, QI qui grimpe, plumes bleues |
+| `susie` | Rude Buster : une vague violette frappe la page |
 | code Konami (↑ ↑ ↓ ↓ ← → ← → B A) | surcharge de mana (emplacement mystérieux) |
 
 ### Grimoire maudit (après `diabolus`)
@@ -89,34 +99,19 @@ Taper au clavier, n'importe où sur le site (hors formulaire).
 | `kris` | l'âme est arrachée et enfermée dans une cage, le curseur disparaît |
 | `gaster` | le site « plante » : glitchs, fenêtre qui ne répond pas, symboles sur écran noir, redémarrage |
 | `chara` | des entailles rouges fissurent l'écran une à une, l'écran éclate en morceaux, puis un sourire rouge « =) » apparaît dans le noir |
+| `spamton` | des publicités [[Incroyables]] envahissent l'écran (en fermer une en ouvre deux) |
+| `jevil` | le chaos : les éléments tournent sur eux-mêmes, des cartes volent |
 | code Konami | le sceau du démon (emplacement mystérieux) |
 
-Chaque grimoire refuse les sorts de l'autre.
-
-### Venus d'ailleurs (clins d'œil à Undertale et Deltarune, avec les deux grimoires)
+Chaque grimoire refuse les sorts de l'autre. Les clins d'œil à Undertale et Deltarune sont répartis entre les deux.
 
 | Mot | Effet |
 |---|---|
-| `determination` | l'âme se brise (GAME OVER), se reforme, puis le portfolio est sauvegardé |
-| `sans` | tout le site passe en Comic Sans |
-| `toby` | un petit chien traverse la page et vole le titre, puis le rapporte |
-| `spamton` | des publicités [[Incroyables]] envahissent l'écran (en fermer une en ouvre deux) |
-| `temmie` | les titres et les boutons sont « temmifiés » (lEttRes aU HasArD) |
-| `papyrus` | tout le site passe en police Papyrus. Nyeh heh heh ! |
-| `jevil` | le chaos : les éléments tournent sur eux-mêmes, des cartes volent |
-| `mettaton` | show télévisé : projecteurs, confettis, bandeau « en direct » et audience |
-| `noelle` | neige et guirlandes ; un clic lance un éclat de glace |
-| `ralsei` | soins pour toute la page, et un gâteau |
-| `berdly` | notes pédantes, QI qui grimpe, plumes bleues |
-| `susie` | Rude Buster : une vague violette frappe la page |
-
-| Mot | Effet |
-|---|---|
-| `spellbook` | ouvre le grimoire : les sorts découverts, les autres restent verrouillés (nom et indice visibles) |
+| `spellbook` | ouvre le grimoire : les sorts découverts, les autres restent verrouillés (nom et indice visibles). On le feuillette avec les flèches ‹ › ou celles du clavier |
 | `diabolus` | une cinquième feuille pousse : le grimoire devient maudit. Retapé en mode maudit : une bénédiction fait flétrir la cinquième feuille et le grimoire retrouve ses quatre feuilles |
 
 Les mots se règlent dans `assets/js/interface.js` (liste `MOTS`). Les effets sont dans `assets/js/ignis.js`,
-`assets/js/glacies.js`, `assets/js/sorts.js` (sorts, grimoire : listes `SORTS`, `DEMONS` et `AILLEURS`), `assets/js/demons.js` et `assets/js/ailleurs.js`.
+`assets/js/glacies.js`, `assets/js/sorts.js` (sorts, grimoire : listes `SORTS` et `DEMONS`), `assets/js/demons.js` et `assets/js/ailleurs.js`.
 Le grimoire garde les sorts découverts et son état maudit le temps de la session (onglet ouvert).
 
 ## Données et cookies

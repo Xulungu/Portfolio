@@ -1000,7 +1000,7 @@ html.neant img, html.neant video, html.neant canvas, html.neant .sprite-anime, h
 }
 .grimoire.maudit .grimoire-pages { background: linear-gradient(135deg, #1a0d0f, var(--cuir) 40%, #000); border-color: #3a0d12; box-shadow: 0 40px 90px -20px #000, inset 0 0 0 2px rgba(255, 51, 70, 0.35); }
 .grimoire-page {
-  position: relative; overflow: auto; padding: 26px 26px 22px;
+  position: relative; overflow: hidden; padding: 26px 26px 54px;
   color: var(--encre); font-family: var(--ui); font-size: 14.5px; line-height: 1.3;
   background:
     radial-gradient(ellipse at 50% 0%, rgba(255, 255, 255, 0.35), transparent 60%),
@@ -1166,8 +1166,35 @@ html.neant img, html.neant video, html.neant canvas, html.neant .sprite-anime, h
 .grimoire-fermer { position: absolute; top: -14px; right: -14px; z-index: 3; width: 38px; height: 38px; border-radius: 50%; font-size: 16px; color: var(--or-vieux); background: #0c1a13; border: 2px solid var(--or-vieux); cursor: pointer; }
 .grimoire.maudit .grimoire-fermer { background: #120507; }
 
+/* feuilleter le grimoire */
+.grimoire-folio { position: absolute; left: 0; right: 0; bottom: 16px; margin: 0; text-align: center; font: italic 600 13px var(--titre); letter-spacing: 2px; color: #8a6420; pointer-events: none; }
+.grimoire.maudit .grimoire-folio { color: #c9545f; }
+.grimoire-tourner {
+  position: absolute; bottom: 10px; z-index: 2; width: 40px; height: 34px; padding: 0;
+  font: 700 26px/1 var(--titre); color: #7a5418; background: rgba(120, 80, 30, 0.12);
+  border: 1px solid rgba(120, 80, 30, 0.45); border-radius: 6px; cursor: pointer;
+  transition: background 0.2s, transform 0.2s;
+}
+.grimoire-tourner.precedent { left: 22px; }
+.grimoire-tourner.suivant { right: 22px; }
+.grimoire-tourner:hover, .grimoire-tourner:focus-visible { background: rgba(120, 80, 30, 0.28); transform: translateY(-2px); }
+.grimoire-tourner.suivant:not([hidden]) { animation: tourner-appel 2.4s ease-in-out 2s infinite; }
+@keyframes tourner-appel { 50% { box-shadow: 0 0 0 4px rgba(226, 189, 98, 0.35); } }
+.grimoire-tourner[hidden] { display: none; }
+.grimoire.maudit .grimoire-tourner { color: #ff6b78; background: rgba(255, 51, 70, 0.08); border-color: rgba(255, 51, 70, 0.4); }
+.grimoire.maudit .grimoire-tourner:hover { background: rgba(255, 51, 70, 0.2); }
+.grimoire-tourne { position: absolute; z-index: 3; pointer-events: none; transform-style: preserve-3d; }
+.grimoire-tourne.vers-gauche { transform-origin: left center; }
+.grimoire-tourne.vers-droite { transform-origin: right center; }
+.grimoire-page.face { position: absolute; inset: 0; backface-visibility: hidden; -webkit-backface-visibility: hidden; }
+.grimoire-page.face .grimoire-tourner { display: none; }
+.grimoire-page.face.verso { transform: rotateY(180deg); }
+.grimoire-ombre-page { position: absolute; inset: 16px; z-index: 2; pointer-events: none; opacity: 0; background: linear-gradient(90deg, rgba(40, 25, 5, 0.28), rgba(40, 25, 5, 0.05) 40%, rgba(40, 25, 5, 0.05) 60%, rgba(40, 25, 5, 0.28)); }
+
 @media (max-width: 760px) {
   .grimoire { height: calc(100vh - 30px); }
+  .grimoire-tourner, .grimoire-folio { display: none; }
+  .grimoire-page { padding-bottom: 22px; }
   .grimoire-pages, .grimoire.eveil .grimoire-pages { grid-template-columns: 1fr; overflow: auto; padding: 10px; animation: none !important; transform: none; }
   .grimoire-page { overflow: visible; padding: 20px 16px; }
   .grimoire-page.gauche, .grimoire-page.droite { border-radius: 6px; box-shadow: none; }

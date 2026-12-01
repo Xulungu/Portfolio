@@ -36,6 +36,17 @@
     { id: "void", nom: "Void", mot: "void", element: "Néant", couleur: "#c084fc", desc: "Une faille aspire l'interface, qui revient dans une dimension alternative.", indice: "Le vide, dans la langue d'aujourd'hui." },
     { id: "chronos", nom: "Chronos", mot: "chronos", element: "Temps", couleur: "#f5d68a", desc: "Le temps s'arrête, puis remonte en arrière.", indice: "Le dieu qui dévore les heures." },
     { id: "monika", nom: "Just Monika", mot: "monika", element: "Cœur", couleur: "#f387b4", desc: "Une présidente de club s'invite, et tout passe au vert émeraude.", indice: "Just…" },
+    // clins d'œil à Undertale et Deltarune (effets dans assets/js/ailleurs.js)
+    { id: "determination", nom: "Détermination", mot: "determination", element: "Âme", couleur: "#ff2020", desc: "L'âme se brise (GAME OVER), se reforme, puis le portfolio est sauvegardé.", indice: "Ce qui pousse à continuer malgré tout (en anglais)." },
+    { id: "sans", nom: "Sans", mot: "sans", element: "Os", couleur: "#5aa0ff", desc: "Tout le site passe en Comic Sans. heh.", indice: "Un squelette farceur, plus fort qu'il n'en a l'air." },
+    { id: "toby", nom: "Toby", mot: "toby", element: "Chien", couleur: "#f2f2f2", desc: "Un petit chien blanc traverse la page et vole le titre.", indice: "Le créateur… ou son chien." },
+    { id: "temmie", nom: "Temmie", mot: "temmie", element: "tEm", couleur: "#f5e6c8", desc: "LeS TItrEs dU sItE sOnT tEmmIFiéS !!", indice: "hOI !! (elle veut aller à l'école)" },
+    { id: "papyrus", nom: "Papyrus", mot: "papyrus", element: "Spaghettis", couleur: "#ff8a1f", desc: "Le site entier passe dans une police… très particulière. Nyeh heh heh !", indice: "Un grand squelette, et une police d'écriture." },
+    { id: "mettaton", nom: "Mettaton", mot: "mettaton", element: "Spectacle", couleur: "#ff5fa2", desc: "Le portfolio devient un show télévisé : projecteurs, confettis et audience.", indice: "Une star de la télé, en métal." },
+    { id: "noelle", nom: "Noelle", mot: "noelle", element: "Glace", couleur: "#9fe3ff", desc: "La neige tombe, des guirlandes s'allument ; un clic lance un éclat de glace.", indice: "Une renne timide qui maîtrise la glace." },
+    { id: "ralsei", nom: "Ralsei", mot: "ralsei", element: "Soin", couleur: "#5dff8f", desc: "Toute la page récupère des PV… et un gâteau tombe du ciel.", indice: "Un prince tout doux qui soigne et cuisine." },
+    { id: "berdly", nom: "Berdly", mot: "berdly", element: "Intelligence", couleur: "#4da3ff", desc: "Des notes pédantes couvrent la page et un QI grimpe sans fin.", indice: "L'oiseau le plus intelligent (selon lui)." },
+    { id: "susie", nom: "Susie", mot: "susie", element: "Rude Buster", couleur: "#c04dff", desc: "Une vague d'énergie violette traverse la page et frappe tout sur son passage.", indice: "Une grande violette à la hache." },
     { id: "surcharge", nom: "Surcharge de mana", mot: "↑ ↑ ↓ ↓ ← → ← → B A", element: "Mana", couleur: "#4fd8ff", mystere: true, desc: "Un cercle magique se charge puis explose.", indice: "Emplacement mystérieux." },
   ];
 
@@ -57,25 +68,11 @@
     { id: "kris", nom: "Kris", mot: "kris", element: "Âme", couleur: "#ff2a2a", desc: "L'âme est arrachée et enfermée dans une cage : vous perdez le contrôle du curseur.", indice: "Ce n'est pas vous qui décidez." },
     { id: "gaster", nom: "Gaster", mot: "gaster", element: "Anomalie", couleur: "#d9d9d9", desc: "Le site plante, des symboles étranges s'affichent sur un écran noir, puis tout redémarre.", indice: "Un savant que personne ne se rappelle." },
     { id: "chara", nom: "Chara", mot: "chara", element: "Inquiétant", couleur: "#d10f2a", desc: "Dans le noir, des entailles rouges brisent l'écran une à une… puis un sourire apparaît.", indice: "Le tout premier humain tombé." },
+    { id: "spamton", nom: "Spamton", mot: "spamton", element: "[[Affaires]]", couleur: "#ff4fd8", desc: "Des publicités [[Incroyables]] envahissent l'écran.", indice: "Un vendeur de [[Bonnes Affaires]]." },
+    { id: "jevil", nom: "Jevil", mot: "jevil", element: "Chaos", couleur: "#9b4dff", desc: "Le chaos s'empare de la page : tout tourne et des cartes volent.", indice: "Un bouffon qui peut tout faire." },
     { id: "sigillum", nom: "Sceau du démon", mot: "↑ ↑ ↓ ↓ ← → ← → B A", element: "Sceau", couleur: "#ff1f3d", mystere: true, desc: "Un sceau de sang se trace sur l'écran, et le démon ouvre les yeux.", indice: "Emplacement mystérieux." },
   ];
 
-  // Sorts « venus d'ailleurs » : clins d'œil à Undertale et Deltarune (assets/js/ailleurs.js).
-  // Ils répondent avec les deux grimoires.
-  const AILLEURS = [
-    { id: "determination", nom: "Détermination", mot: "determination", element: "Âme", couleur: "#ff2020", desc: "L'âme se brise (GAME OVER), se reforme, puis le portfolio est sauvegardé.", indice: "Ce qui pousse à continuer malgré tout (en anglais)." },
-    { id: "sans", nom: "Sans", mot: "sans", element: "Os", couleur: "#5aa0ff", desc: "Tout le site passe en Comic Sans. heh.", indice: "Un squelette farceur, plus fort qu'il n'en a l'air." },
-    { id: "toby", nom: "Toby", mot: "toby", element: "Chien", couleur: "#f2f2f2", desc: "Un petit chien blanc traverse la page et vole le titre.", indice: "Le créateur… ou son chien." },
-    { id: "spamton", nom: "Spamton", mot: "spamton", element: "[[Affaires]]", couleur: "#ff4fd8", desc: "Des publicités [[Incroyables]] envahissent l'écran.", indice: "Un vendeur de [[Bonnes Affaires]]." },
-    { id: "temmie", nom: "Temmie", mot: "temmie", element: "tEm", couleur: "#f5e6c8", desc: "LeS TItrEs dU sItE sOnT tEmmIFiéS !!", indice: "hOI !! (elle veut aller à l'école)" },
-    { id: "papyrus", nom: "Papyrus", mot: "papyrus", element: "Spaghettis", couleur: "#ff8a1f", desc: "Le site entier passe dans une police… très particulière. Nyeh heh heh !", indice: "Un grand squelette, et une police d'écriture." },
-    { id: "jevil", nom: "Jevil", mot: "jevil", element: "Chaos", couleur: "#9b4dff", desc: "Le chaos s'empare de la page : tout tourne et des cartes volent.", indice: "Un bouffon qui peut tout faire." },
-    { id: "mettaton", nom: "Mettaton", mot: "mettaton", element: "Spectacle", couleur: "#ff5fa2", desc: "Le portfolio devient un show télévisé : projecteurs, confettis et audience.", indice: "Une star de la télé, en métal." },
-    { id: "noelle", nom: "Noelle", mot: "noelle", element: "Glace", couleur: "#9fe3ff", desc: "La neige tombe, des guirlandes s'allument ; un clic lance un éclat de glace.", indice: "Une renne timide qui maîtrise la glace." },
-    { id: "ralsei", nom: "Ralsei", mot: "ralsei", element: "Soin", couleur: "#5dff8f", desc: "Toute la page récupère des PV… et un gâteau tombe du ciel.", indice: "Un prince tout doux qui soigne et cuisine." },
-    { id: "berdly", nom: "Berdly", mot: "berdly", element: "Intelligence", couleur: "#4da3ff", desc: "Des notes pédantes couvrent la page et un QI grimpe sans fin.", indice: "L'oiseau le plus intelligent (selon lui)." },
-    { id: "susie", nom: "Susie", mot: "susie", element: "Rude Buster", couleur: "#c04dff", desc: "Une vague d'énergie violette traverse la page et frappe tout sur son passage.", indice: "Une grande violette à la hache." },
-  ];
 
   // ------------------------------------------------------------------ sorts découverts (session)
   function lireDecouverts() {
@@ -86,14 +83,14 @@
   try { if (sessionStorage.getItem("grimoire-maudit")) racine.classList.add("maudit"); } catch (e) { /* rien */ }
 
   function decouvrir(id) {
-    const sort = [...SORTS, ...DEMONS, ...AILLEURS].find((s) => s.id === id);
+    const sort = [...SORTS, ...DEMONS].find((s) => s.id === id);
     if (!sort) return;
-    const tous = DEMONS.includes(sort) ? DEMONS : AILLEURS.includes(sort) ? AILLEURS : SORTS;
+    const tous = DEMONS.includes(sort) ? DEMONS : SORTS;
     const liste = lireDecouverts();
     if (liste.includes(id)) return;
     liste.push(id);
     try { sessionStorage.setItem("grimoire", JSON.stringify(liste)); } catch (e) { /* stockage indisponible */ }
-    setTimeout(() => notifier(`Nouveau sort inscrit dans le grimoire${tous === DEMONS ? " maudit" : tous === AILLEURS ? " (venus d'ailleurs)" : ""} : ${sort.nom} (${liste.filter((i) => tous.some((s) => s.id === i)).length}/${tous.length}).`, "ombre"), 1200);
+    setTimeout(() => notifier(`Nouveau sort inscrit dans le grimoire${tous === DEMONS ? " maudit" : ""} : ${sort.nom} (${liste.filter((i) => tous.some((s) => s.id === i)).length}/${tous.length}).`, "ombre"), 1200);
   }
 
   // ------------------------------------------------------------------ outils communs
@@ -852,13 +849,6 @@
     return li;
   }
 
-  function ajouterAilleurs(ul, connus) {
-    const titre = document.createElement("li");
-    titre.className = "grimoire-section";
-    titre.textContent = `Venus d'ailleurs · ${AILLEURS.filter((s) => connus.includes(s.id)).length} / ${AILLEURS.length}`;
-    ul.append(titre);
-    AILLEURS.forEach((s) => ul.append(ficheSort(s, connus.includes(s.id))));
-  }
 
   /** Ouvre le livre : la couverture pivote sur le dos, puis la page de gauche se déplie
       exactement au rythme de son passage de l'autre côté (aucun fond ne se montre trop tôt). */
@@ -894,6 +884,110 @@
     livre.classList.remove(...etats);
   }
 
+  // ------------------------------------------------------------------ pages du grimoire
+  // Les sorts sont répartis sur autant de pages que nécessaire (mesurées sur la vraie page),
+  // et on les feuillette deux par deux, comme un vrai livre.
+  function nouvelleFeuille(avecTete, livre) {
+    const f = document.createElement("div");
+    f.className = "grimoire-feuille";
+    if (avecTete) f.append(livre._tete);
+    const ul = document.createElement("ul");
+    ul.className = "grimoire-liste";
+    f.append(ul);
+    return f;
+  }
+  function paginer(livre) {
+    const connus = lireDecouverts();
+    const gauche = livre.querySelector(".grimoire-page.gauche");
+    const zone = gauche.querySelector(".grimoire-contenu");
+    const feuilles = [];
+    let f = nouvelleFeuille(true, livre);
+    zone.replaceChildren(f);
+    const unePage = petitEcran(); // sur mobile : une seule colonne qui défile
+    for (const s of livre._liste) {
+      const li = ficheSort(s, connus.includes(s.id));
+      const ul = f.querySelector(".grimoire-liste");
+      ul.append(li);
+      if (!unePage && gauche.scrollHeight > gauche.clientHeight + 1 && ul.children.length > 1) {
+        li.remove();
+        feuilles.push(f);
+        f = nouvelleFeuille(false, livre);
+        zone.replaceChildren(f);
+        f.querySelector(".grimoire-liste").append(li);
+      }
+    }
+    feuilles.push(f);
+    if (feuilles.length % 2) feuilles.push(nouvelleFeuille(false, livre)); // page de fin laissée blanche
+    livre._feuilles = feuilles;
+    afficherPlanche(livre, Math.min(livre._planche || 0, feuilles.length / 2 - 1));
+  }
+  function poser(page, feuille, numero) {
+    page.querySelector(".grimoire-contenu").replaceChildren(feuille);
+    page.querySelector(".grimoire-folio").textContent = numero ? `— ${numero} —` : "";
+  }
+  function afficherPlanche(livre, k) {
+    livre._planche = k;
+    const [g, d] = livre.querySelectorAll(".grimoire-page");
+    const fs = livre._feuilles;
+    poser(g, fs[2 * k], 2 * k + 1);
+    poser(d, fs[2 * k + 1], fs[2 * k + 1].querySelector("li") ? 2 * k + 2 : 0);
+    majBoutons(livre);
+  }
+  function majBoutons(livre) {
+    const k = livre._planche, max = livre._feuilles.length / 2 - 1;
+    livre.querySelector(".grimoire-tourner.precedent").hidden = k <= 0;
+    livre.querySelector(".grimoire-tourner.suivant").hidden = k >= max;
+  }
+  // une page factice (copie) pour la feuille qui tourne
+  function pageFactice(cote, feuille, numero) {
+    const p = document.createElement("div");
+    p.className = `grimoire-page ${cote} face`;
+    const c = document.createElement("div");
+    c.className = "grimoire-contenu";
+    c.append(feuille.cloneNode(true));
+    const n = document.createElement("p");
+    n.className = "grimoire-folio";
+    n.textContent = numero ? `— ${numero} —` : "";
+    p.append(c, n);
+    return p;
+  }
+  function tournerPage(livre, sens) {
+    const fs = livre._feuilles;
+    if (!fs || livre._tourne) return;
+    const k = livre._planche, cible = k + sens;
+    if (cible < 0 || cible > fs.length / 2 - 1) return;
+    const [g, d] = livre.querySelectorAll(".grimoire-page");
+    if (reduit || petitEcran()) { afficherPlanche(livre, cible); return; }
+    livre._tourne = true;
+    const conteneur = livre.querySelector(".grimoire-pages");
+    const source = sens > 0 ? d : g;
+    const num = (i) => (fs[i] && fs[i].querySelector("li") ? i + 1 : 0);
+    // la feuille qui tourne : recto = la page qu'on quitte, verso = celle qui arrive de l'autre côté
+    const feuille = document.createElement("div");
+    feuille.className = "grimoire-tourne " + (sens > 0 ? "vers-gauche" : "vers-droite");
+    Object.assign(feuille.style, { left: source.offsetLeft + "px", top: source.offsetTop + "px", width: source.offsetWidth + "px", height: source.offsetHeight + "px" });
+    const recto = sens > 0 ? pageFactice("droite", fs[2 * k + 1], num(2 * k + 1)) : pageFactice("gauche", fs[2 * k], num(2 * k));
+    const verso = sens > 0 ? pageFactice("gauche", fs[2 * cible], num(2 * cible)) : pageFactice("droite", fs[2 * cible + 1], num(2 * cible + 1));
+    recto.classList.add("recto"); verso.classList.add("verso");
+    const ombre = document.createElement("div");
+    ombre.className = "grimoire-ombre-page";
+    feuille.append(recto, verso);
+    conteneur.append(feuille, ombre);
+    // dessous : la page découverte reçoit déjà son nouveau contenu
+    if (sens > 0) poser(d, fs[2 * cible + 1], num(2 * cible + 1)); else poser(g, fs[2 * cible], num(2 * cible));
+    const angle = sens > 0 ? -180 : 180;
+    const anim = feuille.animate(
+      [{ transform: "perspective(2400px) rotateY(0deg)" }, { transform: `perspective(2400px) rotateY(${angle * 0.5}deg)`, offset: 0.5 }, { transform: `perspective(2400px) rotateY(${angle}deg)` }],
+      { duration: 750, easing: "cubic-bezier(0.45, 0.05, 0.3, 1)" },
+    );
+    ombre.animate([{ opacity: 0 }, { opacity: 1, offset: 0.5 }, { opacity: 0 }], { duration: 750 });
+    anim.onfinish = () => {
+      feuille.remove(); ombre.remove();
+      afficherPlanche(livre, cible);
+      livre._tourne = false;
+    };
+  }
+
   let grimoire = null;
   /** Construit le grimoire. eveil = true : couverture seule, en attente de l'éveil du démon. */
   function construireGrimoire({ maudit, eveil }) {
@@ -911,15 +1005,22 @@
       <div class="grimoire-aura" aria-hidden="true"></div>
       <div class="grimoire-pages">
         <section class="grimoire-page gauche">
-          <header class="grimoire-tete">
-            <p class="grimoire-sur"></p>
-            <h2></h2>
-            <div class="grimoire-jauge"><span style="width:${(n / total) * 100}%"></span></div>
-            <p class="grimoire-compte">${n} / ${total}${n === total ? " — grimoire complet !" : ""}</p>
-          </header>
-          <ul class="grimoire-liste"></ul>
+          <div class="grimoire-contenu">
+            <header class="grimoire-tete">
+              <p class="grimoire-sur"></p>
+              <h2></h2>
+              <div class="grimoire-jauge"><span style="width:${(n / total) * 100}%"></span></div>
+              <p class="grimoire-compte">${n} / ${total}${n === total ? " — grimoire complet !" : ""}</p>
+            </header>
+          </div>
+          <button type="button" class="grimoire-tourner precedent" aria-label="Page précédente">‹</button>
+          <p class="grimoire-folio"></p>
         </section>
-        <section class="grimoire-page droite"><ul class="grimoire-liste"></ul></section>
+        <section class="grimoire-page droite">
+          <div class="grimoire-contenu"></div>
+          <button type="button" class="grimoire-tourner suivant" aria-label="Page suivante">›</button>
+          <p class="grimoire-folio"></p>
+        </section>
       </div>
       <div class="grimoire-couverture" aria-hidden="true">
         ${FISSURES}
@@ -929,10 +1030,10 @@
       </div>
       <button type="button" class="grimoire-fermer" aria-label="Fermer le grimoire">✕</button>`;
     remplirTextes(livre, maudit, n, total);
-    const [g, d] = livre.querySelectorAll(".grimoire-liste");
-    const moitie = Math.ceil(liste.length / 2) - 1; // la page de gauche a aussi l'en-tête
-    liste.forEach((s, i) => (i < moitie ? g : d).append(ficheSort(s, connus.includes(s.id))));
-    ajouterAilleurs(d, connus);
+    livre._tete = livre.querySelector(".grimoire-tete");
+    livre._liste = liste;
+    livre.querySelector(".grimoire-tourner.precedent").addEventListener("click", () => tournerPage(livre, -1));
+    livre.querySelector(".grimoire-tourner.suivant").addEventListener("click", () => tournerPage(livre, 1));
     return { fond, livre };
   }
   function remplirTextes(livre, maudit, n, total) {
@@ -944,6 +1045,7 @@
   function afficherGrimoire(g) {
     document.body.append(g.fond, g.livre);
     grimoire = g;
+    paginer(g.livre);
     g.fond.addEventListener("click", fermerGrimoire);
     g.livre.querySelector(".grimoire-fermer").addEventListener("click", fermerGrimoire);
     document.addEventListener("keydown", echapGrimoire);
@@ -958,7 +1060,13 @@
     if (anime) setTimeout(() => ouvrirLivre(g.livre), 420);
     if (window.Magie && !reduit) setTimeout(() => window.Magie.explosion(window.innerWidth / 2, window.innerHeight / 2, 40, maudit ? ["sang", "braise"] : ["or", "blanc", "etincelle"], 8), 500);
   }
-  function echapGrimoire(e) { if (e.key === "Escape") fermerGrimoire(); }
+  function echapGrimoire(e) {
+    if (e.key === "Escape") fermerGrimoire();
+    else if (grimoire && !grimoire.livre.classList.contains("eveil") && (e.key === "ArrowRight" || e.key === "ArrowLeft")) {
+      e.preventDefault();
+      tournerPage(grimoire.livre, e.key === "ArrowRight" ? 1 : -1);
+    }
+  }
   function fermerGrimoire() {
     if (!grimoire) return;
     const { fond, livre } = grimoire;
@@ -1008,11 +1116,8 @@
       trembler(700);
       const connus = lireDecouverts();
       remplirTextes(livre, true, DEMONS.filter((s) => connus.includes(s.id)).length, DEMONS.length);
-      const [gauche, droite] = livre.querySelectorAll(".grimoire-liste");
-      gauche.innerHTML = ""; droite.innerHTML = "";
-      const moitie = Math.ceil(DEMONS.length / 2) - 1;
-      DEMONS.forEach((s, i) => (i < moitie ? gauche : droite).append(ficheSort(s, connus.includes(s.id))));
-      ajouterAilleurs(droite, connus);
+      livre._liste = DEMONS;
+      paginer(livre);
       livre.querySelector(".grimoire-compte").textContent = `${DEMONS.filter((s) => connus.includes(s.id)).length} / ${DEMONS.length}`;
       livre.querySelector(".grimoire-jauge span").style.width = `${(DEMONS.filter((s) => connus.includes(s.id)).length / DEMONS.length) * 100}%`;
     }
@@ -1082,11 +1187,8 @@
       remplirTextes(livre, false, n, SORTS.length);
       livre.querySelector(".grimoire-compte").textContent = `${n} / ${SORTS.length}`;
       livre.querySelector(".grimoire-jauge span").style.width = `${(n / SORTS.length) * 100}%`;
-      const [gauche, droite] = livre.querySelectorAll(".grimoire-liste");
-      gauche.innerHTML = ""; droite.innerHTML = "";
-      const moitie = Math.ceil(SORTS.length / 2) - 1;
-      SORTS.forEach((s, i) => (i < moitie ? gauche : droite).append(ficheSort(s, connus.includes(s.id))));
-      ajouterAilleurs(droite, connus);
+      livre._liste = SORTS;
+      paginer(livre);
     }
     function ouvrir() { texte.classList.add("sortie"); rayon.classList.add("sortie"); ouvrirLivre(livre); }
     function terminer() { texte.remove(); rayon.remove(); eveilEnCours = false; notifier("La cinquième feuille s'est flétrie : le grimoire à quatre feuilles est de retour."); }
@@ -1125,12 +1227,6 @@
   const ACTIONS_AILLEURS = {}; // remplies par assets/js/ailleurs.js
   const ANCIENS = { ignis: "ignis", glacies: "glacies", arise: "domaine", monika: "monika", surcharge: "surcharge" };
   function lancerSort(id) {
-    if (AILLEURS.some((s) => s.id === id)) {
-      if (!ACTIONS_AILLEURS[id]) return false;
-      ACTIONS_AILLEURS[id]();
-      decouvrir(id);
-      return true;
-    }
     const demon = DEMONS.some((s) => s.id === id);
     const normal = SORTS.some((s) => s.id === id);
     if (!demon && !normal) return false;
@@ -1138,13 +1234,15 @@
     if (demon && !estMaudit()) { notifier("Rien ne se passe… ce sort ne répond qu'à un grimoire maudit."); return false; }
     if (normal && estMaudit()) { notifier("Le grimoire maudit refuse ce sort.", "ombre"); return false; }
     if (demon) {
-      if (!ACTIONS_DEMONS[id]) return false;
+      const action = ACTIONS_DEMONS[id] || ACTIONS_AILLEURS[id];
+      if (!action) return false;
       banniere(DEMONS.find((s) => s.id === id).nom);
-      ACTIONS_DEMONS[id]();
+      action();
       decouvrir(id);
       return true;
     }
-    if (ACTIONS[id]) { ACTIONS[id](); decouvrir(id); return true; }
+    const action = ACTIONS[id] || ACTIONS_AILLEURS[id];
+    if (action) { action(); decouvrir(id); return true; }
     if (ANCIENS[id] && window.EasterEggs && window.EasterEggs[ANCIENS[id]]) { window.EasterEggs[ANCIENS[id]](); decouvrir(id); return true; }
     return false;
   }
@@ -1155,7 +1253,7 @@
 
   window.Sorts = {
     lancer: lancerSort, konami, decouvrir, ouvrirGrimoire, diabolus, enregistrerDemons, enregistrerAilleurs, estMaudit,
-    liste: SORTS, demons: DEMONS, ailleurs: AILLEURS,
+    liste: SORTS, demons: DEMONS,
     outils: { toile, boucle, unique, trembler, souris, leger, alea, lisse, elementsVisibles, prendre, rendre, notifier },
   };
 })();
