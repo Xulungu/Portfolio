@@ -349,10 +349,32 @@
     pts.forEach(([x, y], i) => (i ? ctx.lineTo(x, y) : ctx.moveTo(x, y)));
     ctx.stroke();
   }
+  // découpe l'écran en éclats (grille rayonnante autour du point d'impact), comme glacies
+  function eclatsEcran(L, H, cx, cy) {
+    const n = 12, loin = Math.hypot(L, H);
+    const anneaux = [0, 70, 170, 310, 500, 760, loin];
+    const pts = Array.from({ length: n }, (_, i) => {
+      const a0 = (i / n) * Math.PI * 2 + alea(-0.15, 0.15);
+      return anneaux.map((r, k) => {
+        const rr = k === 0 ? 0 : r * alea(0.85, 1.15), aa = a0 + (k === 0 ? 0 : alea(-0.08, 0.08));
+        return { x: cx + Math.cos(aa) * rr, y: cy + Math.sin(aa) * rr };
+      });
+    });
+    const eclats = [];
+    for (let i = 0; i < n; i++) {
+      const j = (i + 1) % n;
+      for (let k = 0; k < anneaux.length - 1; k++) {
+        const poly = k === 0 ? [pts[i][0], pts[i][1], pts[j][1]] : [pts[i][k], pts[i][k + 1], pts[j][k + 1], pts[j][k]];
+        const gx = poly.reduce((s, p) => s + p.x, 0) / poly.length, gy = poly.reduce((s, p) => s + p.y, 0) / poly.length;
+        const dir = Math.atan2(gy - cy, gx - cx), force = 1 / (1 + k * 0.35);
+        eclats.push({ poly, gx, gy, ox: gx, oy: gy, vx: Math.cos(dir) * alea(80, 260) * force, vy: Math.sin(dir) * alea(80, 260) * force - alea(40, 160), rot: 0, vrot: alea(-2.5, 2.5) * force, retard: k * 0.05 + Math.random() * 0.08 });
+      }
+    }
+    return eclats;
+  }
   const chara = unique("chara", (fini) => {
     if (reduit) { notifier("* Salut. =)"); fini(); return; }
     policePixel();
-    const DUREE = 11.5;
     const [cv, ctx] = toile("sort-chara");
     const L = cv.width, H = cv.height;
     const lignes = [[0.8, "* Salut."], [2.0, "* Tu croyais vraiment contrôler ce portfolio ?"], [3.7, "* Laisse-moi faire."]];
@@ -364,17 +386,44 @@
       coupes.push({ t: tc, cx, cy, a, f: fissure(L, H, cx, cy, a) });
       tc += Math.max(0.09, 0.32 - i * 0.025);
     }
-    const NOIR = tc + 0.35; // tout s'éteint
-    const SOURIRE = NOIR + 0.6;
-    boucle((t) => {
+    const BRIS = tc + 0.45; // l'écran éclate
+    const SOURIRE = BRIS + 1.5;
+    const DUREE = SOURIRE + 3.4;
+    const ix = L / 2, iy = H / 2;
+    let verre = null, eclats = null;
+    const poudre = [];
+    // le verre fissuré : un voile pourpre, les fissures de chaque entaille, un reflet
+    function figer() {
+      verre = document.createElement("canvas");
+      verre.width = L; verre.height = H;
+      const g = verre.getContext("2d");
+      const fond = g.createRadialGradient(ix, iy, 0, ix, iy, Math.hypot(L, H) / 2);
+      fond.addColorStop(0, "rgba(70, 6, 16, 0.96)"); fond.addColorStop(1, "rgba(28, 2, 6, 0.96)");
+      g.fillStyle = fond; g.fillRect(0, 0, L, H);
+      g.strokeStyle = "rgba(255, 225, 230, 0.85)"; g.lineWidth = 2;
+      for (const c of coupes) { trait(g, c.f.pts); g.lineWidth = 1.2; c.f.branches.forEach((b) => trait(g, b)); g.lineWidth = 2; }
+      eclats = eclatsEcran(L, H, ix, iy);
+      for (let i = 0; i < (leger() ? 120 : 260); i++) {
+        const a = Math.random() * Math.PI * 2, v = alea(100, 700);
+        poudre.push({ x: ix, y: iy, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 150, vie: alea(0.5, 1.3), s: alea(1.5, 4), c: Math.random() < 0.5 ? "#ff2a3d" : "#ffd9de" });
+      }
+      trembler(700);
+      if (window.Magie) window.Magie.onde(ix, iy, "sang");
+    }
+    boucle((t, dt) => {
       ctx.clearRect(0, 0, L, H);
       const sortie = 1 - lisse((t - (DUREE - 0.9)) / 0.9);
-      // fond : noir, un peu moins pendant les entailles pour voir la page se briser
-      let fond = lisse(t / 0.8) * 0.93;
-      if (t > 4.8 && t < NOIR) fond = 0.78;
-      if (t >= NOIR) fond = 0.78 + 0.22 * lisse((t - NOIR) / 0.25);
-      ctx.fillStyle = `rgba(6, 0, 1, ${fond * sortie})`;
-      ctx.fillRect(0, 0, L, H);
+      if (t < BRIS) {
+        // fond sombre ; un peu moins pendant les entailles pour voir la page se fissurer
+        let fond = lisse(t / 0.8) * 0.93;
+        if (t > 4.8) fond = 0.93 - 0.15 * lisse((t - 4.8) / 0.3);
+        ctx.fillStyle = `rgba(${t > 4.8 ? 30 : 6}, 0, ${t > 4.8 ? 5 : 1}, ${fond})`;
+        ctx.fillRect(0, 0, L, H);
+      } else {
+        if (!verre) figer();
+        ctx.fillStyle = `rgba(0, 0, 0, ${sortie})`;
+        ctx.fillRect(0, 0, L, H);
+      }
       // texte tapé lentement, rouge et tremblant
       const texte = 1 - lisse((t - 4.4) / 0.5);
       if (texte > 0) {
@@ -389,41 +438,60 @@
           y += 56;
         }
       }
-      // entailles rouges, puis l'écran se fissure le long de chacune
-      const fissures = t < NOIR ? 1 : 1 - lisse((t - NOIR) / 0.5);
-      for (const c of coupes) {
-        const e = t - c.t;
-        if (e < 0) continue;
-        if (!c.faite && e >= 0.12) { c.faite = true; trembler(220); }
-        // l'éclair rouge de la lame
-        if (e < 0.5) {
-          const k = Math.min(1, e / 0.12), a = 1 - Math.max(0, (e - 0.12) / 0.38);
-          const d = Math.hypot(L, H) / 2;
+      if (t < BRIS) {
+        // entailles rouges, puis l'écran se fissure le long de chacune
+        for (const c of coupes) {
+          const e = t - c.t;
+          if (e < 0) continue;
+          if (!c.faite && e >= 0.12) { c.faite = true; trembler(220); }
+          if (e < 0.5) {
+            const k = Math.min(1, e / 0.12), a = 1 - Math.max(0, (e - 0.12) / 0.38);
+            const d = Math.hypot(L, H) / 2;
+            ctx.save();
+            ctx.translate(c.cx, c.cy); ctx.rotate(c.a);
+            ctx.strokeStyle = `rgba(255, 25, 45, ${a})`;
+            ctx.shadowColor = "#ff0022"; ctx.shadowBlur = 22;
+            ctx.lineCap = "round";
+            ctx.lineWidth = 12 * a + 2;
+            ctx.beginPath(); ctx.moveTo(-d, 0); ctx.lineTo(-d + 2 * d * k, 0); ctx.stroke();
+            ctx.restore();
+          }
+          if (e > 0.1) {
+            ctx.save();
+            ctx.strokeStyle = "rgba(255, 235, 238, 0.9)";
+            ctx.shadowColor = "rgba(255, 60, 80, 0.8)"; ctx.shadowBlur = 6;
+            ctx.lineWidth = 2;
+            trait(ctx, c.f.pts);
+            ctx.lineWidth = 1.2;
+            c.f.branches.forEach((b) => trait(ctx, b));
+            ctx.restore();
+          }
+        }
+      } else {
+        // l'écran éclate : chaque morceau emporte son bout de verre fissuré et tombe en tournant
+        const k = (t - BRIS) / 1.8;
+        for (const c of eclats) {
+          if (t - BRIS > c.retard) { c.vy += 900 * dt; c.gx += c.vx * dt; c.gy += c.vy * dt; c.rot += c.vrot * dt; }
+          const al = Math.max(0, 1 - Math.max(0, k - 0.35) / 0.65);
+          if (al <= 0) continue;
           ctx.save();
-          ctx.translate(c.cx, c.cy); ctx.rotate(c.a);
-          ctx.strokeStyle = `rgba(255, 25, 45, ${a})`;
-          ctx.shadowColor = "#ff0022"; ctx.shadowBlur = 22;
-          ctx.lineCap = "round";
-          ctx.lineWidth = 12 * a + 2;
-          ctx.beginPath(); ctx.moveTo(-d, 0); ctx.lineTo(-d + 2 * d * k, 0); ctx.stroke();
+          ctx.globalAlpha = al;
+          ctx.translate(c.gx, c.gy); ctx.rotate(c.rot); ctx.translate(-c.ox, -c.oy);
+          ctx.beginPath();
+          c.poly.forEach((p, i) => (i ? ctx.lineTo(p.x, p.y) : ctx.moveTo(p.x, p.y)));
+          ctx.closePath();
+          ctx.save(); ctx.clip(); ctx.drawImage(verre, 0, 0); ctx.restore();
+          ctx.strokeStyle = "rgba(255, 200, 210, 0.8)"; ctx.lineWidth = 2;
+          ctx.stroke();
           ctx.restore();
         }
-        // la fissure (verre brisé)
-        if (e > 0.1 && fissures > 0) {
-          ctx.save();
-          ctx.globalAlpha = fissures;
-          ctx.strokeStyle = "rgba(255, 235, 238, 0.9)";
-          ctx.shadowColor = "rgba(255, 60, 80, 0.8)"; ctx.shadowBlur = 6;
-          ctx.lineWidth = 2;
-          ctx.lineJoin = "miter";
-          trait(ctx, c.f.pts);
-          ctx.lineWidth = 1.2;
-          c.f.branches.forEach((b) => trait(ctx, b));
-          ctx.restore();
+        for (const p of poudre) {
+          p.vy += 500 * dt; p.x += p.vx * dt; p.y += p.vy * dt; p.vie -= dt;
+          if (p.vie <= 0) continue;
+          ctx.globalAlpha = p.vie; ctx.fillStyle = p.c; ctx.fillRect(p.x, p.y, p.s, p.s);
         }
+        ctx.globalAlpha = 1;
       }
-      // éclair blanc au moment où tout s'éteint
-      if (t > NOIR - 0.08 && t < NOIR + 0.12) { ctx.fillStyle = "rgba(255,255,255,0.5)"; ctx.fillRect(0, 0, L, H); }
       // dans le noir : le sourire
       const s = lisse((t - SOURIRE) / 0.9) * sortie;
       if (s > 0) {
@@ -1075,7 +1143,7 @@
         if (t < t0 || el.dataset.genocideFait) continue;
         el.dataset.genocideFait = "1";
         const r = el.getBoundingClientRect();
-        entailles.push({ r, t: t0 });
+        entailles.push({ r, t: t0, angle: Math.atan2(r.height, r.width) * (Math.random() < 0.5 ? 1 : -1) + alea(-0.25, 0.25) });
         // l'élément se change en poussière juste après l'entaille
         setTimeout(() => {
           el.classList.add("poussiere");
@@ -1088,22 +1156,25 @@
           if (restants === 0 && !annonce) { annonce = true; dialogue("* Il ne reste personne.", { duree: 2300 }); }
         }, reduit ? 0 : 260);
       }
-      // entailles rouges (un arc qui traverse l'élément)
+      // entailles rouges : un coup de lame droit qui traverse l'élément
       for (const e of entailles) {
-        const k = (t - e.t) / 0.22, a = Math.max(0, 1 - (t - e.t - 0.22) / 0.35);
-        if (k < 0 || a <= 0) continue;
+        const ec = t - e.t;
+        if (ec < 0 || ec > 0.5) continue;
         const { r } = e;
+        const k = Math.min(1, ec / 0.1), a = 1 - Math.max(0, (ec - 0.1) / 0.4);
+        const d = Math.hypot(r.width, r.height) / 2 + 40;
         ctx.save();
-        ctx.strokeStyle = `rgba(255, 20, 40, ${a})`;
-        ctx.shadowColor = "#ff0022"; ctx.shadowBlur = 12;
-        ctx.lineWidth = Math.max(4, Math.min(12, r.height * 0.12));
+        ctx.translate(r.left + r.width / 2, r.top + r.height / 2);
+        ctx.rotate(e.angle);
+        ctx.strokeStyle = `rgba(255, 25, 45, ${a})`;
+        ctx.shadowColor = "#ff0022"; ctx.shadowBlur = 22;
         ctx.lineCap = "round";
-        ctx.beginPath();
-        const x0 = r.left - 10, y0 = r.top - 6, x1 = r.right + 10, y1 = r.bottom + 6;
-        const kk = Math.min(1, k);
-        ctx.moveTo(x0, y0);
-        ctx.quadraticCurveTo((x0 + x1) / 2 + r.width * 0.1, (y0 + y1) / 2 - r.height * 0.4, x0 + (x1 - x0) * kk, y0 + (y1 - y0) * kk);
-        ctx.stroke();
+        ctx.lineWidth = Math.min(12, Math.max(5, r.height * 0.1)) * a + 2;
+        ctx.beginPath(); ctx.moveTo(-d, 0); ctx.lineTo(-d + 2 * d * k, 0); ctx.stroke();
+        // reflet blanc au cœur de la lame
+        ctx.strokeStyle = `rgba(255, 235, 238, ${a * 0.9})`;
+        ctx.shadowBlur = 0; ctx.lineWidth = 1.5 * a;
+        ctx.beginPath(); ctx.moveTo(-d, 0); ctx.lineTo(-d + 2 * d * k, 0); ctx.stroke();
         ctx.restore();
       }
       // poussière qui s'envole

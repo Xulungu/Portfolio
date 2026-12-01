@@ -85,10 +85,10 @@ Taper au clavier, n'importe où sur le site (hors formulaire).
 | `omega` | forme ultime de la fleur : tuyaux, yeux qui suivent le curseur, télé qui grésille, mâchoires, sauvegarde écrasée |
 | `knight` | anneaux d'épées autour de l'âme, croissants blancs, puis une épée géante ouvre une fontaine de ténèbres |
 | `roaring` | des fontaines de ténèbres jaillissent et se solidifient en titans |
-| `genocide` | chaque élément reçoit une entaille rouge puis tombe en poussière grise (compteur « Restants »), puis tout revient |
+| `genocide` | chaque élément reçoit un coup de lame rouge puis tombe en poussière grise (compteur « Restants »), puis tout revient |
 | `kris` | l'âme est arrachée et enfermée dans une cage, le curseur disparaît |
 | `gaster` | le site « plante » : glitchs, fenêtre qui ne répond pas, symboles sur écran noir, redémarrage |
-| `chara` | dans le noir, des entailles rouges fissurent l'écran une à une, puis un sourire rouge « =) » apparaît |
+| `chara` | des entailles rouges fissurent l'écran une à une, l'écran éclate en morceaux, puis un sourire rouge « =) » apparaît dans le noir |
 | code Konami | le sceau du démon (emplacement mystérieux) |
 
 Chaque grimoire refuse les sorts de l'autre.
