@@ -1094,7 +1094,7 @@ html.neant img, html.neant video, html.neant canvas, html.neant .sprite-anime, h
   box-shadow: inset 0 0 0 10px #050304, inset 0 0 0 12px rgba(255, 51, 70, 0.7), inset 0 0 0 18px #050304, inset 0 0 0 19px rgba(255, 51, 70, 0.35), 0 0 50px rgba(220, 20, 40, 0.5);
 }
 .grimoire.ouvre:not(.sans-anim) .grimoire-couverture { animation: grimoire-ouverture 1.3s cubic-bezier(0.5, 0, 0.3, 1) both; }
-.grimoire.ouvre.sans-anim .grimoire-couverture { display: none; }
+.grimoire.ouvre.sans-anim .grimoire-couverture, .grimoire.ouvert .grimoire-couverture { display: none; }
 @keyframes grimoire-ouverture {
   0%, 15% { transform: translateX(-50%) rotateY(0deg); opacity: 1; }
   60% { transform: translateX(0) rotateY(-88deg); opacity: 1; }

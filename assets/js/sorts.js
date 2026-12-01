@@ -860,6 +860,40 @@
     AILLEURS.forEach((s) => ul.append(ficheSort(s, connus.includes(s.id))));
   }
 
+  /** Ouvre le livre : la couverture pivote sur le dos, puis la page de gauche se déplie
+      exactement au rythme de son passage de l'autre côté (aucun fond ne se montre trop tôt). */
+  const petitEcran = () => window.matchMedia("(max-width: 760px)").matches;
+  function ouvrirLivre(livre, fini) {
+    const etats = ["eveil", "trouble", "pousse", "benediction", "fletrit"];
+    if (reduit || petitEcran()) { livre.classList.remove(...etats); livre.classList.add("ouvre"); if (fini) fini(); return; }
+    const pages = livre.querySelector(".grimoire-pages");
+    const couv = livre.querySelector(".grimoire-couverture");
+    const gauche = livre.querySelector(".grimoire-page.gauche");
+    const DUREE = 1700;
+    const lisseC = (x) => { x = Math.max(0, Math.min(1, x)); return x * x * (3 - 2 * x); };
+    const debut = performance.now();
+    function image(maintenant) {
+      if (!livre.isConnected) return;
+      const p = (maintenant - debut) / DUREE;
+      const angle = 180 * lisseC((p - 0.05) / 0.8); // rotation de la couverture
+      const glisse = lisseC(p / 0.95); // le livre se recentre en s'ouvrant
+      const deplie = angle > 90 ? -Math.cos((angle * Math.PI) / 180) : 0; // largeur visible du côté gauche
+      pages.style.transform = `translateX(${-25 * (1 - glisse)}%)`;
+      pages.style.clipPath = `inset(0 0 0 ${50 * (1 - deplie)}%)`;
+      gauche.style.opacity = "1";
+      gauche.style.filter = `brightness(${0.45 + 0.55 * deplie})`;
+      couv.style.transform = `translateX(${-50 * (1 - glisse)}%) rotateY(${-Math.min(angle, 90)}deg)`;
+      couv.style.opacity = angle < 90 ? "1" : "0";
+      couv.style.filter = `brightness(${1 - 0.5 * Math.min(angle, 90) / 90})`;
+      if (p < 1) { requestAnimationFrame(image); return; }
+      for (const el of [pages, gauche, couv]) el.removeAttribute("style");
+      livre.classList.add("ouvert");
+      if (fini) fini();
+    }
+    image(debut); // première image posée avant de quitter l'état fermé : pas de saut
+    livre.classList.remove(...etats);
+  }
+
   let grimoire = null;
   /** Construit le grimoire. eveil = true : couverture seule, en attente de l'éveil du démon. */
   function construireGrimoire({ maudit, eveil }) {
@@ -918,7 +952,10 @@
   function ouvrirGrimoire() {
     if (grimoire) return;
     const maudit = estMaudit();
-    afficherGrimoire(construireGrimoire({ maudit, eveil: false }));
+    const anime = !reduit && !petitEcran();
+    const g = construireGrimoire({ maudit, eveil: anime });
+    afficherGrimoire(g);
+    if (anime) setTimeout(() => ouvrirLivre(g.livre), 420);
     if (window.Magie && !reduit) setTimeout(() => window.Magie.explosion(window.innerWidth / 2, window.innerHeight / 2, 40, maudit ? ["sang", "braise"] : ["or", "blanc", "etincelle"], 8), 500);
   }
   function echapGrimoire(e) { if (e.key === "Escape") fermerGrimoire(); }
@@ -979,7 +1016,7 @@
       livre.querySelector(".grimoire-compte").textContent = `${DEMONS.filter((s) => connus.includes(s.id)).length} / ${DEMONS.length}`;
       livre.querySelector(".grimoire-jauge span").style.width = `${(DEMONS.filter((s) => connus.includes(s.id)).length / DEMONS.length) * 100}%`;
     }
-    function ouvrir() { texte.classList.add("sortie"); livre.classList.remove("eveil", "trouble", "pousse"); livre.classList.add("ouvre"); }
+    function ouvrir() { texte.classList.add("sortie"); ouvrirLivre(livre); }
     function terminer() { texte.remove(); eveilEnCours = false; notifier("Le grimoire est devenu maudit : seuls les sorts démoniaques répondent désormais. Retapez « diabolus » pour le refermer.", "ombre"); }
     etapes.forEach(([t, f]) => setTimeout(f, t));
   }
@@ -1051,7 +1088,7 @@
       SORTS.forEach((s, i) => (i < moitie ? gauche : droite).append(ficheSort(s, connus.includes(s.id))));
       ajouterAilleurs(droite, connus);
     }
-    function ouvrir() { texte.classList.add("sortie"); rayon.classList.add("sortie"); livre.classList.remove("eveil", "benediction", "fletrit"); livre.classList.add("ouvre"); }
+    function ouvrir() { texte.classList.add("sortie"); rayon.classList.add("sortie"); ouvrirLivre(livre); }
     function terminer() { texte.remove(); rayon.remove(); eveilEnCours = false; notifier("La cinquième feuille s'est flétrie : le grimoire à quatre feuilles est de retour."); }
     const etapes = reduit
       ? [[200, fletrir], [300, replacer], [400, purifier], [700, ouvrir], [800, terminer]]
