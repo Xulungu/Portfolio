@@ -143,7 +143,9 @@
   // un paragraphe, l'en-tête…), un bloc trop grand est découpé en ses enfants. Ainsi, tout ce qui
   // est à l'écran est emporté par les animations.
   const EXCLUS = "script, style, noscript, canvas, .sort-canvas, .grimoire, .grimoire-fond, .notifications, .rpg-dialogue, .spam, .page-transition, .visionneuse, .voile-theme, .overdrive-scan, .overdrive-hud, .banniere-demon, .show-bandeau, .toby, .pacte, .latice-fin";
-  function elementsVisibles(max = 140) {
+  /** Découpe la page en éléments à animer. Par défaut toute la page, même ce qui est hors de l'écran ;
+      ecran = true : seulement ce qui est affiché (pour les effets dessinés par-dessus l'écran). */
+  function elementsVisibles(max = 400, ecran = false) {
     const L = window.innerWidth, H = window.innerHeight, seuil = L * H * 0.18;
     const liste = [];
     (function visiter(parent) {
@@ -153,7 +155,8 @@
         const cs = getComputedStyle(el);
         if (cs.display === "none" || cs.visibility === "hidden" || cs.display === "contents") { if (cs.display === "contents") visiter(el); continue; }
         const r = el.getBoundingClientRect();
-        if (r.bottom < 0 || r.top > H || r.right < 0 || r.left > L) continue;
+        if (r.right < 0 || r.left > L) continue;
+        if (ecran && (r.bottom < 0 || r.top > H)) continue;
         if (r.width < 3 || r.height < 3) continue;
         if (r.width * r.height > seuil && el.children.length) { visiter(el); continue; }
         liste.push(el);
@@ -191,10 +194,10 @@
     document.body.append(scan, hud);
 
     // textes brouillés puis décodés
-    const textes = elementsVisibles(40)
+    const textes = elementsVisibles()
       .flatMap((el) => [el, ...el.querySelectorAll("h1, h2, h3, strong, .bouton")])
       .filter((el) => el.childElementCount === 0 && el.textContent.trim().length > 1 && el.textContent.length < 80)
-      .slice(0, 30)
+      .slice(0, 90)
       .map((el) => ({ el, original: el.textContent }));
     function brouiller(versOriginal, duree) {
       return new Promise((ok) => {
@@ -226,7 +229,7 @@
     let glitchs = 0;
     function glitch() {
       if (!racine.classList.contains("overdrive") || reduit) return;
-      const cibles = elementsVisibles(30);
+      const cibles = elementsVisibles(30, true);
       const el = cibles[(Math.random() * cibles.length) | 0];
       if (el) { el.classList.add("od-glitch"); setTimeout(() => el.classList.remove("od-glitch"), 220); }
       if (++glitchs % 5 === 0) { racine.classList.add("od-glitch-ecran"); setTimeout(() => racine.classList.remove("od-glitch-ecran"), 160); }
@@ -466,7 +469,7 @@
     for (let i = 0; i < (leger() ? 220 : 520); i++) grains.push({ h: Math.random(), a: alea(0, Math.PI * 2), v: alea(2.5, 5), px: null, py: null });
 
     // éléments aspirés
-    const els = reduit ? [] : prendre(leger() ? 60 : 140).map(({ el, avant }) => {
+    const els = reduit ? [] : prendre(leger() ? 150 : 400).map(({ el, avant }) => {
       const r = el.getBoundingClientRect();
       const ox = r.left + r.width / 2, oy = r.top + r.height / 2;
       return {
@@ -1257,13 +1260,15 @@
   function levitas() {
     if (levitation) { levitation.arreter(); return; }
     if (reduit) { notifier("Vous vous sentez plus léger… mais rien ne décolle (animations réduites)."); return; }
-    const pris = prendre(leger() ? 60 : 140);
-    const L = () => window.innerWidth, H = () => window.innerHeight;
+    const pris = prendre(leger() ? 150 : 400); // toute la page, pas seulement l'écran
+    // limites : toute la page (largeur et hauteur du document), pas la fenêtre
+    const largeurDoc = document.documentElement.clientWidth;
+    const hauteurDoc = Math.max(document.documentElement.scrollHeight, window.innerHeight);
     const corps = pris.map(({ el, avant }) => {
       const r = el.getBoundingClientRect();
       el.classList.add("flottant");
       return {
-        el, avant, r, sx: window.scrollX, sy: window.scrollY,
+        el, avant, r, gx: r.left + window.scrollX, gy: r.top + window.scrollY,
         x: 0, y: 0, vx: alea(-12, 12), vy: alea(-40, -10), rot: 0, vrot: alea(-8, 8),
         haut: alea(-70, -15), phase: alea(0, Math.PI * 2), ampl: alea(4, 10), saisi: false,
       };
@@ -1301,6 +1306,13 @@
       c.x = nx; c.y = ny;
       saisie.px = e.clientX; saisie.py = e.clientY; saisie.t = maintenant;
     }
+    // en faisant défiler la page avec un élément en main, il reste sous le curseur
+    let defil = window.scrollY;
+    function defiler() {
+      const d = window.scrollY - defil;
+      defil = window.scrollY;
+      if (saisie) { saisie.c.y += d; saisie.dy -= d; }
+    }
     function lacher() {
       if (!saisie) return;
       const c = saisie.c;
@@ -1318,12 +1330,19 @@
     window.addEventListener("pointercancel", lacher, true);
     document.addEventListener("click", clic, true);
     document.addEventListener("keydown", echap);
+    window.addEventListener("scroll", defiler, { passive: true });
 
     let prec = performance.now(), t = 0;
     function image(n) {
       const dt = Math.min(0.05, (n - prec) / 1000);
       prec = n; t += dt;
       const dec = lisse(t / 1.2); // décollage progressif
+      // élément tenu près du haut ou du bas de l'écran : la page défile pour l'emmener plus loin
+      if (saisie && !fin) {
+        const bord = 70, y = saisie.py;
+        if (y < bord) window.scrollBy(0, -Math.ceil((bord - y) * 0.35));
+        else if (y > window.innerHeight - bord) window.scrollBy(0, Math.ceil((y - window.innerHeight + bord) * 0.35));
+      }
       for (const c of corps) {
         if (c.saisi) { c.rot *= 0.9; }
         else if (fin) {
@@ -1341,15 +1360,14 @@
           c.vrot *= Math.pow(0.6, dt);
         }
         if (!c.saisi) { c.x += c.vx * dt; c.y += c.vy * dt; c.rot += c.vrot * dt; }
-        // rebond sur les bords de l'écran
+        // rebond sur les bords de la page entière (on peut emmener un élément n'importe où en faisant défiler)
         if (!fin) {
-          const gx = c.r.left - (window.scrollX - c.sx), gy = c.r.top - (window.scrollY - c.sy);
-          const minX = -gx, maxX = L() - gx - c.r.width, minY = -gy, maxY = H() - gy - c.r.height;
+          const minX = -c.gx, maxX = largeurDoc - c.gx - c.r.width, minY = -c.gy, maxY = hauteurDoc - c.gy - c.r.height;
           if (maxX > minX) {
             if (c.x < minX) { c.x = minX; c.vx = Math.abs(c.vx) * 0.6; }
             if (c.x > maxX) { c.x = maxX; c.vx = -Math.abs(c.vx) * 0.6; }
           }
-          if (maxY > minY && gy > -c.r.height && gy < H()) {
+          if (maxY > minY) {
             if (c.y < minY) { c.y = minY; c.vy = Math.abs(c.vy) * 0.6; }
             if (c.y > maxY) { c.y = maxY; c.vy = -Math.abs(c.vy) * 0.6; }
           }
@@ -1377,6 +1395,7 @@
       window.removeEventListener("pointerup", lacher, true);
       window.removeEventListener("pointercancel", lacher, true);
       document.removeEventListener("keydown", echap);
+      window.removeEventListener("scroll", defiler);
       setTimeout(() => document.removeEventListener("click", clic, true), 50);
       corps.forEach((c) => c.el.classList.remove("flottant", "saisi"));
       rendre(pris);

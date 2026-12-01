@@ -463,7 +463,7 @@
     if (reduit) { notifier("Un murmure : « je suis dans le code »…"); fini(); return; }
     const DUREE = 7.5;
     racine.classList.add("possede");
-    const cibles = prendre(leger() ? 40 : 90);
+    const cibles = prendre(leger() ? 150 : 400);
     cibles.forEach((c, i) => {
       c.el.style.transition = "transform 0.6s cubic-bezier(0.5, -0.4, 0.4, 1.6)";
       setTimeout(() => { c.el.style.transform = Math.random() < 0.5 ? "rotate(180deg)" : "scaleX(-1)"; }, 600 + i * (4200 / cibles.length));

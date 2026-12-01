@@ -572,7 +572,7 @@
     const DUREE = 7.5;
     const [cv, ctx] = toile("sort-jevil");
     const L = cv.width, H = cv.height, cx = L / 2, cy = H / 2;
-    const els = prendre(leger() ? 60 : 140).map((e) => Object.assign(e, { v: alea(180, 540) * (Math.random() < 0.5 ? -1 : 1) }));
+    const els = prendre(leger() ? 150 : 400).map((e) => Object.assign(e, { v: alea(180, 540) * (Math.random() < 0.5 ? -1 : 1) }));
     const couleurs = { "♠": "#2b2b2b", "♣": "#2b2b2b", "♥": "#e0213a", "♦": "#e0213a" };
     const cartes = Array.from({ length: leger() ? 24 : 48 }, (_, i) => ({ s: "♠♥♣♦"[i % 4], a: (i / 48) * Math.PI * 2, r: alea(80, Math.min(L, H) * 0.5), v: alea(0.8, 2) * (i % 2 ? 1 : -1), rot: 0 }));
     dialogue("* CHAOS, CHAOS !", { duree: 2000, haut: true });
@@ -645,7 +645,7 @@
     const DUREE = reduit ? 4 : 7.5;
     const [cv, ctx] = toile("sort-ralsei");
     const L = cv.width, H = cv.height;
-    const blocs = elementsVisibles(60);
+    const blocs = elementsVisibles(60, true);
     const soins = [];
     const croix = [];
     blocs.forEach((el, i) => {
@@ -704,7 +704,7 @@
   ];
   const berdly = unique("berdly", (fini) => {
     const DUREE = reduit ? 4000 : 9000;
-    const cibles = elementsVisibles(80).filter((el) => el.textContent.trim().length > 2).sort(() => Math.random() - 0.5).slice(0, leger() ? 4 : 7);
+    const cibles = elementsVisibles(80, true).filter((el) => el.textContent.trim().length > 2).sort(() => Math.random() - 0.5).slice(0, leger() ? 4 : 7);
     const notes = [];
     racine.classList.add("pedant");
     dialogue("* Techniquement, je suis le plus intelligent ici. C'est un fait scientifique.", { duree: 3400 });
@@ -758,7 +758,7 @@
     const DUREE = 5.5;
     const [cv, ctx] = toile("sort-susie");
     const L = cv.width, H = cv.height;
-    const els = prendre(leger() ? 50 : 120).map((e) => { const r = e.el.getBoundingClientRect(); return Object.assign(e, { x: r.left + r.width / 2, y: r.top + r.height / 2, touche: false }); });
+    const els = prendre(leger() ? 150 : 400).map((e) => { const r = e.el.getBoundingClientRect(); return Object.assign(e, { x: r.left + r.width / 2, y: r.top + r.height / 2, touche: false }); });
     const y = Math.min(H * 0.75, Math.max(H * 0.25, souris.y));
     const degats = [];
     const traine = [];
@@ -1118,7 +1118,12 @@
   // GENOCIDE : chaque élément reçoit une entaille rouge, puis tombe en poussière grise
   const genocide = unique("genocide", (fini) => {
     policePixel();
-    const liste = elementsVisibles(leger() ? 24 : 40).filter((el) => { const r = el.getBoundingClientRect(); return r.width > 8 && r.height > 8; });
+    // toute la page : d'abord ce qui est à l'écran (une entaille à la fois), puis le reste, plus vite
+    const H0 = window.innerHeight;
+    const dansEcran = (el) => { const r = el.getBoundingClientRect(); return r.bottom > 0 && r.top < H0; };
+    const tous = elementsVisibles().filter((el) => { const r = el.getBoundingClientRect(); return r.width > 8 && r.height > 8; });
+    const vus = tous.filter(dansEcran).slice(0, leger() ? 24 : 40);
+    const liste = [...vus, ...tous.filter((el) => !vus.includes(el))];
     const compteur = document.createElement("div");
     compteur.className = "genocide-compteur";
     compteur.setAttribute("aria-hidden", "true");
@@ -1131,11 +1136,19 @@
     const L = cv.width, H = cv.height;
     const entailles = [];
     const poudre = [];
-    const pas = reduit ? 0.05 : Math.min(0.32, 9 / Math.max(1, liste.length));
+    const pas = reduit ? 0.05 : Math.min(0.32, 9 / Math.max(1, vus.length));
+    const pasHors = reduit ? 0.02 : 0.045;
     const debut = 0.9;
-    liste.forEach((el, i) => { el.dataset.genocide = String(debut + i * pas); });
-    const fin = debut + liste.length * pas + 2.8;
+    liste.forEach((el, i) => { el.dataset.genocide = String(debut + Math.min(i, vus.length) * pas + Math.max(0, i - vus.length) * pasHors); });
+    const fin = debut + vus.length * pas + Math.max(0, liste.length - vus.length) * pasHors + 2.8;
     let annonce = false;
+    function poudrer(r) {
+      const pasP = Math.max(5, Math.sqrt((r.width * r.height) / (leger() ? 160 : 380)));
+      for (let x = r.left; x < r.right; x += pasP) for (let y = Math.max(r.top, -10); y < Math.min(r.bottom, H + 10); y += pasP) {
+        const g = (150 + Math.random() * 80) | 0;
+        poudre.push({ x, y, vx: alea(30, 90), vy: alea(-50, 0), retard: ((x - r.left) / r.width) * 0.6, vie: alea(0.9, 1.6), c: `rgb(${g},${g},${g})`, s: alea(1.5, 3) });
+      }
+    }
     boucle((t, dt) => {
       ctx.clearRect(0, 0, L, H);
       for (const el of liste) {
@@ -1147,11 +1160,7 @@
         // l'élément se change en poussière juste après l'entaille
         setTimeout(() => {
           el.classList.add("poussiere");
-          const pasP = Math.max(5, Math.sqrt((r.width * r.height) / (leger() ? 160 : 380)));
-          for (let x = r.left; x < r.right; x += pasP) for (let y = r.top; y < r.bottom; y += pasP) {
-            const g = (150 + Math.random() * 80) | 0;
-            poudre.push({ x, y, vx: alea(30, 90), vy: alea(-50, 0), retard: ((x - r.left) / r.width) * 0.6, vie: alea(0.9, 1.6), c: `rgb(${g},${g},${g})`, s: alea(1.5, 3) });
-          }
+          if (r.bottom > 0 && r.top < H) poudrer(r);
           restants--; maj();
           if (restants === 0 && !annonce) { annonce = true; dialogue("* Il ne reste personne.", { duree: 2300 }); }
         }, reduit ? 0 : 260);
