@@ -949,8 +949,15 @@ html.chronos body > :not(canvas) { filter: sepia(0.75) saturate(0.6) brightness(
 html.chronos *, html.chronos *::before, html.chronos *::after { animation-play-state: paused !important; }
 
 /* ---------------------------------------------------------------- « void » : la dimension alternative */
-html.neant { filter: invert(1) hue-rotate(180deg); }
-html.neant img, html.neant video, html.neant canvas, html.neant .sprite-anime, html.neant .grimoire, html.neant .grimoire-fond, html.neant .overdrive-hud { filter: invert(1) hue-rotate(180deg); }
+/* La dimension alternative inverse ce qui est affiché sous un voile (backdrop-filter) plutôt que
+   de filtrer <html> : un filtre sur la racine fausse les éléments fixes dans certains navigateurs
+   et ralentit tous les sorts. Ce qui est au-dessus du voile (sorts, grimoire, notifications) reste normal. */
+html.neant body::after {
+  content: ""; position: fixed; inset: 0; z-index: 1400; pointer-events: none;
+  -webkit-backdrop-filter: invert(1) hue-rotate(180deg); backdrop-filter: invert(1) hue-rotate(180deg);
+}
+/* images et fonds animés : inversés une première fois pour garder leurs vraies couleurs sous le voile */
+html.neant img, html.neant video, html.neant .sprite-anime, html.neant #mana, html.neant #mana-avant { filter: invert(1) hue-rotate(180deg); }
 
 /* ---------------------------------------------------------------- grimoire (« spellbook ») */
 .grimoire-fond { position: fixed; inset: 0; z-index: 3500; background: radial-gradient(circle at 50% 50%, rgba(60, 45, 10, 0.55), rgba(0, 0, 0, 0.92)); animation: grimoire-fondu 0.4s ease both; transition: background 1.2s ease; }
