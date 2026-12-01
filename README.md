@@ -91,11 +91,10 @@ Taper au clavier, n'importe où sur le site (hors formulaire).
 | `lamina` | une lame noire tranche l'écran |
 | `spiritus` | des esprits traversent l'écran et fuient le curseur |
 | `possessio` | la page est possédée : les textes se retournent, des voix murmurent |
-| `pactum` | un contrat se signe tout seul en lettres de sang, puis brûle |
-| `ruina` | des météores noirs s'écrasent sur la page |
+| `ruina` | une pluie de météores s'abat sur la page, puis un météore géant s'écrase : flash, onde de choc, crevasses en fusion, toute la page est soufflée puis revient |
 | `omega` | forme ultime de la fleur : tuyaux, yeux qui suivent le curseur, télé qui grésille, mâchoires, sauvegarde écrasée |
-| `knight` | anneaux d'épées autour de l'âme, croissants blancs, puis une épée géante ouvre une fontaine de ténèbres |
-| `roaring` | des fontaines de ténèbres jaillissent et se solidifient en titans |
+| `knight` | l'épée du Chevalier ouvre une fontaine de ténèbres qui engloutit tout l'écran, puis une lame le fend en deux et brise la fontaine |
+| `roaring` | des fontaines de ténèbres jaillissent devant des titans immenses qui se lèvent au loin et rugissent |
 | `genocide` | chaque élément reçoit un coup de lame rouge puis tombe en poussière grise (compteur « Restants »), puis tout revient |
 | `kris` | l'âme est arrachée et enfermée dans une cage, le curseur disparaît |
 | `gaster` | le site « plante » : glitchs, fenêtre qui ne répond pas, symboles sur écran noir, redémarrage |

@@ -8,8 +8,7 @@
      lamina     -> une lame noire tranche l'écran
      spiritus   -> des esprits traversent l'écran et fuient le curseur
      possessio  -> la page est possédée : les textes se retournent, des voix murmurent
-     pactum     -> un contrat se signe tout seul en lettres de sang, puis brûle
-     ruina      -> des météores noirs s'écrasent sur la page
+     ruina      -> pluie de météores, puis un météore géant souffle toute la page
      Konami     -> le sceau du démon
    ========================================================================== */
 (function () {
@@ -500,117 +499,166 @@
   });
 
   // ==================================================================
-  // PACTUM : le contrat signé en lettres de sang
-  // ==================================================================
-  const pactum = unique("pactum", (fini) => {
-    const date = new Date().toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric" });
-    const parchemin = document.createElement("div");
-    parchemin.className = "pacte" + (reduit ? " sans-anim" : "");
-    parchemin.setAttribute("role", "dialog");
-    parchemin.setAttribute("aria-label", "Pacte");
-    parchemin.innerHTML = `
-      <div class="pacte-rouleau">
-        <h2>Pacte</h2>
-        <p class="pacte-texte"></p>
-        <div class="pacte-signature">
-          <span>Signé :</span>
-          <svg viewBox="0 0 260 70" aria-hidden="true"><path d="M8 48 C22 14 34 12 38 40 C41 60 52 54 60 30 C64 18 70 22 70 40 C70 56 82 52 92 34 C100 20 106 30 104 42 C102 56 118 50 128 30 C136 14 142 30 146 44 C150 58 166 50 176 26 C182 14 190 24 188 40 C186 58 206 52 224 30 C232 22 246 20 252 26"/></svg>
-        </div>
-        <p class="pacte-date"></p>
-      </div>`;
-    document.body.append(parchemin);
-    const texte = "Moi, visiteur de ce portfolio, reconnais avoir ouvert le grimoire maudit. En échange de ce savoir interdit, je m'engage à revenir découvrir les prochains projets d'Evan. Ce pacte ne peut être rompu.";
-    const zone = parchemin.querySelector(".pacte-texte");
-    parchemin.querySelector(".pacte-date").textContent = `Le ${date}`;
-    let i = 0;
-    const ecriture = setInterval(() => { zone.textContent = texte.slice(0, (i += 2)); if (i >= texte.length) clearInterval(ecriture); }, reduit ? 1 : 28);
-    const fin = reduit ? 4000 : 8200;
-    setTimeout(() => parchemin.classList.add("signe"), reduit ? 0 : 3400);
-    setTimeout(() => {
-      parchemin.classList.add("brule");
-      const m = magie();
-      const r = parchemin.querySelector(".pacte-rouleau").getBoundingClientRect();
-      if (m) for (let k = 0; k < 6; k++) setTimeout(() => m.explosion(r.left + r.width * Math.random(), r.bottom - r.height * (k / 6), 18, ["braise", "flamme", "sang"], 5), k * 150);
-    }, fin - 1300);
-    setTimeout(() => { clearInterval(ecriture); parchemin.remove(); fini(); }, fin);
-  });
-
-  // ==================================================================
   // RUINA : les météores noirs
   // ==================================================================
   const ruina = unique("ruina", (fini) => {
-    if (reduit) { notifier("Le ciel s'assombrit, quelque chose approche…"); fini(); return; }
-    const DUREE = 6.5;
+    if (reduit) { notifier("Le ciel s'embrase, quelque chose approche…"); fini(); return; }
+    const DUREE = 12;
     const [cv, ctx] = toile();
     const L = cv.width, H = cv.height;
-    const meteores = Array.from({ length: leger() ? 8 : 14 }, (_, i) => {
-      const cx = alea(L * 0.08, L * 0.92), cy = alea(H * 0.35, H * 0.92);
-      const ang = alea(0.55, 0.95) * (Math.random() < 0.5 ? 1 : -1); // angle d'arrivée
-      const dist = Math.hypot(L, H) * 0.7;
-      return { cx, cy, sx: cx - Math.sin(ang) * dist, sy: cy - Math.cos(ang) * dist, t0: 0.2 + i * 0.32 + alea(0, 0.2), duree: alea(0.45, 0.7), r: alea(8, 18), impact: false };
+    // les éléments de la page : secoués par les impacts, soufflés par le grand météore
+    const pris = prendre(leger() ? 150 : 400).map((p) => {
+      const r = p.el.getBoundingClientRect();
+      return Object.assign(p, { x: 0, y: 0, rot: 0, vx: 0, vy: 0, vr: 0, cx: r.left + r.width / 2, cy: r.top + r.height / 2 });
     });
-    const cratères = [], ondes = [], debris = [];
+    const pousser = (ix, iy, force, rayon) => {
+      for (const p of pris) {
+        const dx = p.cx + p.x - ix, dy = p.cy + p.y - iy, d = Math.hypot(dx, dy) || 1;
+        if (d > rayon) continue;
+        const f = force * (1 - d / rayon);
+        p.vx += (dx / d) * f; p.vy += (dy / d) * f - f * 0.3; p.vr += alea(-1, 1) * f * 0.05;
+      }
+    };
+    // 1. une pluie de météores, de plus en plus dense
+    const PLUIE = leger() ? 22 : 46;
+    const meteores = Array.from({ length: PLUIE }, (_, i) => {
+      const cx = alea(L * 0.05, L * 0.95), cy = alea(H * 0.25, H * 0.95);
+      const a = alea(0.35, 0.7);
+      const dist = Math.hypot(L, H) * 0.8;
+      return { cx, cy, sx: cx + Math.sin(a) * dist, sy: cy - Math.cos(a) * dist, t0: 0.6 + Math.pow(i / PLUIE, 0.7) * 4.2 + alea(0, 0.25), duree: alea(0.35, 0.6), r: alea(4, 13), impact: false };
+    });
+    // 2. le grand météore final
+    const GRAND = { t0: 5.4, impact: 7.6, x: L * 0.5 + alea(-L * 0.12, L * 0.12), y: H * 0.62, r: Math.min(L, H) * 0.16 };
+    const crateres = [], ondes = [], debris = [], braises = [], fumee = [];
+    let flash = 0, grandImpact = false, crevasses = null;
+    function impact(x, y, r) {
+      const fissures = Array.from({ length: 7 }, () => {
+        let fx = x, fy = y, a = alea(0, Math.PI * 2);
+        const pts = [[fx, fy]];
+        for (let s = 0; s < 6; s++) { a += alea(-0.5, 0.5); fx += Math.cos(a) * alea(8, 20); fy += Math.sin(a) * alea(5, 14); pts.push([fx, fy]); }
+        return pts;
+      });
+      crateres.push({ x, y, r, age: 0, fissures });
+      ondes.push({ x, y, age: 0, taille: 160 + r * 6 });
+      for (let i = 0; i < 14; i++) debris.push({ x, y, vx: alea(-300, 300), vy: alea(-420, -90), vie: alea(0.5, 1.1), s: alea(2, 5) });
+      pousser(x, y, 260 + r * 18, 160 + r * 10);
+      trembler(180);
+    }
     boucle((t, dt) => {
       ctx.clearRect(0, 0, L, H);
-      const ciel = lisse(t / 0.8) * (1 - lisse((t - (DUREE - 1)) / 1));
-      ctx.fillStyle = `rgba(20, 0, 4, ${0.45 * ciel})`;
-      ctx.fillRect(0, 0, L, H);
-      // cratères fissurés
-      for (const c of cratères) {
+      const ciel = lisse(t / 1) * (1 - lisse((t - (DUREE - 1.4)) / 1.4));
+      // ciel embrasé : rouge sombre, de plus en plus chaud à l'approche du grand météore
+      const chaleur = lisse((t - GRAND.t0) / (GRAND.impact - GRAND.t0)) * (grandImpact ? Math.max(0, 1 - (t - GRAND.impact) / 2.5) : 1);
+      const g = ctx.createLinearGradient(0, 0, 0, H);
+      g.addColorStop(0, `rgba(${30 + 90 * chaleur}, ${4 + 30 * chaleur}, 4, ${0.62 * ciel})`);
+      g.addColorStop(1, `rgba(${60 + 140 * chaleur}, ${10 + 50 * chaleur}, 0, ${0.5 * ciel})`);
+      ctx.fillStyle = g; ctx.fillRect(0, 0, L, H);
+      // braises qui montent
+      if (Math.random() < (leger() ? 0.4 : 1)) braises.push({ x: alea(0, L), y: H + 5, vy: alea(40, 140), vx: alea(-20, 20), vie: alea(2, 4) });
+      ctx.fillStyle = "#ff9a4a";
+      for (const b of braises) { b.y -= b.vy * dt; b.x += b.vx * dt + Math.sin(b.y * 0.03) * 0.4; b.vie -= dt; ctx.globalAlpha = Math.max(0, Math.min(1, b.vie)) * ciel; ctx.fillRect(b.x, b.y, 2, 2); }
+      ctx.globalAlpha = 1;
+      // cratères fumants
+      for (const c of crateres) {
         c.age += dt;
-        const a = Math.max(0, 1 - c.age / 2.6);
-        ctx.strokeStyle = `rgba(255, 90, 50, ${0.85 * a})`; ctx.lineWidth = 1.6;
-        ctx.shadowColor = "#ff2200"; ctx.shadowBlur = 8;
+        const a = Math.max(0, 1 - c.age / 4) * ciel;
+        ctx.strokeStyle = `rgba(255, 110, 40, ${0.9 * a})`; ctx.lineWidth = 1.6; ctx.shadowColor = "#ff3300"; ctx.shadowBlur = 8;
         for (const f of c.fissures) { ctx.beginPath(); f.forEach(([x, y], i) => (i ? ctx.lineTo(x, y) : ctx.moveTo(x, y))); ctx.stroke(); }
         ctx.shadowBlur = 0;
-        const g = ctx.createRadialGradient(c.x, c.y, 0, c.x, c.y, c.r * 3);
-        g.addColorStop(0, `rgba(10, 0, 0, ${0.9 * a})`); g.addColorStop(0.5, `rgba(120, 20, 0, ${0.5 * a})`); g.addColorStop(1, "rgba(0,0,0,0)");
-        ctx.fillStyle = g; ctx.beginPath(); ctx.arc(c.x, c.y, c.r * 3, 0, Math.PI * 2); ctx.fill();
+        const gr = ctx.createRadialGradient(c.x, c.y, 0, c.x, c.y, c.r * 3);
+        gr.addColorStop(0, `rgba(255, 140, 40, ${0.7 * a})`); gr.addColorStop(0.3, `rgba(40, 5, 0, ${0.9 * a})`); gr.addColorStop(1, "rgba(0,0,0,0)");
+        ctx.fillStyle = gr; ctx.beginPath(); ctx.arc(c.x, c.y, c.r * 3, 0, Math.PI * 2); ctx.fill();
+        if (Math.random() < 0.15) fumee.push({ x: c.x + alea(-c.r, c.r), y: c.y, r: alea(10, 24), vie: 2.5 });
       }
+      // fumée
+      for (const f of fumee) { f.y -= 30 * dt; f.r += 14 * dt; f.vie -= dt; ctx.fillStyle = `rgba(30, 20, 20, ${Math.max(0, f.vie / 2.5) * 0.35 * ciel})`; ctx.beginPath(); ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2); ctx.fill(); }
+      for (let i = fumee.length - 1; i >= 0; i--) if (fumee[i].vie <= 0) fumee.splice(i, 1);
+      // ondes de choc
       for (const o of ondes) {
         o.age += dt;
-        const k = o.age / 0.6;
-        if (k > 1) continue;
-        ctx.strokeStyle = `rgba(255, 120, 60, ${0.8 * (1 - k)})`; ctx.lineWidth = 4 * (1 - k) + 1;
-        ctx.beginPath(); ctx.ellipse(o.x, o.y, k * 160, k * 70, 0, 0, Math.PI * 2); ctx.stroke();
+        const k = o.age / (o.grand ? 1.3 : 0.6);
+        if (k <= 0 || k > 1) continue;
+        ctx.strokeStyle = `rgba(255, ${o.grand ? 220 : 130}, ${o.grand ? 160 : 60}, ${0.85 * (1 - k)})`; ctx.lineWidth = (o.grand ? 18 : 4) * (1 - k) + 1;
+        ctx.beginPath(); ctx.ellipse(o.x, o.y, k * o.taille, k * o.taille * 0.45, 0, 0, Math.PI * 2); ctx.stroke();
       }
-      // météores en chute
+      // la pluie de météores
+      const dessinerMeteore = (sx, sy, x, y, r, e) => {
+        const tx = sx + (x - sx) * 0, ty = sy + (y - sy) * 0;
+        const tr = ctx.createLinearGradient(x + (sx - x) * 0.25, y + (sy - y) * 0.25, x, y);
+        tr.addColorStop(0, "rgba(255, 60, 20, 0)"); tr.addColorStop(0.7, "rgba(255, 110, 30, 0.7)"); tr.addColorStop(1, "rgba(255, 235, 180, 1)");
+        ctx.strokeStyle = tr; ctx.lineWidth = r * 1.6; ctx.lineCap = "round";
+        ctx.beginPath(); ctx.moveTo(x + (sx - x) * Math.min(0.25, e), y + (sy - y) * Math.min(0.25, e)); ctx.lineTo(x, y); ctx.stroke();
+        ctx.fillStyle = "#120604"; ctx.shadowColor = "#ff5500"; ctx.shadowBlur = r * 2;
+        ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fill();
+        ctx.shadowBlur = 0; ctx.strokeStyle = "rgba(255, 150, 80, 0.95)"; ctx.lineWidth = 2; ctx.stroke();
+        void tx; void ty;
+      };
       for (const m of meteores) {
         const k = (t - m.t0) / m.duree;
         if (k < 0 || m.impact) continue;
-        if (k >= 1) {
-          m.impact = true;
-          const fissures = Array.from({ length: 7 }, () => {
-            let x = m.cx, y = m.cy, a = alea(0, Math.PI * 2);
-            const pts = [[x, y]];
-            for (let s = 0; s < 6; s++) { a += alea(-0.5, 0.5); x += Math.cos(a) * alea(8, 18); y += Math.sin(a) * alea(5, 12); pts.push([x, y]); }
+        if (k >= 1) { m.impact = true; impact(m.cx, m.cy, m.r); continue; }
+        const e = k * k;
+        dessinerMeteore(m.sx, m.sy, m.sx + (m.cx - m.sx) * e, m.sy + (m.cy - m.sy) * e, m.r, e);
+      }
+      // le grand météore : il apparaît au loin, grossit, l'écran tremble de plus en plus
+      if (t >= GRAND.t0 && !grandImpact) {
+        const k = lisse((t - GRAND.t0) / (GRAND.impact - GRAND.t0));
+        const r = GRAND.r * (0.08 + 0.92 * k * k);
+        const x = GRAND.x + (L * 0.2) * (1 - k), y = -GRAND.r + (GRAND.y + GRAND.r) * k * k;
+        // halo de chaleur
+        const halo = ctx.createRadialGradient(x, y, r * 0.5, x, y, r * 3.2);
+        halo.addColorStop(0, `rgba(255, 170, 60, ${0.55 * k})`); halo.addColorStop(1, "rgba(255, 60, 0, 0)");
+        ctx.fillStyle = halo; ctx.beginPath(); ctx.arc(x, y, r * 3.2, 0, Math.PI * 2); ctx.fill();
+        // traînée de feu
+        ctx.strokeStyle = `rgba(255, 120, 30, ${0.5 + 0.4 * k})`; ctx.lineWidth = r * 1.7; ctx.lineCap = "round";
+        ctx.beginPath(); ctx.moveTo(x + r * 2.4, y - r * 3.2); ctx.lineTo(x, y); ctx.stroke();
+        // roche en fusion, veinée de fissures
+        ctx.fillStyle = "#170705"; ctx.shadowColor = "#ff4400"; ctx.shadowBlur = 50;
+        ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fill(); ctx.shadowBlur = 0;
+        ctx.strokeStyle = `rgba(255, ${150 + 80 * Math.sin(t * 20)}, 60, 0.95)`; ctx.lineWidth = Math.max(1.5, r * 0.04);
+        for (let i = 0; i < 6; i++) { const a = i * 1.05 + 0.3; ctx.beginPath(); ctx.moveTo(x + Math.cos(a) * r * 0.2, y + Math.sin(a) * r * 0.2); ctx.lineTo(x + Math.cos(a + 0.3) * r * 0.6, y + Math.sin(a + 0.3) * r * 0.6); ctx.lineTo(x + Math.cos(a) * r * 0.95, y + Math.sin(a) * r * 0.95); ctx.stroke(); }
+        if (Math.random() < k * 0.25) trembler(120);
+        if (t >= GRAND.impact) {
+          grandImpact = true; flash = 1;
+          impact(GRAND.x, GRAND.y, GRAND.r * 0.5);
+          ondes.push({ x: GRAND.x, y: GRAND.y, age: 0, taille: Math.hypot(L, H), grand: true });
+          ondes.push({ x: GRAND.x, y: GRAND.y, age: -0.15, taille: Math.hypot(L, H) * 0.7, grand: true });
+          pousser(GRAND.x, GRAND.y, 1600, Math.hypot(L, H) * 2);
+          trembler(1400);
+          for (let i = 0; i < (leger() ? 80 : 200); i++) debris.push({ x: GRAND.x, y: GRAND.y, vx: alea(-900, 900), vy: alea(-1100, -100), vie: alea(0.8, 2), s: alea(3, 9) });
+          // l'écran se fend depuis le point d'impact
+          crevasses = Array.from({ length: 12 }, (_, i) => {
+            let x2 = GRAND.x, y2 = GRAND.y, a = (i / 12) * Math.PI * 2 + alea(-0.2, 0.2);
+            const pts = [[x2, y2]];
+            for (let s = 0; s < 14; s++) { a += alea(-0.35, 0.35); x2 += Math.cos(a) * alea(30, 70); y2 += Math.sin(a) * alea(30, 70); pts.push([x2, y2]); }
             return pts;
           });
-          cratères.push({ x: m.cx, y: m.cy, r: m.r, age: 0, fissures });
-          ondes.push({ x: m.cx, y: m.cy, age: 0 });
-          for (let i = 0; i < 18; i++) debris.push({ x: m.cx, y: m.cy, vx: alea(-260, 260), vy: alea(-380, -80), vie: alea(0.5, 1.1) });
-          trembler(250);
-          const mg = magie(); if (mg && !leger()) mg.explosion(m.cx, m.cy, 14, ["braise", "flamme"], 5);
-          continue;
+          const mg = magie(); if (mg) mg.explosion(GRAND.x, GRAND.y, leger() ? 40 : 90, ["braise", "flamme", "or"], 14);
         }
-        const e = k * k; // accélère
-        const x = m.sx + (m.cx - m.sx) * e, y = m.sy + (m.cy - m.sy) * e;
-        const tx = m.sx + (m.cx - m.sx) * Math.max(0, e - 0.18), ty = m.sy + (m.cy - m.sy) * Math.max(0, e - 0.18);
-        const tr = ctx.createLinearGradient(tx, ty, x, y);
-        tr.addColorStop(0, "rgba(255, 60, 20, 0)"); tr.addColorStop(0.7, "rgba(255, 90, 30, 0.6)"); tr.addColorStop(1, "rgba(255, 220, 160, 0.95)");
-        ctx.strokeStyle = tr; ctx.lineWidth = m.r * 1.4; ctx.lineCap = "round";
-        ctx.beginPath(); ctx.moveTo(tx, ty); ctx.lineTo(x, y); ctx.stroke();
-        ctx.fillStyle = "#0b0505";
-        ctx.shadowColor = "#ff4400"; ctx.shadowBlur = 18;
-        ctx.beginPath(); ctx.arc(x, y, m.r, 0, Math.PI * 2); ctx.fill();
-        ctx.shadowBlur = 0;
-        ctx.strokeStyle = "rgba(255, 120, 60, 0.9)"; ctx.lineWidth = 2;
-        ctx.stroke();
       }
+      // crevasses en fusion sur tout l'écran
+      if (crevasses) {
+        const a = Math.max(0, 1 - (t - GRAND.impact) / 3.5) * ciel;
+        ctx.strokeStyle = `rgba(255, 140, 40, ${a})`; ctx.lineWidth = 3; ctx.shadowColor = "#ff3300"; ctx.shadowBlur = 16;
+        for (const c of crevasses) { ctx.beginPath(); c.forEach(([x, y], i) => (i ? ctx.lineTo(x, y) : ctx.moveTo(x, y))); ctx.stroke(); }
+        ctx.shadowBlur = 0;
+      }
+      // débris
       ctx.fillStyle = "#2a1210";
-      for (const d of debris) { d.vy += 900 * dt; d.x += d.vx * dt; d.y += d.vy * dt; d.vie -= dt; ctx.globalAlpha = Math.max(0, d.vie); ctx.fillRect(d.x, d.y, 4, 4); }
+      for (const d of debris) { d.vy += 900 * dt; d.x += d.vx * dt; d.y += d.vy * dt; d.vie -= dt; ctx.globalAlpha = Math.max(0, Math.min(1, d.vie)); ctx.fillRect(d.x, d.y, d.s, d.s); }
       ctx.globalAlpha = 1;
-    }, DUREE, () => { cv.remove(); fini(); });
+      // flash aveuglant de l'impact
+      if (flash > 0) { ctx.fillStyle = `rgba(255, 240, 210, ${flash})`; ctx.fillRect(0, 0, L, H); flash = Math.max(0, flash - dt * 1.4); }
+      // les éléments de la page : projetés puis ramenés à leur place
+      const retour = t > GRAND.impact + 1.2 || t < GRAND.impact ? 1 : 0.2;
+      for (const p of pris) {
+        p.vx += (-p.x * 14 * retour - p.vx * 3) * dt;
+        p.vy += (-p.y * 14 * retour - p.vy * 3) * dt;
+        p.vr += (-p.rot * 12 * retour - p.vr * 3) * dt;
+        p.x += p.vx * dt; p.y += p.vy * dt; p.rot += p.vr * dt;
+        p.el.style.transform = `translate(${p.x.toFixed(1)}px, ${p.y.toFixed(1)}px) rotate(${p.rot.toFixed(2)}deg)`;
+      }
+    }, DUREE, () => { rendre(pris); cv.remove(); fini(); });
   });
 
   // ==================================================================
@@ -691,5 +739,5 @@
     }, DUREE, () => { cv.remove(); fini(); });
   });
 
-  window.Sorts.enregistrerDemons({ sanguis, inferno, catena, oculus, lamina, spiritus, possessio, pactum, ruina, sigillum });
+  window.Sorts.enregistrerDemons({ sanguis, inferno, catena, oculus, lamina, spiritus, possessio, ruina, sigillum });
 })();

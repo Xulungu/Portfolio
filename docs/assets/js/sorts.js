@@ -61,11 +61,10 @@
     { id: "lamina", nom: "Lamina", mot: "lamina", element: "Lame", couleur: "#e8e8ee", desc: "Une lame noire tranche l'écran de part en part.", indice: "Le fil d'une épée, dans la langue des anciens." },
     { id: "spiritus", nom: "Spiritus", mot: "spiritus", element: "Esprits", couleur: "#bfe9ff", desc: "Des esprits pâles traversent l'écran et fuient votre curseur.", indice: "Le dernier souffle des morts." },
     { id: "possessio", nom: "Possessio", mot: "possessio", element: "Possession", couleur: "#9b1d3a", desc: "La page est possédée : les textes se retournent et des voix murmurent.", indice: "Quand un démon prend le contrôle." },
-    { id: "pactum", nom: "Pactum", mot: "pactum", element: "Contrat", couleur: "#d6a24a", desc: "Un contrat se déroule et se signe tout seul, en lettres de sang, avant de brûler.", indice: "Un accord que l'on ne rompt pas." },
-    { id: "ruina", nom: "Ruina", mot: "ruina", element: "Météores", couleur: "#ff5a36", desc: "Des météores noirs s'écrasent sur la page.", indice: "Ce qui reste quand tout s'effondre." },
+    { id: "ruina", nom: "Ruina", mot: "ruina", element: "Météores", couleur: "#ff5a36", desc: "Une pluie de météores s\'abat sur la page, puis un météore géant s\'écrase et souffle tout sur son passage.", indice: "Ce qui reste quand tout s'effondre." },
     { id: "omega", nom: "Omega", mot: "omega", element: "Corruption", couleur: "#5cc26b", desc: "La forme ultime de la fleur : tuyaux, yeux, télé qui grésille, mâchoires… et votre sauvegarde écrasée.", indice: "Une fleur devenue toute-puissante, sous sa forme ultime." },
-    { id: "knight", nom: "Knight", mot: "knight", element: "Ténèbres", couleur: "#e8e8ff", desc: "Des anneaux d'épées se referment sur votre âme, des croissants balaient l'écran, puis une épée géante ouvre une fontaine de ténèbres.", indice: "Un chevalier qui ouvre des fontaines." },
-    { id: "roaring", nom: "Roaring", mot: "roaring", element: "Fin du monde", couleur: "#9aa0ff", desc: "Des fontaines de ténèbres jaillissent et se solidifient en titans.", indice: "Quand les ténèbres rugissent." },
+    { id: "knight", nom: "Knight", mot: "knight", element: "Ténèbres", couleur: "#e8e8ff", desc: "L\'épée du Chevalier ouvre une fontaine de ténèbres qui engloutit l\'écran… jusqu\'à ce qu\'une lame le fende en deux.", indice: "Un chevalier qui ouvre des fontaines." },
+    { id: "roaring", nom: "Roaring", mot: "roaring", element: "Fin du monde", couleur: "#9aa0ff", desc: "Des fontaines de ténèbres jaillissent, et au loin, des titans immenses se lèvent et rugissent.", indice: "Quand les ténèbres rugissent." },
     { id: "genocide", nom: "Génocide", mot: "genocide", element: "Poussière", couleur: "#bdbdbd", desc: "Chaque élément de la page reçoit une entaille rouge et tombe en poussière grise.", indice: "La route sans pitié (en anglais)." },
     { id: "kris", nom: "Kris", mot: "kris", element: "Âme", couleur: "#ff2a2a", desc: "L'âme est arrachée et enfermée dans une cage : vous perdez le contrôle du curseur.", indice: "Ce n'est pas vous qui décidez." },
     { id: "gaster", nom: "Gaster", mot: "gaster", element: "Anomalie", couleur: "#d9d9d9", desc: "Le site plante, des symboles étranges s'affichent sur un écran noir, puis tout redémarre.", indice: "Un savant que personne ne se rappelle." },
@@ -142,7 +141,7 @@
   // On découpe la page en blocs : un bloc assez petit est pris en entier (une carte, un titre,
   // un paragraphe, l'en-tête…), un bloc trop grand est découpé en ses enfants. Ainsi, tout ce qui
   // est à l'écran est emporté par les animations.
-  const EXCLUS = "script, style, noscript, canvas, .sort-canvas, .grimoire, .grimoire-fond, .notifications, .rpg-dialogue, .spam, .page-transition, .visionneuse, .voile-theme, .overdrive-scan, .overdrive-hud, .banniere-demon, .show-bandeau, .toby, .pacte, .latice-fin";
+  const EXCLUS = "script, style, noscript, canvas, .sort-canvas, .grimoire, .grimoire-fond, .notifications, .rpg-dialogue, .spam, .page-transition, .visionneuse, .voile-theme, .overdrive-scan, .overdrive-hud, .banniere-demon, .show-bandeau, .toby, .latice-fin";
   /** Découpe la page en éléments à animer. Par défaut toute la page, même ce qui est hors de l'écran ;
       ecran = true : seulement ce qui est affiché (pour les effets dessinés par-dessus l'écran). */
   function elementsVisibles(max = 400, ecran = false) {

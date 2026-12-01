@@ -977,7 +977,8 @@
     }, DUREE, () => { cv.remove(); etiquette.remove(); fini(); });
   });
 
-  // KNIGHT : anneaux d'épées, croissants, puis l'épée géante et la fontaine
+  // KNIGHT : l'épée du Chevalier ouvre une fontaine de ténèbres qui avale l'écran,
+  // puis une lame fend l'écran en deux et brise la fontaine.
   function epee(ctx, x, y, ang, lg, alpha) {
     ctx.save();
     ctx.translate(x, y); ctx.rotate(ang);
@@ -989,147 +990,248 @@
     ctx.fillRect(-lg * 0.25, -lg * 0.03, lg * 0.22, lg * 0.06);
     ctx.restore();
   }
+  // colonne de ténèbres : noire au centre, bords blancs lumineux
+  function colonne(ctx, cx, larg, haut, bas, alpha) {
+    if (larg <= 0) return;
+    const g = ctx.createLinearGradient(cx - larg, 0, cx + larg, 0);
+    g.addColorStop(0, "rgba(255,255,255,0)"); g.addColorStop(0.1, "rgba(255,255,255,0.55)"); g.addColorStop(0.2, "#000");
+    g.addColorStop(0.8, "#000"); g.addColorStop(0.9, "rgba(255,255,255,0.55)"); g.addColorStop(1, "rgba(255,255,255,0)");
+    ctx.globalAlpha = alpha;
+    ctx.fillStyle = g;
+    ctx.fillRect(cx - larg, haut, larg * 2, bas - haut);
+    ctx.globalAlpha = 1;
+  }
   const knight = unique("knight", (fini) => {
-    if (reduit) { notifier("* Le Chevalier lève son épée…"); fini(); return; }
+    if (reduit) { notifier("* Le Chevalier ouvre une fontaine de ténèbres…"); fini(); return; }
     policePixel();
-    const DUREE = 11;
     const [cv, ctx] = toile("sort-knight");
-    const L = cv.width, H = cv.height;
-    const ame = { x: souris.x, y: souris.y };
-    const anneaux = [];
-    const croissants = [];
+    const L = cv.width, H = cv.height, cx = L / 2, sol = H * 0.66;
+    const CHUTE = 0.9, OUVRE = 1.5, NOIR = 6.2, COUPE = 7.4, DUREE = 10.6;
     const volutes = [];
-    let geante = null, fontaine = null;
-    dialogue("* Le Chevalier lève son épée.", { duree: 2000, haut: true });
-    [1.2, 2.2, 3.2].forEach((t) => anneaux.push({ t, cx: 0, cy: 0, pret: false }));
-    [4.4, 4.9, 5.4, 5.9].forEach((t, i) => croissants.push({ t, sens: i % 2 ? -1 : 1, y: alea(H * 0.2, H * 0.8), inc: alea(-0.4, 0.4) }));
+    const pluie = Array.from({ length: 70 }, () => ({ x: alea(0, L), y: alea(-H, 0), v: alea(500, 900) }));
+    // la coupe finale (comme lamina) : une diagonale qui passe par le centre
+    const sens = Math.random() < 0.5 ? 1 : -1;
+    const A = { x: sens > 0 ? -60 : L + 60, y: alea(-60, H * 0.2) };
+    const B = { x: sens > 0 ? L + 60 : -60, y: alea(H * 0.8, H + 60) };
+    const ang = Math.atan2(B.y - A.y, B.x - A.x), nx = -Math.sin(ang), ny = Math.cos(ang);
+    const etincelles = [], eclats = [];
+    let impact = false, coupe = false;
+    setTimeout(() => dialogue("* Le Chevalier plante son épée. Les ténèbres jaillissent.", { duree: 2600, haut: true }), 300);
+    // les deux moitiés de l'écran noir, de part et d'autre de la coupe
+    const loin = Math.hypot(L, H) * 2;
+    const moitie = (s) => [
+      [A.x - Math.cos(ang) * loin, A.y - Math.sin(ang) * loin],
+      [B.x + Math.cos(ang) * loin, B.y + Math.sin(ang) * loin],
+      [B.x + Math.cos(ang) * loin + nx * loin * s, B.y + Math.sin(ang) * loin + ny * loin * s],
+      [A.x - Math.cos(ang) * loin + nx * loin * s, A.y - Math.sin(ang) * loin + ny * loin * s],
+    ];
     boucle((t, dt) => {
       ctx.clearRect(0, 0, L, H);
-      const nuit = lisse(t / 0.8) * (1 - lisse((t - (DUREE - 1)) / 1));
-      ctx.fillStyle = `rgba(0,0,0,${0.94 * nuit})`;
-      ctx.fillRect(0, 0, L, H);
-      ame.x += (souris.x - ame.x) * Math.min(1, dt * 12);
-      ame.y += (souris.y - ame.y) * Math.min(1, dt * 12);
-      // anneaux d'épées qui se referment sur l'âme
-      for (const a of anneaux) {
-        const e = t - a.t;
-        if (e < 0 || e > 1.4) continue;
-        if (!a.pret) { a.pret = true; a.cx = ame.x; a.cy = ame.y; }
-        const r = e < 0.5 ? 220 : 220 - (e - 0.5) * 700;
-        for (let i = 0; i < 10; i++) {
-          const ang = (i / 10) * Math.PI * 2 + a.t;
-          epee(ctx, a.cx + Math.cos(ang) * r, a.cy + Math.sin(ang) * r, ang + Math.PI, 70, Math.min(1, e * 4) * Math.max(0, Math.min(1, (r + 60) / 80)) * nuit);
+      // la nuit tombe doucement avant même l'ouverture
+      const voile = Math.min(0.55, t * 0.35);
+      if (t < COUPE) { ctx.fillStyle = `rgba(0,0,0,${voile})`; ctx.fillRect(0, 0, L, H); }
+
+      // 1. l'épée géante tombe du ciel et se plante
+      if (t >= CHUTE * 0.3 && t < OUVRE + 0.6) {
+        const k = lisse((t - CHUTE * 0.3) / (CHUTE * 0.7));
+        const y = -H * 0.6 + (sol + H * 0.6) * k;
+        epee(ctx, cx, y, Math.PI / 2, H * 0.55, t < OUVRE ? 1 : 1 - (t - OUVRE) / 0.6);
+        if (k >= 1 && !impact) {
+          impact = true; trembler(700);
+          if (window.Magie) window.Magie.onde(cx, sol, "blanc");
         }
       }
-      // croissants blancs qui balaient l'écran
-      for (const c of croissants) {
-        const e = (t - c.t) / 0.55;
-        if (e < 0 || e > 1.4) continue;
-        const x = c.sens > 0 ? -200 + (L + 400) * Math.min(1, e) : L + 200 - (L + 400) * Math.min(1, e);
-        ctx.save();
-        ctx.translate(x, c.y); ctx.rotate(c.inc); ctx.scale(c.sens, 1);
-        ctx.globalAlpha = (e > 1 ? 1.4 - e : 1) * nuit;
-        ctx.shadowColor = "#fff"; ctx.shadowBlur = 25;
-        ctx.fillStyle = "#fff";
-        ctx.beginPath(); ctx.moveTo(-20, -170); ctx.quadraticCurveTo(140, 0, -20, 170); ctx.quadraticCurveTo(70, 0, -20, -170); ctx.fill();
+      // 2. la fontaine s'ouvre, s'élargit et finit par recouvrir tout l'écran
+      if (t >= OUVRE && t < COUPE) {
+        const k = (t - OUVRE) / (NOIR - OUVRE);
+        const larg = 40 + Math.pow(Math.min(1, k), 2.2) * (L * 0.75);
+        colonne(ctx, cx, larg, 0, H, 1);
+        // le noir monte aussi depuis le sol
+        const flaque = Math.min(1, k * 1.3);
+        const gb = ctx.createLinearGradient(0, H, 0, H - H * flaque);
+        gb.addColorStop(0, "#000"); gb.addColorStop(0.8, "rgba(0,0,0,0.9)"); gb.addColorStop(1, "rgba(0,0,0,0)");
+        ctx.fillStyle = gb; ctx.fillRect(0, H - H * flaque, L, H * flaque);
+        if (k >= 1) { ctx.fillStyle = "#000"; ctx.fillRect(0, 0, L, H); }
+        if (Math.random() < 0.9) for (let i = 0; i < 3; i++) volutes.push({ x: cx + alea(-larg, larg) * 0.9, y: H, v: alea(220, 520), r: alea(1.5, 4.5), ph: alea(0, 6) });
+        if (k > 0.35 && Math.random() < 0.05) trembler(200);
+      }
+      // particules blanches qui remontent
+      ctx.fillStyle = "rgba(255,255,255,0.9)";
+      for (const v of volutes) { v.y -= v.v * dt; v.x += Math.sin(v.y * 0.02 + v.ph) * 0.8; if (t < COUPE) { ctx.beginPath(); ctx.arc(v.x, v.y, v.r, 0, Math.PI * 2); ctx.fill(); } }
+      for (let i = volutes.length - 1; i >= 0; i--) if (volutes[i].y < -10) volutes.splice(i, 1);
+      // dans le noir complet : une pluie d'épées blanches avant la coupe
+      if (t >= NOIR - 0.3 && t < COUPE) {
+        for (const p of pluie) { p.y += p.v * dt; if (p.y > H + 80) p.y = alea(-200, -60); epee(ctx, p.x, p.y, Math.PI / 2, 60, 0.75); }
+      }
+
+      // 3. la coupe : une lame traverse l'écran et le fend en deux
+      if (t >= COUPE) {
+        const passe = lisse((t - COUPE) / 0.22);
+        const ouvre = lisse((t - COUPE - 0.45) / 1.4); // les moitiés s'écartent
+        const fond = 1 - lisse((t - COUPE - 1.1) / 1.6);
+        for (const s of [1, -1]) {
+          const poly = moitie(s);
+          ctx.save();
+          ctx.translate(nx * s * ouvre * L * 0.7, ny * s * ouvre * L * 0.7);
+          ctx.rotate(s * ouvre * 0.08);
+          ctx.globalAlpha = fond;
+          ctx.fillStyle = "#000";
+          ctx.beginPath(); poly.forEach(([x, y], i) => (i ? ctx.lineTo(x, y) : ctx.moveTo(x, y))); ctx.closePath(); ctx.fill();
+          // bord de la coupe, lumineux
+          ctx.strokeStyle = "rgba(255, 60, 80, 0.9)"; ctx.lineWidth = 3; ctx.shadowColor = "#ff0022"; ctx.shadowBlur = 20;
+          ctx.beginPath(); ctx.moveTo(poly[0][0], poly[0][1]); ctx.lineTo(poly[1][0], poly[1][1]); ctx.stroke();
+          ctx.restore();
+        }
+        // la lame qui passe (même forme que lamina)
+        if (passe < 1 || t < COUPE + 0.35) {
+          const px = A.x + (B.x - A.x) * passe, py = A.y + (B.y - A.y) * passe;
+          ctx.save();
+          ctx.translate(px, py); ctx.rotate(ang);
+          ctx.fillStyle = "#050505"; ctx.shadowColor = "#ff0022"; ctx.shadowBlur = 30;
+          ctx.beginPath(); ctx.moveTo(-300, -12); ctx.lineTo(140, -18); ctx.lineTo(230, 0); ctx.lineTo(140, 18); ctx.lineTo(-300, 12); ctx.closePath(); ctx.fill();
+          ctx.shadowBlur = 0; ctx.strokeStyle = "rgba(255, 70, 90, 0.9)"; ctx.lineWidth = 1.5; ctx.stroke();
+          ctx.restore();
+          // trait rouge de la coupe qui suit la lame
+          ctx.strokeStyle = "rgba(255, 40, 60, 0.95)"; ctx.lineWidth = 3; ctx.shadowColor = "#ff0022"; ctx.shadowBlur = 18;
+          ctx.beginPath(); ctx.moveTo(A.x, A.y); ctx.lineTo(px, py); ctx.stroke(); ctx.shadowBlur = 0;
+        }
+        if (t > COUPE + 0.25 && !coupe) {
+          coupe = true;
+          racine.classList.add("tranche");
+          racine.style.setProperty("--tranche-x", `${(nx * 14).toFixed(1)}px`);
+          racine.style.setProperty("--tranche-y", `${(ny * 14).toFixed(1)}px`);
+          trembler(800);
+          if (window.Magie) window.Magie.onde(cx, H / 2, "blanc");
+          for (let i = 0; i < (leger() ? 80 : 200); i++) {
+            const k = Math.random();
+            etincelles.push({ x: A.x + (B.x - A.x) * k, y: A.y + (B.y - A.y) * k, vx: nx * alea(-420, 420) + alea(-60, 60), vy: ny * alea(-420, 420) + alea(-60, 60), vie: alea(0.5, 1.2) });
+          }
+          // la fontaine se brise : des éclats de ténèbres volent
+          for (let i = 0; i < (leger() ? 30 : 70); i++) eclats.push({ x: cx + alea(-L * 0.4, L * 0.4), y: alea(0, H), vx: alea(-300, 300), vy: alea(-500, -100), r: alea(0, 6), vr: alea(-6, 6), s: alea(8, 26), vie: alea(1, 2) });
+          setTimeout(() => racine.classList.remove("tranche"), 1900);
+        }
+      }
+      ctx.fillStyle = "#ff8a6a";
+      for (const e of etincelles) { e.x += e.vx * dt; e.y += e.vy * dt; e.vy += 300 * dt; e.vie -= dt; ctx.globalAlpha = Math.max(0, e.vie); ctx.fillRect(e.x, e.y, 2.5, 2.5); }
+      for (const e of eclats) {
+        e.vy += 700 * dt; e.x += e.vx * dt; e.y += e.vy * dt; e.r += e.vr * dt; e.vie -= dt;
+        ctx.save(); ctx.globalAlpha = Math.max(0, Math.min(1, e.vie)); ctx.translate(e.x, e.y); ctx.rotate(e.r);
+        ctx.fillStyle = "#000"; ctx.strokeStyle = "rgba(255,255,255,0.8)"; ctx.lineWidth = 1.2;
+        ctx.beginPath(); ctx.moveTo(-e.s, -e.s * 0.3); ctx.lineTo(e.s * 0.6, -e.s * 0.6); ctx.lineTo(e.s, e.s * 0.4); ctx.lineTo(-e.s * 0.3, e.s * 0.7); ctx.closePath(); ctx.fill(); ctx.stroke();
         ctx.restore();
       }
-      // l'épée géante tombe, puis une fontaine de ténèbres jaillit
-      if (t > 6.6) {
-        if (!geante) geante = { y: -H * 0.6 };
-        const cx = L / 2, cible = H * 0.62;
-        if (!fontaine) {
-          geante.y = Math.min(cible, geante.y + 2600 * dt);
-          if (geante.y >= cible) { fontaine = { t }; trembler(800); if (window.Magie) window.Magie.onde(cx, cible, "blanc"); }
-        }
-        epee(ctx, cx, geante.y, Math.PI / 2, H * 0.55, nuit * (fontaine ? Math.max(0, 1 - (t - fontaine.t) * 2) : 1));
-        if (fontaine) {
-          const larg = 110 * lisse((t - fontaine.t) / 0.5) * (1 - lisse((t - (DUREE - 1.3)) / 1));
-          const g = ctx.createLinearGradient(cx - larg, 0, cx + larg, 0);
-          g.addColorStop(0, "rgba(255,255,255,0)"); g.addColorStop(0.15, "rgba(255,255,255,0.45)"); g.addColorStop(0.3, "#000"); g.addColorStop(0.7, "#000"); g.addColorStop(0.85, "rgba(255,255,255,0.45)"); g.addColorStop(1, "rgba(255,255,255,0)");
-          ctx.fillStyle = g; ctx.globalAlpha = nuit;
-          ctx.fillRect(cx - larg, 0, larg * 2, cible + 20);
-          if (Math.random() < 0.95) volutes.push({ x: cx + alea(-larg, larg) * 0.6, y: cible, v: alea(200, 480), r: alea(2, 5), ph: alea(0, 6) });
-        }
-      }
-      ctx.fillStyle = "rgba(255,255,255,0.9)";
-      for (const v of volutes) { v.y -= v.v * dt; v.x += Math.sin(v.y * 0.02 + v.ph) * 0.8; ctx.globalAlpha = nuit; ctx.beginPath(); ctx.arc(v.x, v.y, v.r, 0, Math.PI * 2); ctx.fill(); }
-      for (let i = volutes.length - 1; i >= 0; i--) if (volutes[i].y < -10) volutes.splice(i, 1);
-      ctx.globalAlpha = nuit;
-      dessinerCoeur(ctx, ame.x, ame.y, 20, "#ff1a1a");
       ctx.globalAlpha = 1;
-    }, DUREE, () => { cv.remove(); fini(); });
+    }, DUREE, () => { racine.classList.remove("tranche"); cv.remove(); fini(); });
   });
 
-  // ROARING : des fontaines de ténèbres se solidifient en titans
-  const TITAN = [[-0.16, 0], [-0.12, 0.35], [-0.3, 0.45], [-0.5, 0.28], [-0.44, 0.52], [-0.28, 0.66], [-0.14, 0.72], [-0.11, 0.79], [-0.2, 0.9], [-0.3, 1.04], [-0.1, 0.95], [0, 1.0], [0.1, 0.95], [0.3, 1.04], [0.2, 0.9], [0.11, 0.79], [0.14, 0.72], [0.28, 0.66], [0.44, 0.52], [0.5, 0.28], [0.3, 0.45], [0.12, 0.35], [0.16, 0]];
+  // ROARING : la fin du monde — des fontaines de ténèbres jaillissent devant
+  // des titans gigantesques qui se lèvent au loin et rugissent.
+  const TITAN = [[-0.2, 0], [-0.16, 0.3], [-0.34, 0.4], [-0.58, 0.22], [-0.66, 0.36], [-0.5, 0.5], [-0.3, 0.62], [-0.16, 0.7], [-0.13, 0.78], [-0.26, 0.86], [-0.42, 1.1], [-0.2, 0.96], [-0.08, 1.02], [0, 0.98], [0.08, 1.02], [0.2, 0.96], [0.42, 1.1], [0.26, 0.86], [0.13, 0.78], [0.16, 0.7], [0.3, 0.62], [0.5, 0.5], [0.66, 0.36], [0.58, 0.22], [0.34, 0.4], [0.16, 0.3], [0.2, 0]];
   const roaring = unique("roaring", (fini) => {
     if (reduit) { notifier("* Les ténèbres rugissent… les titans s'éveillent."); fini(); return; }
     policePixel();
-    const DUREE = 12;
+    const DUREE = 13;
     const [cv, ctx] = toile("sort-roaring");
     const L = cv.width, H = cv.height;
-    const n = L < 700 ? 3 : 5;
-    const titans = Array.from({ length: n }, (_, i) => ({ x: L * ((i + 0.5) / n) + alea(-30, 30), h: H * alea(0.55, 0.82), t: 0.6 + i * 0.35, larg: alea(40, 70), ph: alea(0, 6) }));
+    const nT = L < 700 ? 2 : 3;
+    // les titans, au loin : immenses, ils se lèvent lentement derrière les fontaines
+    const titans = Array.from({ length: nT }, (_, i) => ({
+      x: L * ((i + 0.5) / nT) + alea(-40, 40), h: H * alea(1.0, 1.12), t: 1.4 + i * 0.6, ph: alea(0, 6), cligne: alea(3, 6),
+    }));
+    // les fontaines jaillissent entre les titans, à des hauteurs différentes
+    const nF = L < 700 ? 2 : 4;
+    const fontaines = Array.from({ length: nF }, (_, i) => ({ x: L * (i / (nF - 1 || 1)) * 0.84 + L * 0.08 + alea(-40, 40), t: 0.5 + i * 0.3 + alea(0, 0.3), larg: alea(22, 42), haut: alea(0.55, 1.05) }));
     const volutes = [];
-    const etoiles = Array.from({ length: 90 }, () => ({ x: alea(0, L), y: alea(0, H), v: alea(10, 50), s: alea(1, 2.5) }));
-    setTimeout(() => dialogue("* Les ténèbres rugissent… les titans s'éveillent.", { duree: 3000, haut: true }), 5200);
-    let gronde = false;
+    const etoiles = Array.from({ length: 110 }, () => ({ x: alea(0, L), y: alea(0, H), v: alea(10, 50), s: alea(1, 2.5) }));
+    const rugissements = [6.2, 9.4];
+    const ondes = [];
+    setTimeout(() => dialogue("* Les ténèbres rugissent… les titans s'éveillent.", { duree: 3000, haut: true }), 4300);
     boucle((t, dt) => {
       ctx.clearRect(0, 0, L, H);
       const nuit = lisse(t / 1.2) * (1 - lisse((t - (DUREE - 1.2)) / 1.2));
-      ctx.fillStyle = `rgba(2, 2, 14, ${0.9 * nuit})`;
+      ctx.fillStyle = `rgba(2, 2, 12, ${0.93 * nuit})`;
       ctx.fillRect(0, 0, L, H);
-      ctx.fillStyle = `rgba(255,255,255,${0.8 * nuit})`;
+      ctx.fillStyle = `rgba(255,255,255,${0.7 * nuit})`;
       for (const e of etoiles) { const y = (e.y - t * e.v + H) % H; ctx.fillRect(e.x, y, e.s, e.s); }
+      // rugissement : tout tremble, les yeux s'embrasent
+      let flamme = 0;
+      for (const r of rugissements) {
+        const e = t - r;
+        if (e >= 0 && e < 0.05 && !ondes.some((o) => o.t === r)) { ondes.push({ t: r }); trembler(1100); }
+        if (e > 0 && e < 1.6) flamme = Math.max(flamme, Math.sin(Math.min(1, e / 1.6) * Math.PI));
+      }
+      // brume rouge au ras du sol
+      const brume = ctx.createLinearGradient(0, H, 0, H * 0.45);
+      brume.addColorStop(0, `rgba(80, 0, 15, ${0.55 * nuit * (0.6 + 0.4 * flamme)})`); brume.addColorStop(1, "rgba(80,0,15,0)");
+      ctx.fillStyle = brume; ctx.fillRect(0, H * 0.45, L, H * 0.55);
+
+      // 1. les titans (au fond)
       for (const ti of titans) {
-        const jaillit = lisse((t - ti.t) / 1.4); // la fontaine monte
-        const fige = lisse((t - ti.t - 2.4) / 1.6); // elle se solidifie en titan
-        if (jaillit <= 0) continue;
-        // fontaine
-        const hauteur = H * jaillit * (1 - fige) + ti.h * fige * 0.3;
-        const larg = ti.larg * (1 - fige * 0.6);
-        if (fige < 1) {
-          ctx.globalAlpha = nuit * (1 - fige);
-          const g = ctx.createLinearGradient(ti.x - larg, 0, ti.x + larg, 0);
-          g.addColorStop(0, "rgba(255,255,255,0)"); g.addColorStop(0.15, "rgba(255,255,255,0.5)"); g.addColorStop(0.3, "#000"); g.addColorStop(0.7, "#000"); g.addColorStop(0.85, "rgba(255,255,255,0.5)"); g.addColorStop(1, "rgba(255,255,255,0)");
-          ctx.fillStyle = g;
-          ctx.fillRect(ti.x - larg, H - hauteur, larg * 2, hauteur);
-          if (Math.random() < 0.6) volutes.push({ x: ti.x + alea(-larg, larg) * 0.6, y: H, v: alea(200, 450), r: alea(1.5, 4), ph: alea(0, 6) });
-        }
-        // titan
-        if (fige > 0) {
-          const w = ti.h * 0.45, sway = Math.sin(t * 0.8 + ti.ph) * 0.03;
-          ctx.save();
-          ctx.translate(ti.x, H + 4);
-          ctx.rotate(sway);
-          ctx.scale(1, 0.6 + 0.4 * fige);
-          ctx.globalAlpha = nuit * fige;
-          ctx.beginPath();
-          TITAN.forEach(([u, v], i) => (i ? ctx.lineTo(u * w, -v * ti.h) : ctx.moveTo(u * w, -v * ti.h)));
-          ctx.closePath();
-          ctx.fillStyle = "#000";
-          ctx.shadowColor = "rgba(255,255,255,0.8)"; ctx.shadowBlur = 24;
-          ctx.fill();
-          ctx.shadowBlur = 0;
-          ctx.strokeStyle = "rgba(255,255,255,0.85)"; ctx.lineWidth = 2;
-          ctx.stroke();
-          // les yeux s'ouvrent
-          const yeux = lisse((t - ti.t - 4.2) / 0.5);
-          if (yeux > 0) {
-            ctx.fillStyle = "#fff"; ctx.shadowColor = "#fff"; ctx.shadowBlur = 18;
-            for (const s of [-1, 1]) { ctx.beginPath(); ctx.ellipse(s * w * 0.07, -ti.h * 0.86, w * 0.05, w * 0.016 * yeux + 0.5, s * 0.25, 0, Math.PI * 2); ctx.fill(); }
-            ctx.shadowBlur = 0;
+        const leve = lisse((t - ti.t) / 4); // ils se lèvent lentement
+        if (leve <= 0) continue;
+        const w = ti.h * 0.5, respire = 1 + Math.sin(t * 0.7 + ti.ph) * 0.012;
+        const approche = 1 + 0.08 * lisse((t - ti.t - 3) / 6); // et s'approchent
+        ctx.save();
+        ctx.translate(ti.x + Math.sin(t * 0.4 + ti.ph) * 6, H + ti.h * (1 - leve) * 0.75);
+        ctx.scale(approche * respire, approche);
+        ctx.globalAlpha = nuit * 0.95;
+        ctx.beginPath();
+        TITAN.forEach(([u, v], i) => (i ? ctx.lineTo(u * w, -v * ti.h * 0.85) : ctx.moveTo(u * w, -v * ti.h * 0.85)));
+        ctx.closePath();
+        const corps = ctx.createLinearGradient(0, -ti.h * 0.85, 0, 0);
+        corps.addColorStop(0, "#07070c"); corps.addColorStop(1, "#000");
+        ctx.fillStyle = corps;
+        ctx.shadowColor = `rgba(255, 255, 255, ${0.25 + 0.3 * flamme})`; ctx.shadowBlur = 40;
+        ctx.fill();
+        ctx.shadowBlur = 0;
+        ctx.strokeStyle = `rgba(255,255,255,${0.35 + 0.3 * flamme})`; ctx.lineWidth = 1.5; ctx.stroke();
+        // les yeux : fentes blanches cerclées de rouge, qui clignent lentement
+        const ouvert = lisse((t - ti.t - 2.2) / 0.8) * (((t + ti.ph) % ti.cligne) < 0.18 ? 0.1 : 1);
+        if (ouvert > 0) {
+          const yeuxY = -ti.h * 0.85 * 0.84;
+          for (const s of [-1, 1]) {
+            ctx.save();
+            ctx.translate(s * w * 0.075, yeuxY); ctx.rotate(s * 0.32);
+            ctx.fillStyle = `rgba(255, 30, 50, ${0.5 + 0.5 * flamme})`; ctx.shadowColor = "#ff0022"; ctx.shadowBlur = 30 + 30 * flamme;
+            ctx.beginPath(); ctx.ellipse(0, 0, w * 0.06, (w * 0.02 + 2) * ouvert * (1 + flamme * 0.6), 0, 0, Math.PI * 2); ctx.fill();
+            ctx.fillStyle = "#fff"; ctx.shadowColor = "#fff"; ctx.shadowBlur = 14;
+            ctx.beginPath(); ctx.ellipse(0, 0, w * 0.045, (w * 0.011 + 1) * ouvert * (1 + flamme * 0.6), 0, 0, Math.PI * 2); ctx.fill();
+            ctx.restore();
           }
-          ctx.restore();
+          // un rictus de crocs blancs, qui s'ouvre quand il rugit
+          const bouche = yeuxY + w * 0.11, lb = w * 0.12, ouv = 2 + w * 0.05 * flamme;
+          ctx.strokeStyle = `rgba(255, 255, 255, ${0.35 + 0.6 * flamme})`; ctx.lineWidth = 2; ctx.shadowColor = "#fff"; ctx.shadowBlur = 10 + 20 * flamme;
+          ctx.fillStyle = `rgba(255, 30, 50, ${0.6 * flamme})`;
+          ctx.beginPath(); ctx.ellipse(0, bouche, lb, ouv, 0, 0, Math.PI * 2); ctx.fill();
+          for (const sens of [-1, 1]) {
+            ctx.beginPath();
+            for (let i = 0; i <= 8; i++) { const x = -lb + (2 * lb * i) / 8; const y = bouche + sens * (i % 2 ? -ouv * 0.2 : ouv); i ? ctx.lineTo(x, y) : ctx.moveTo(x, y); }
+            ctx.stroke();
+          }
+          ctx.shadowBlur = 0;
         }
+        ctx.restore();
+      }
+      // ondes de choc des rugissements
+      for (const o of ondes) {
+        const k = (t - o.t) / 1.4;
+        if (k < 0 || k > 1) continue;
+        ctx.strokeStyle = `rgba(255,255,255,${0.5 * (1 - k)})`; ctx.lineWidth = 6 * (1 - k) + 1;
+        ctx.beginPath(); ctx.ellipse(L / 2, H * 0.3, k * L, k * L * 0.45, 0, 0, Math.PI * 2); ctx.stroke();
+      }
+      // 2. les fontaines de ténèbres (devant)
+      for (const f of fontaines) {
+        const k = lisse((t - f.t) / 1.2);
+        if (k <= 0) continue;
+        const larg = f.larg * (1 + 0.15 * Math.sin(t * 3 + f.x));
+        colonne(ctx, f.x, larg, H - H * k * f.haut, H, nuit * 0.92);
+        if (Math.random() < 0.5) volutes.push({ x: f.x + alea(-larg, larg) * 0.6, y: H, v: alea(200, 480), r: alea(1.5, 4), ph: alea(0, 6) });
       }
       ctx.globalAlpha = nuit;
       ctx.fillStyle = "rgba(255,255,255,0.85)";
       for (const v of volutes) { v.y -= v.v * dt; v.x += Math.sin(v.y * 0.02 + v.ph) * 0.8; ctx.beginPath(); ctx.arc(v.x, v.y, v.r, 0, Math.PI * 2); ctx.fill(); }
       for (let i = volutes.length - 1; i >= 0; i--) if (volutes[i].y < -10) volutes.splice(i, 1);
       ctx.globalAlpha = 1;
-      if (t > 5 && !gronde) { gronde = true; trembler(1200); }
     }, DUREE, () => { cv.remove(); fini(); });
   });
 
