@@ -118,6 +118,8 @@ Le grimoire garde les sorts découverts et son état maudit le temps de la sessi
 
 ## Données et cookies
 
-Le site ne dépose aucun cookie. Seul le réglage des animations (bouton du pied de page) est gardé
-dans le navigateur. Le lien « Données et cookies » du pied de page ouvre un panneau d'information
-(`assets/js/consentement.js`).
+Le site ne dépose aucun cookie. À la première visite, un bandeau propose de garder le grimoire
+(sorts découverts, état maudit) d'une visite à l'autre dans le navigateur (`localStorage`).
+Refusé, il n'est gardé que le temps de l'onglet. Le choix se change à tout moment avec le lien
+« Données et cookies » du pied de page (`assets/js/consentement.js`). Le réglage des animations
+est aussi gardé dans le navigateur s'il est modifié.

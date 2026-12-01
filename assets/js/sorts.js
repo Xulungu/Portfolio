@@ -141,7 +141,7 @@
   // On découpe la page en blocs : un bloc assez petit est pris en entier (une carte, un titre,
   // un paragraphe, l'en-tête…), un bloc trop grand est découpé en ses enfants. Ainsi, tout ce qui
   // est à l'écran est emporté par les animations.
-  const EXCLUS = "script, style, noscript, canvas, .sort-canvas, .grimoire, .grimoire-fond, .notifications, .rpg-dialogue, .spam, .page-transition, .visionneuse, .voile-theme, .overdrive-scan, .overdrive-hud, .banniere-demon, .show-bandeau, .toby, .latice-fin";
+  const EXCLUS = "script, style, noscript, canvas, .sort-canvas, .grimoire, .grimoire-fond, .notifications, .rpg-dialogue, .spam, .page-transition, .visionneuse, .voile-theme, .overdrive-scan, .overdrive-hud, .banniere-demon, .show-bandeau, .toby, .latice-fin, .consentement-bandeau, .consentement-panneau, .consentement-fond";
   /** Découpe la page en éléments à animer. Par défaut toute la page, même ce qui est hors de l'écran ;
       ecran = true : seulement ce qui est affiché (pour les effets dessinés par-dessus l'écran). */
   function elementsVisibles(max = 400, ecran = false) {
