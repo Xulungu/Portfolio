@@ -87,6 +87,8 @@ Taper au clavier, n'importe où sur le site (hors formulaire).
 | `roaring` | des fontaines de ténèbres jaillissent et se solidifient en titans |
 | `genocide` | chaque élément reçoit une entaille rouge puis tombe en poussière grise (compteur « Restants »), puis tout revient |
 | `kris` | l'âme est arrachée et enfermée dans une cage, le curseur disparaît |
+| `gaster` | le site « plante » : glitchs, fenêtre qui ne répond pas, symboles sur écran noir, redémarrage |
+| `chara` | dans le noir, des entailles rouges fissurent l'écran une à une, puis un sourire rouge « =) » apparaît |
 | code Konami | le sceau du démon (emplacement mystérieux) |
 
 Chaque grimoire refuse les sorts de l'autre.
@@ -95,13 +97,10 @@ Chaque grimoire refuse les sorts de l'autre.
 
 | Mot | Effet |
 |---|---|
-| `gaster` | le site « plante » : glitchs, fenêtre qui ne répond pas, symboles sur écran noir, redémarrage |
 | `determination` | l'âme se brise (GAME OVER), se reforme, puis le portfolio est sauvegardé |
 | `sans` | tout le site passe en Comic Sans |
 | `toby` | un petit chien traverse la page et vole le titre, puis le rapporte |
 | `spamton` | des publicités [[Incroyables]] envahissent l'écran (en fermer une en ouvre deux) |
-| `chara` | l'écran rougit, quelqu'un prend la parole, puis trois entailles traversent la page |
-| `flowey` | combat contre une fleur : ses « grains d'amitié » foncent sur l'âme |
 | `temmie` | les titres et les boutons sont « temmifiés » (lEttRes aU HasArD) |
 | `papyrus` | tout le site passe en police Papyrus. Nyeh heh heh ! |
 | `jevil` | le chaos : les éléments tournent sur eux-mêmes, des cartes volent |

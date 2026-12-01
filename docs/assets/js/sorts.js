@@ -55,19 +55,18 @@
     { id: "roaring", nom: "Roaring", mot: "roaring", element: "Fin du monde", couleur: "#9aa0ff", desc: "Des fontaines de ténèbres jaillissent et se solidifient en titans.", indice: "Quand les ténèbres rugissent." },
     { id: "genocide", nom: "Génocide", mot: "genocide", element: "Poussière", couleur: "#bdbdbd", desc: "Chaque élément de la page reçoit une entaille rouge et tombe en poussière grise.", indice: "La route sans pitié (en anglais)." },
     { id: "kris", nom: "Kris", mot: "kris", element: "Âme", couleur: "#ff2a2a", desc: "L'âme est arrachée et enfermée dans une cage : vous perdez le contrôle du curseur.", indice: "Ce n'est pas vous qui décidez." },
+    { id: "gaster", nom: "Gaster", mot: "gaster", element: "Anomalie", couleur: "#d9d9d9", desc: "Le site plante, des symboles étranges s'affichent sur un écran noir, puis tout redémarre.", indice: "Un savant que personne ne se rappelle." },
+    { id: "chara", nom: "Chara", mot: "chara", element: "Inquiétant", couleur: "#d10f2a", desc: "Dans le noir, des entailles rouges brisent l'écran une à une… puis un sourire apparaît.", indice: "Le tout premier humain tombé." },
     { id: "sigillum", nom: "Sceau du démon", mot: "↑ ↑ ↓ ↓ ← → ← → B A", element: "Sceau", couleur: "#ff1f3d", mystere: true, desc: "Un sceau de sang se trace sur l'écran, et le démon ouvre les yeux.", indice: "Emplacement mystérieux." },
   ];
 
   // Sorts « venus d'ailleurs » : clins d'œil à Undertale et Deltarune (assets/js/ailleurs.js).
   // Ils répondent avec les deux grimoires.
   const AILLEURS = [
-    { id: "gaster", nom: "Gaster", mot: "gaster", element: "Anomalie", couleur: "#d9d9d9", desc: "Le site plante, des symboles étranges s'affichent sur un écran noir, puis tout redémarre.", indice: "Un savant que personne ne se rappelle." },
     { id: "determination", nom: "Détermination", mot: "determination", element: "Âme", couleur: "#ff2020", desc: "L'âme se brise (GAME OVER), se reforme, puis le portfolio est sauvegardé.", indice: "Ce qui pousse à continuer malgré tout (en anglais)." },
     { id: "sans", nom: "Sans", mot: "sans", element: "Os", couleur: "#5aa0ff", desc: "Tout le site passe en Comic Sans. heh.", indice: "Un squelette farceur, plus fort qu'il n'en a l'air." },
     { id: "toby", nom: "Toby", mot: "toby", element: "Chien", couleur: "#f2f2f2", desc: "Un petit chien blanc traverse la page et vole le titre.", indice: "Le créateur… ou son chien." },
     { id: "spamton", nom: "Spamton", mot: "spamton", element: "[[Affaires]]", couleur: "#ff4fd8", desc: "Des publicités [[Incroyables]] envahissent l'écran.", indice: "Un vendeur de [[Bonnes Affaires]]." },
-    { id: "chara", nom: "Chara", mot: "chara", element: "Inquiétant", couleur: "#d10f2a", desc: "L'écran se teinte de rouge, quelqu'un prend la parole… puis tranche la page.", indice: "Le tout premier humain tombé." },
-    { id: "flowey", nom: "Flowey", mot: "flowey", element: "Fleur", couleur: "#ffd400", desc: "Un combat contre une fleur : ses « grains d'amitié » foncent sur votre âme…", indice: "Une fleur qui sourit un peu trop." },
     { id: "temmie", nom: "Temmie", mot: "temmie", element: "tEm", couleur: "#f5e6c8", desc: "LeS TItrEs dU sItE sOnT tEmmIFiéS !!", indice: "hOI !! (elle veut aller à l'école)" },
     { id: "papyrus", nom: "Papyrus", mot: "papyrus", element: "Spaghettis", couleur: "#ff8a1f", desc: "Le site entier passe dans une police… très particulière. Nyeh heh heh !", indice: "Un grand squelette, et une police d'écriture." },
     { id: "jevil", nom: "Jevil", mot: "jevil", element: "Chaos", couleur: "#9b4dff", desc: "Le chaos s'empare de la page : tout tourne et des cartes volent.", indice: "Un bouffon qui peut tout faire." },

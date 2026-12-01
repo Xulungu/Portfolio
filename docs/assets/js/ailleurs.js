@@ -8,7 +8,6 @@
      toby           -> un petit chien blanc traverse la page et vole le titre
      spamton        -> des publicités [[Incroyables]] envahissent l'écran
      chara          -> l'écran rougit, quelqu'un prend la parole, puis tranche la page
-     flowey         -> combat des « grains d'amitié » contre une fleur
      temmie         -> les titres sont « temmifiés »
      papyrus        -> tout le site passe en police Papyrus
      jevil          -> le chaos : la page tourne, des cartes volent
@@ -324,150 +323,132 @@
   });
 
   // ==================================================================
-  // CHARA : quelqu'un d'autre prend le contrôle
+  // CHARA : quelqu'un d'autre prend le contrôle (grimoire maudit)
   // ==================================================================
+  function fissure(L, H, cx, cy, a) {
+    // une fissure en zigzag le long de l'entaille, avec des branches
+    const d = Math.hypot(L, H);
+    const pts = [];
+    for (let s = -d / 2; s <= d / 2; s += 26) {
+      const j = alea(-9, 9);
+      pts.push([cx + Math.cos(a) * s - Math.sin(a) * j, cy + Math.sin(a) * s + Math.cos(a) * j]);
+    }
+    const branches = [];
+    for (let i = 2; i < pts.length - 2; i += 3) {
+      if (Math.random() < 0.45) continue;
+      const b = [pts[i]];
+      let ang = a + (Math.random() < 0.5 ? 1 : -1) * alea(0.5, 1.2);
+      let [x, y] = pts[i];
+      for (let k = 0; k < 4; k++) { x += Math.cos(ang) * alea(18, 40); y += Math.sin(ang) * alea(18, 40); ang += alea(-0.4, 0.4); b.push([x, y]); }
+      branches.push(b);
+    }
+    return { pts, branches };
+  }
+  function trait(ctx, pts) {
+    ctx.beginPath();
+    pts.forEach(([x, y], i) => (i ? ctx.lineTo(x, y) : ctx.moveTo(x, y)));
+    ctx.stroke();
+  }
   const chara = unique("chara", (fini) => {
+    if (reduit) { notifier("* Salut. =)"); fini(); return; }
     policePixel();
-    const DUREE = 8.5;
+    const DUREE = 11.5;
     const [cv, ctx] = toile("sort-chara");
     const L = cv.width, H = cv.height;
-    const lignes = [[0.8, "* Salut."], [2.4, "* Tu croyais vraiment contrôler ce portfolio ?"], [4.6, "* Laisse-moi faire."]];
-    const coupes = [5.6, 6.0, 6.35].map((t, i) => ({ t, a: -0.6 + i * 0.55 + alea(-0.15, 0.15), y: H * (0.35 + i * 0.15) }));
+    const lignes = [[0.8, "* Salut."], [2.0, "* Tu croyais vraiment contrôler ce portfolio ?"], [3.7, "* Laisse-moi faire."]];
+    // les entailles s'enchaînent de plus en plus vite
+    const coupes = [];
+    let tc = 5.0;
+    for (let i = 0; i < (leger() ? 9 : 14); i++) {
+      const cx = alea(L * 0.15, L * 0.85), cy = alea(H * 0.15, H * 0.85), a = alea(-1.2, 1.2) + (i % 2 ? Math.PI / 2 : 0);
+      coupes.push({ t: tc, cx, cy, a, f: fissure(L, H, cx, cy, a) });
+      tc += Math.max(0.09, 0.32 - i * 0.025);
+    }
+    const NOIR = tc + 0.35; // tout s'éteint
+    const SOURIRE = NOIR + 0.6;
     boucle((t) => {
       ctx.clearRect(0, 0, L, H);
-      const voile = lisse(t / 0.8) * (1 - lisse((t - (DUREE - 0.8)) / 0.8));
-      ctx.fillStyle = `rgba(25, 0, 4, ${0.9 * voile})`;
+      const sortie = 1 - lisse((t - (DUREE - 0.9)) / 0.9);
+      // fond : noir, un peu moins pendant les entailles pour voir la page se briser
+      let fond = lisse(t / 0.8) * 0.93;
+      if (t > 4.8 && t < NOIR) fond = 0.78;
+      if (t >= NOIR) fond = 0.78 + 0.22 * lisse((t - NOIR) / 0.25);
+      ctx.fillStyle = `rgba(6, 0, 1, ${fond * sortie})`;
       ctx.fillRect(0, 0, L, H);
-      // texte tapé lentement, rouge et un peu tremblant
-      ctx.font = `${Math.round(Math.min(L / 22, 44))}px 'VT323', monospace`;
-      ctx.textAlign = "center"; ctx.textBaseline = "middle";
-      let y = H / 2 - 60;
-      for (const [t0, l] of lignes) {
-        if (t < t0) continue;
-        const n = Math.min(l.length, Math.floor((t - t0) * 16));
-        ctx.fillStyle = `rgba(255, 40, 60, ${voile})`;
-        ctx.fillText(l.slice(0, n), L / 2 + (Math.random() - 0.5) * 1.5, y + (Math.random() - 0.5) * 1.5);
-        y += 56;
+      // texte tapé lentement, rouge et tremblant
+      const texte = 1 - lisse((t - 4.4) / 0.5);
+      if (texte > 0) {
+        ctx.font = `${Math.round(Math.min(L / 22, 44))}px 'VT323', monospace`;
+        ctx.textAlign = "center"; ctx.textBaseline = "middle";
+        let y = H / 2 - 60;
+        for (const [t0, l] of lignes) {
+          if (t < t0) continue;
+          const n = Math.min(l.length, Math.floor((t - t0) * 18));
+          ctx.fillStyle = `rgba(255, 40, 60, ${texte})`;
+          ctx.fillText(l.slice(0, n), L / 2 + (Math.random() - 0.5) * 1.5, y + (Math.random() - 0.5) * 1.5);
+          y += 56;
+        }
       }
-      // trois entailles rouges
+      // entailles rouges, puis l'écran se fissure le long de chacune
+      const fissures = t < NOIR ? 1 : 1 - lisse((t - NOIR) / 0.5);
       for (const c of coupes) {
-        const k = (t - c.t) / 0.18;
-        if (k < 0) continue;
-        const a = Math.min(1, k), fade = Math.max(0, 1 - (t - c.t - 0.2) / 1.6) * voile;
-        if (fade <= 0) continue;
+        const e = t - c.t;
+        if (e < 0) continue;
+        if (!c.faite && e >= 0.12) { c.faite = true; trembler(220); }
+        // l'éclair rouge de la lame
+        if (e < 0.5) {
+          const k = Math.min(1, e / 0.12), a = 1 - Math.max(0, (e - 0.12) / 0.38);
+          const d = Math.hypot(L, H) / 2;
+          ctx.save();
+          ctx.translate(c.cx, c.cy); ctx.rotate(c.a);
+          ctx.strokeStyle = `rgba(255, 25, 45, ${a})`;
+          ctx.shadowColor = "#ff0022"; ctx.shadowBlur = 22;
+          ctx.lineCap = "round";
+          ctx.lineWidth = 12 * a + 2;
+          ctx.beginPath(); ctx.moveTo(-d, 0); ctx.lineTo(-d + 2 * d * k, 0); ctx.stroke();
+          ctx.restore();
+        }
+        // la fissure (verre brisé)
+        if (e > 0.1 && fissures > 0) {
+          ctx.save();
+          ctx.globalAlpha = fissures;
+          ctx.strokeStyle = "rgba(255, 235, 238, 0.9)";
+          ctx.shadowColor = "rgba(255, 60, 80, 0.8)"; ctx.shadowBlur = 6;
+          ctx.lineWidth = 2;
+          ctx.lineJoin = "miter";
+          trait(ctx, c.f.pts);
+          ctx.lineWidth = 1.2;
+          c.f.branches.forEach((b) => trait(ctx, b));
+          ctx.restore();
+        }
+      }
+      // éclair blanc au moment où tout s'éteint
+      if (t > NOIR - 0.08 && t < NOIR + 0.12) { ctx.fillStyle = "rgba(255,255,255,0.5)"; ctx.fillRect(0, 0, L, H); }
+      // dans le noir : le sourire
+      const s = lisse((t - SOURIRE) / 0.9) * sortie;
+      if (s > 0) {
+        const taille = Math.min(L, H) * (0.3 + 0.04 * lisse((t - SOURIRE) / 3));
+        const vacille = Math.random() < 0.06 ? 0.55 : 1;
         ctx.save();
-        ctx.translate(L / 2, c.y);
-        ctx.rotate(c.a);
-        ctx.strokeStyle = `rgba(255, 20, 40, ${fade})`;
-        ctx.shadowColor = "#ff0022"; ctx.shadowBlur = 14;
-        ctx.lineCap = "round";
-        ctx.lineWidth = 7 * (1 - Math.max(0, k - 1) * 0.3);
-        ctx.beginPath(); ctx.moveTo(-L * 0.45, 0); ctx.lineTo(-L * 0.45 + L * 0.9 * a, 0); ctx.stroke();
+        ctx.translate(L / 2 + (Math.random() - 0.5) * 2, H / 2 + (Math.random() - 0.5) * 2);
+        ctx.font = `${Math.round(taille)}px 'VT323', monospace`;
+        ctx.textAlign = "center"; ctx.textBaseline = "middle";
+        ctx.fillStyle = `rgba(230, 10, 30, ${s * vacille})`;
+        ctx.shadowColor = "#ff0022"; ctx.shadowBlur = 40;
+        ctx.fillText("=)", 0, 0);
+        ctx.shadowBlur = 0;
         ctx.restore();
-        if (k >= 1 && !c.faite) { c.faite = true; trembler(300); }
       }
-      if (t > 6.9) {
-        ctx.fillStyle = `rgba(255, 40, 60, ${voile})`;
-        ctx.font = "40px 'VT323', monospace";
-        ctx.fillText("=)", L / 2, H / 2 + 150);
-      }
-    }, reduit ? 0.01 : DUREE, () => { cv.remove(); if (reduit) notifier("* Salut."); fini(); });
+    }, DUREE, () => { cv.remove(); fini(); });
   });
 
-  // ==================================================================
-  // FLOWEY : le combat des « grains d'amitié »
-  // ==================================================================
-  function fleur(ctx, x, y, r, rot) {
-    ctx.save();
-    ctx.translate(x, y); ctx.rotate(rot);
-    ctx.strokeStyle = "#2e9a3a"; ctx.lineWidth = 5;
-    ctx.beginPath(); ctx.moveTo(0, r * 0.6); ctx.quadraticCurveTo(r * 0.4, r * 1.6, 0, r * 2.6); ctx.stroke();
-    ctx.fillStyle = "#2e9a3a";
-    ctx.beginPath(); ctx.ellipse(-r * 0.5, r * 1.9, r * 0.5, r * 0.18, -0.5, 0, Math.PI * 2); ctx.fill();
-    ctx.fillStyle = "#ffd400";
-    for (let i = 0; i < 5; i++) { const a = (i / 5) * Math.PI * 2 - Math.PI / 2; ctx.beginPath(); ctx.ellipse(Math.cos(a) * r * 0.8, Math.sin(a) * r * 0.8, r * 0.55, r * 0.42, a, 0, Math.PI * 2); ctx.fill(); }
-    ctx.fillStyle = "#fffbe6";
-    ctx.beginPath(); ctx.arc(0, 0, r * 0.62, 0, Math.PI * 2); ctx.fill();
-    ctx.restore();
-  }
+  // petits projectiles blancs (utilisés par omega)
   function grain(ctx, x, y, rot) {
     ctx.save(); ctx.translate(x, y); ctx.rotate(rot);
     ctx.fillStyle = "#fff";
     ctx.beginPath(); ctx.ellipse(0, 0, 7, 4, 0, 0, Math.PI * 2); ctx.fill();
     ctx.restore();
   }
-  const flowey = unique("flowey", (fini) => {
-    if (reduit) { notifier("* Une fleur vous regarde… et sourit un peu trop."); fini(); return; }
-    policePixel();
-    const DUREE = 12.5;
-    const [cv, ctx] = toile("sort-flowey");
-    const L = cv.width, H = cv.height;
-    const BW = Math.min(380, L - 40), BH = 170, bx = (L - BW) / 2, by = H / 2 - 10;
-    const ame = { x: L / 2, y: by + BH / 2 };
-    const fl = { x: L / 2, y: by - 95, rot: 0, vx: 0, vy: 0, chasse: false };
-    let pv = 20, flash = 0, touche = false;
-    let grains = [];
-    let anneau = null, boule = null;
-    const etapes = [
-      [0.3, () => dialogue("* Salut ! Ici, l'amitié se partage avec des « grains d'amitié » !", { duree: 2900, haut: true })],
-      [3.4, () => dialogue("* Allez, attrape-les !", { duree: 1600, haut: true })],
-      [3.6, () => { for (let i = 0; i < 5; i++) grains.push({ x: fl.x + (i - 2) * 26, y: fl.y - 10, v: 150 + i * 8, rot: 0 }); }],
-      [6.6, () => dialogue(touche ? "* Hi hi hi… tu es vraiment trop naïf." : "* … Tu les as évités ? Bon. Fini de jouer.", { duree: 2200, haut: true })],
-      [7.2, () => { anneau = { r: 120, depart: 7.2 }; }],
-      [9.4, () => { boule = { x: L + 40, y: fl.y }; }],
-      [10.4, () => dialogue("* Une boule de feu a chassé la fleur. Ouf.", { duree: 1900, haut: true })],
-    ].map(([t, f]) => ({ t, f, fait: false }));
-    boucle((t, dt) => {
-      for (const e of etapes) if (!e.fait && t >= e.t) { e.fait = true; e.f(); }
-      ctx.clearRect(0, 0, L, H);
-      const voile = lisse(t / 0.5) * (1 - lisse((t - (DUREE - 0.6)) / 0.6));
-      ctx.fillStyle = `rgba(0,0,0,${0.93 * voile})`;
-      ctx.fillRect(0, 0, L, H);
-      ctx.globalAlpha = voile;
-      // l'âme suit la souris, dans la boîte
-      ame.x += (Math.min(bx + BW - 12, Math.max(bx + 12, souris.x)) - ame.x) * Math.min(1, dt * 12);
-      ame.y += (Math.min(by + BH - 12, Math.max(by + 12, souris.y)) - ame.y) * Math.min(1, dt * 12);
-      // la fleur (balancement), puis chassée par la boule de feu
-      if (fl.chasse) { fl.vy += 600 * dt; fl.x += fl.vx * dt; fl.y += fl.vy * dt; fl.rot -= dt * 8; }
-      else fl.rot = Math.sin(t * 2.5) * 0.12;
-      fleur(ctx, fl.x, fl.y, 30, fl.rot);
-      // boîte
-      ctx.strokeStyle = "#fff"; ctx.lineWidth = 4;
-      ctx.strokeRect(bx, by, BW, BH);
-      // grains qui foncent vers l'âme
-      for (const g of grains) {
-        const d = Math.hypot(ame.x - g.x, ame.y - g.y) || 1;
-        g.x += ((ame.x - g.x) / d) * g.v * dt; g.y += ((ame.y - g.y) / d) * g.v * dt; g.rot += dt * 10;
-        grain(ctx, g.x, g.y, g.rot);
-        if (d < 12 && !g.mort) { g.mort = true; if (!touche) { touche = true; pv = 1; flash = 0.5; trembler(300); } }
-      }
-      grains = grains.filter((g) => !g.mort && t < 7.2);
-      // l'anneau qui se referme
-      if (anneau) {
-        const r = boule && boule.x < fl.x + 30 ? anneau.r : Math.max(22, anneau.r - (t - anneau.depart) * 40);
-        for (let i = 0; i < 16; i++) { const a = (i / 16) * Math.PI * 2 + t; grain(ctx, ame.x + Math.cos(a) * r, ame.y + Math.sin(a) * r, a * 3); }
-      }
-      // la boule de feu
-      if (boule && !fl.chasse) {
-        boule.x -= 900 * dt;
-        const g = ctx.createRadialGradient(boule.x, boule.y, 0, boule.x, boule.y, 26);
-        g.addColorStop(0, "#fff7c0"); g.addColorStop(0.4, "#ff9a2a"); g.addColorStop(1, "rgba(255,60,0,0)");
-        ctx.fillStyle = g; ctx.beginPath(); ctx.arc(boule.x, boule.y, 26, 0, Math.PI * 2); ctx.fill();
-        if (boule.x < fl.x + 20) { fl.chasse = true; fl.vx = -520; fl.vy = -380; anneau = null; trembler(250); if (window.Magie) window.Magie.explosion(fl.x, fl.y, 24, ["flamme", "braise", "blanc"], 6); }
-      }
-      if (!(flash > 0 && Math.floor(t * 20) % 2)) dessinerCoeur(ctx, ame.x, ame.y, 20, "#ff1a1a");
-      // PV
-      ctx.font = "26px 'VT323', monospace"; ctx.textAlign = "left"; ctx.textBaseline = "middle";
-      ctx.fillStyle = "#fff"; ctx.fillText("VOUS   NV 1", bx, by + BH + 30);
-      ctx.fillText("PV", bx + 170, by + BH + 30);
-      ctx.fillStyle = "#c00"; ctx.fillRect(bx + 205, by + BH + 20, 60, 20);
-      ctx.fillStyle = "#ff0"; ctx.fillRect(bx + 205, by + BH + 20, 60 * (pv / 20), 20);
-      ctx.fillStyle = "#fff"; ctx.fillText(`${pv} / 20`, bx + 280, by + BH + 30);
-      ctx.globalAlpha = 1;
-      if (flash > 0) { flash -= dt; ctx.fillStyle = `rgba(255,255,255,${Math.max(0, flash)})`; ctx.fillRect(0, 0, L, H); }
-    }, DUREE, () => { cv.remove(); fini(); });
-  });
-
   // ==================================================================
   // TEMMIE : les titres sont « temmifiés »
   // ==================================================================
@@ -1189,7 +1170,7 @@
     }, DUREE, () => { racine.classList.remove("sans-controle"); cv.remove(); fini(); });
   });
 
-  window.Sorts.enregistrerDemons({ omega, knight, roaring, genocide, kris });
+  window.Sorts.enregistrerDemons({ omega, knight, roaring, genocide, kris, chara, gaster });
 
-  window.Sorts.enregistrerAilleurs({ gaster, determination, sans, toby, spamton, chara, flowey, temmie, papyrus, jevil, mettaton, noelle, ralsei, berdly, susie });
+  window.Sorts.enregistrerAilleurs({ determination, sans, toby, spamton, temmie, papyrus, jevil, mettaton, noelle, ralsei, berdly, susie });
 })();
