@@ -514,7 +514,7 @@
       saisie = (saisie + e.key.toLowerCase()).slice(-14);
       const S = window.Sorts;
       // sorts déjà présents ici, et nouveaux sorts (assets/js/sorts.js)
-      const MOTS = ["arise", "monika", "ignis", "glacies", "overdrive", "umbra", "fulgur", "zephyr", "terra", "void", "chronos",
+      const MOTS = ["arise", "monika", "ignis", "glacies", "overdrive", "umbra", "fulgur", "zephyr", "terra", "void", "chronos", "levitas",
         // sorts du grimoire maudit (assets/js/demons.js)
         "sanguis", "inferno", "catena", "oculus", "lamina", "spiritus", "possessio", "pactum", "ruina",
         // sorts venus d'ailleurs (assets/js/ailleurs.js)

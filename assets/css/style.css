@@ -1425,3 +1425,8 @@ html.pedant main h1, html.pedant main h2, html.pedant main h3 { text-decoration:
 @keyframes choc { 0% { translate: 0 0; filter: brightness(3) hue-rotate(250deg); } 20% { translate: 14px -4px; } 40% { translate: -10px 3px; } 60% { translate: 6px -2px; } 100% { translate: 0 0; filter: none; } }
 .susie-banniere { color: #f3d0ff; text-shadow: 0 0 12px #c04dff, 0 0 40px #7a1fb0; }
 .poussiere { transition: opacity 0.15s ease !important; filter: none; transform: none; }
+
+/* levitas : antigravité */
+html.levitation .flottant { cursor: grab; user-select: none; -webkit-user-select: none; touch-action: none; }
+html.levitation .flottant.saisi { cursor: grabbing; filter: drop-shadow(0 18px 18px rgba(0, 0, 0, 0.45)); }
+html.levitation body { overflow-x: hidden; }

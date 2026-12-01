@@ -67,6 +67,7 @@ Taper au clavier, n'importe où sur le site (hors formulaire).
 | `overdrive` | mode cybernétique : scanlines, glitchs, pluie de caractères, terminal |
 | `void` | une faille aspire l'interface, qui revient dans une dimension alternative (retaper pour revenir) |
 | `chronos` | le temps s'arrête puis remonte en arrière |
+| `levitas` | antigravité : tous les éléments flottent, on les attrape et on les lance à la souris (retaper ou Échap pour que tout retombe à sa place) |
 | `determination` | l'âme se brise (GAME OVER), se reforme, puis le portfolio est sauvegardé |
 | `sans` | tout le site passe en Comic Sans |
 | `toby` | un petit chien traverse la page et vole le titre, puis le rapporte |

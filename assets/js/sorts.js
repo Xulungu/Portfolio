@@ -9,6 +9,7 @@
      void       -> une faille aspire l'interface, qui revient dans une dimension alternative
                    (retaper pour revenir)
      chronos    -> le temps s'arrête puis remonte en arrière
+     levitas    -> antigravité : les éléments flottent et se déplacent à la souris
      spellbook  -> ouvre le grimoire à quatre feuilles (sorts découverts)
      diabolus   -> une cinquième feuille pousse : le grimoire devient maudit,
                    seuls les sorts démoniaques (assets/js/demons.js) répondent (retaper pour le refermer)
@@ -35,6 +36,7 @@
     { id: "overdrive", nom: "Overdrive", mot: "overdrive", element: "Technologie", couleur: "#39ff88", desc: "Le portfolio passe en mode cybernétique.", indice: "Pousser la machine au-delà de ses limites." },
     { id: "void", nom: "Void", mot: "void", element: "Néant", couleur: "#c084fc", desc: "Une faille aspire l'interface, qui revient dans une dimension alternative.", indice: "Le vide, dans la langue d'aujourd'hui." },
     { id: "chronos", nom: "Chronos", mot: "chronos", element: "Temps", couleur: "#f5d68a", desc: "Le temps s'arrête, puis remonte en arrière.", indice: "Le dieu qui dévore les heures." },
+    { id: "levitas", nom: "Levitas", mot: "levitas", element: "Gravité", couleur: "#b9f0ff", desc: "Tout perd son poids : les éléments flottent et s'attrapent à la souris pour être lancés (retaper pour rétablir la gravité).", indice: "La légèreté, dans la langue des anciens." },
     { id: "monika", nom: "Just Monika", mot: "monika", element: "Cœur", couleur: "#f387b4", desc: "Une présidente de club s'invite, et tout passe au vert émeraude.", indice: "Just…" },
     // clins d'œil à Undertale et Deltarune (effets dans assets/js/ailleurs.js)
     { id: "determination", nom: "Détermination", mot: "determination", element: "Âme", couleur: "#ff2020", desc: "L'âme se brise (GAME OVER), se reforme, puis le portfolio est sauvegardé.", indice: "Ce qui pousse à continuer malgré tout (en anglais)." },
@@ -1248,8 +1250,145 @@
     setTimeout(() => b.remove(), 2200);
   }
 
+  // ------------------------------------------------------------------ LEVITAS : antigravité
+  // Tous les éléments décollent et flottent ; on peut les attraper et les lancer à la souris.
+  // Retaper « levitas » (ou Échap) rétablit la gravité : tout retombe à sa place.
+  let levitation = null;
+  function levitas() {
+    if (levitation) { levitation.arreter(); return; }
+    if (reduit) { notifier("Vous vous sentez plus léger… mais rien ne décolle (animations réduites)."); return; }
+    const pris = prendre(leger() ? 60 : 140);
+    const L = () => window.innerWidth, H = () => window.innerHeight;
+    const corps = pris.map(({ el, avant }) => {
+      const r = el.getBoundingClientRect();
+      el.classList.add("flottant");
+      return {
+        el, avant, r, sx: window.scrollX, sy: window.scrollY,
+        x: 0, y: 0, vx: alea(-12, 12), vy: alea(-40, -10), rot: 0, vrot: alea(-8, 8),
+        haut: alea(-70, -15), phase: alea(0, Math.PI * 2), ampl: alea(4, 10), saisi: false,
+      };
+    });
+    const parEl = new Map(corps.map((c) => [c.el, c]));
+    racine.classList.add("levitation");
+    let saisie = null, bouge = 0, fin = null, actif = true, dessus = 60;
+
+    function trouver(cible) {
+      for (let n = cible; n && n !== document.body; n = n.parentElement) if (parEl.has(n)) return parEl.get(n);
+      return null;
+    }
+    function presser(e) {
+      if (fin || e.button !== 0) return;
+      const c = trouver(e.target);
+      if (!c) return;
+      e.preventDefault();
+      saisie = { c, dx: e.clientX - c.x, dy: e.clientY - c.y, px: e.clientX, py: e.clientY, t: performance.now() };
+      c.saisi = true; c.vx = 0; c.vy = 0;
+      c.el.classList.add("saisi");
+      // l'élément attrapé passe au premier plan (et y reste une fois lâché)
+      if (getComputedStyle(c.el).position === "static") c.el.style.position = "relative";
+      c.el.style.zIndex = String(++dessus);
+      bouge = 0;
+    }
+    function glisser(e) {
+      if (!saisie) return;
+      const c = saisie.c, maintenant = performance.now();
+      const dt = Math.max(1, maintenant - saisie.t) / 1000;
+      const nx = e.clientX - saisie.dx, ny = e.clientY - saisie.dy;
+      bouge += Math.hypot(e.clientX - saisie.px, e.clientY - saisie.py);
+      // la vitesse du geste sert à lancer l'élément quand on le lâche
+      c.vx = c.vx * 0.5 + ((nx - c.x) / dt) * 0.5;
+      c.vy = c.vy * 0.5 + ((ny - c.y) / dt) * 0.5;
+      c.x = nx; c.y = ny;
+      saisie.px = e.clientX; saisie.py = e.clientY; saisie.t = maintenant;
+    }
+    function lacher() {
+      if (!saisie) return;
+      const c = saisie.c;
+      c.saisi = false;
+      c.el.classList.remove("saisi");
+      c.vrot += c.vx * 0.02;
+      saisie = null;
+    }
+    // un élément qu'on vient de déplacer ne déclenche pas son lien ou son bouton
+    function clic(e) { if (bouge > 4 && trouver(e.target)) { e.preventDefault(); e.stopPropagation(); bouge = 0; } }
+    function echap(e) { if (e.key === "Escape") arreter(); }
+    document.addEventListener("pointerdown", presser, true);
+    window.addEventListener("pointermove", glisser, true);
+    window.addEventListener("pointerup", lacher, true);
+    window.addEventListener("pointercancel", lacher, true);
+    document.addEventListener("click", clic, true);
+    document.addEventListener("keydown", echap);
+
+    let prec = performance.now(), t = 0;
+    function image(n) {
+      const dt = Math.min(0.05, (n - prec) / 1000);
+      prec = n; t += dt;
+      const dec = lisse(t / 1.2); // décollage progressif
+      for (const c of corps) {
+        if (c.saisi) { c.rot *= 0.9; }
+        else if (fin) {
+          // la gravité revient : chaque élément retombe à sa place avec un petit rebond
+          const k = Math.min(1, (n - fin) / 900);
+          c.vx += (-c.x * 60 - c.vx * 9) * dt;
+          c.vy += (-c.y * 60 - c.vy * 9) * dt + 900 * dt * (1 - k);
+          c.vrot += (-c.rot * 40 - c.vrot * 8) * dt;
+        } else {
+          // flottement : on remonte doucement vers sa hauteur de vol en ondulant, l'air freine
+          const cible = c.haut * dec + Math.sin(t * 1.3 + c.phase) * c.ampl;
+          c.vy += (cible - c.y) * 1.6 * dt * (Math.abs(c.vx) + Math.abs(c.vy) < 60 ? 1 : 0.15);
+          c.vx *= Math.pow(0.55, dt); c.vy *= Math.pow(0.55, dt);
+          c.vrot += (Math.sin(t * 0.9 + c.phase) * 4 - c.rot * 0.6) * dt;
+          c.vrot *= Math.pow(0.6, dt);
+        }
+        if (!c.saisi) { c.x += c.vx * dt; c.y += c.vy * dt; c.rot += c.vrot * dt; }
+        // rebond sur les bords de l'écran
+        if (!fin) {
+          const gx = c.r.left - (window.scrollX - c.sx), gy = c.r.top - (window.scrollY - c.sy);
+          const minX = -gx, maxX = L() - gx - c.r.width, minY = -gy, maxY = H() - gy - c.r.height;
+          if (maxX > minX) {
+            if (c.x < minX) { c.x = minX; c.vx = Math.abs(c.vx) * 0.6; }
+            if (c.x > maxX) { c.x = maxX; c.vx = -Math.abs(c.vx) * 0.6; }
+          }
+          if (maxY > minY && gy > -c.r.height && gy < H()) {
+            if (c.y < minY) { c.y = minY; c.vy = Math.abs(c.vy) * 0.6; }
+            if (c.y > maxY) { c.y = maxY; c.vy = -Math.abs(c.vy) * 0.6; }
+          }
+        }
+        c.el.style.transform = `translate(${c.x.toFixed(1)}px, ${c.y.toFixed(1)}px) rotate(${c.rot.toFixed(2)}deg)`;
+      }
+      if (fin && n - fin > 1500) { terminer(); return; }
+      if (actif) requestAnimationFrame(image);
+    }
+    requestAnimationFrame(image);
+    const minuteur = setTimeout(arreter, 90000);
+
+    function arreter() {
+      if (fin) return;
+      lacher();
+      fin = performance.now();
+      racine.classList.remove("levitation");
+      trembler(250);
+    }
+    function terminer() {
+      actif = false;
+      clearTimeout(minuteur);
+      document.removeEventListener("pointerdown", presser, true);
+      window.removeEventListener("pointermove", glisser, true);
+      window.removeEventListener("pointerup", lacher, true);
+      window.removeEventListener("pointercancel", lacher, true);
+      document.removeEventListener("keydown", echap);
+      setTimeout(() => document.removeEventListener("click", clic, true), 50);
+      corps.forEach((c) => c.el.classList.remove("flottant", "saisi"));
+      rendre(pris);
+      levitation = null;
+      notifier("La gravité est revenue.");
+    }
+    levitation = { arreter };
+    notifier("Plus rien ne pèse : attrapez les éléments à la souris. Retapez « levitas » pour rétablir la gravité.");
+  }
+
   // ------------------------------------------------------------------ point d'entrée
-  const ACTIONS = { overdrive, umbra, fulgur, zephyr, terra, void: voidSort, chronos };
+  const ACTIONS = { overdrive, umbra, fulgur, zephyr, terra, void: voidSort, chronos, levitas };
   const ACTIONS_DEMONS = {}; // remplies par assets/js/demons.js
   const ACTIONS_AILLEURS = {}; // remplies par assets/js/ailleurs.js
   const ANCIENS = { ignis: "ignis", glacies: "glacies", arise: "domaine", monika: "monika", surcharge: "surcharge" };
