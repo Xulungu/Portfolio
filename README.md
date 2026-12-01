@@ -66,13 +66,13 @@ Taper au clavier, n'importe où sur le site (hors formulaire).
 | `umbra` | une ombre du curseur le suit avec quelques secondes de retard |
 | `overdrive` | mode cybernétique : scanlines, glitchs, pluie de caractères, terminal |
 | `void` | une faille aspire l'interface, qui revient dans une dimension alternative (retaper pour revenir) |
-| `chronos` | le temps s'arrête puis remonte en arrière |
+| `chronos` | le temps s'arrête puis remonte en arrière : annule toutes les modifications du site (thèmes, polices, Temmie, lévitation…) |
 | `levitas` | antigravité : tous les éléments flottent, on les attrape et on les lance à la souris (retaper ou Échap pour que tout retombe à sa place) |
 | `determination` | l'âme se brise (GAME OVER), se reforme, puis le portfolio est sauvegardé |
-| `sans` | tout le site passe en Comic Sans |
+| `sans` | tout le site passe en Comic Sans (reste jusqu'à ce qu'on retape le mot) |
 | `toby` | un petit chien traverse la page et vole le titre, puis le rapporte |
-| `temmie` | les titres et les boutons sont « temmifiés » (lEttRes aU HasArD) |
-| `papyrus` | tout le site passe en police Papyrus. Nyeh heh heh ! |
+| `temmie` | tout le texte du site est « temmifié » (lEttRes aU HasArD), les titres tremblent ; reste jusqu'à ce qu'on retape le mot |
+| `papyrus` | tout le site passe en police Papyrus, jusqu'à ce qu'on retape le mot. Nyeh heh heh ! |
 | `mettaton` | show télévisé : projecteurs, confettis, bandeau « en direct » et audience |
 | `noelle` | neige et guirlandes ; un clic lance un éclat de glace |
 | `ralsei` | soins pour toute la page, et un gâteau |
@@ -103,6 +103,8 @@ Taper au clavier, n'importe où sur le site (hors formulaire).
 | `spamton` | des publicités [[Incroyables]] envahissent l'écran (en fermer une en ouvre deux) |
 | `jevil` | le chaos : les éléments tournent sur eux-mêmes, des cartes volent |
 | code Konami | le sceau du démon (emplacement mystérieux) |
+
+Les modifications d'arise, monika, void, sanguis, sans, papyrus et temmie restent d'une page à l'autre jusqu'à ce qu'on retape le mot ; `chronos` les annule toutes.
 
 Chaque grimoire refuse les sorts de l'autre. Les clins d'œil à Undertale et Deltarune sont répartis entre les deux.
 

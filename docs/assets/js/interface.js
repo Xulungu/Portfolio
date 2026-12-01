@@ -385,6 +385,13 @@
       return actif;
     }
 
+    /** Retire le thème actif (chronos). Renvoie true s'il y en avait un. */
+    function effacerTheme() {
+      const t = themeActuel();
+      if (t) basculerTheme(t);
+      return !!t;
+    }
+
     // Domaine du Monarque -------------------------------------------------
     function domaine() {
       if (basculerTheme("monarque")) {
@@ -527,7 +534,7 @@
       else if (saisie.endsWith("diabolus")) { saisie = ""; if (S) S.diabolus(); }
     });
 
-    window.EasterEggs = { domaine, monika, surcharge, ignis, glacies, basculerTheme };
+    window.EasterEggs = { domaine, monika, surcharge, ignis, glacies, basculerTheme, effacerTheme };
 
     // Un indice pour les curieux qui ouvrent la console
     console.log("%c✦ Ce site cache quelques secrets… essaie de taper certains mots au clavier.", "color:#4fd8ff;font-size:14px;font-weight:bold");

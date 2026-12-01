@@ -236,12 +236,18 @@
   // ==================================================================
   // SANS : tout le site passe en Comic Sans
   // ==================================================================
-  const sans = unique("sans", (fini) => {
-    racine.classList.add("comic");
-    dialogue("* heh. tout le site est en comic sans maintenant. c'est plus… détendu.", { duree: 3400 });
-    notifier("heh heh.");
-    setTimeout(() => { racine.classList.remove("comic"); fini(); }, reduit ? 3500 : 7500);
+  // mode qui reste jusqu'à ce qu'on retape « sans » (ou chronos)
+  window.Sorts.enregistrerMode("sans", {
+    exclut: ["papyrus"],
+    activer() { racine.classList.add("comic"); },
+    desactiver() { racine.classList.remove("comic"); },
   });
+  function sans() {
+    if (window.Sorts.basculerMode("sans")) {
+      dialogue("* heh. tout le site est en comic sans maintenant. c'est plus… détendu.", { duree: 3400 });
+      notifier("heh heh. (retapez « sans » pour revenir à la police normale)");
+    } else notifier("La police normale est de retour. heh.");
+  }
 
   // ==================================================================
   // TOBY : le petit chien qui vole le titre
@@ -528,41 +534,53 @@
       return x;
     }).join("");
   }
-  const temmie = unique("temmie", (fini) => {
-    policePixel();
-    const DUREE = 7000;
-    // tous les morceaux de texte des titres, boutons et liens du menu
-    const cibles = [];
-    document.querySelectorAll("main h1, main h2, main h3, .bouton, .entete .logo, .entete nav a").forEach((el) => {
-      const w = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
-      for (let n = w.nextNode(); n && cibles.length < 200; n = w.nextNode()) if (n.nodeValue.trim()) cibles.push({ n, original: n.nodeValue, el });
+  // Tout le texte du site (pas seulement les titres) ; les titres tremblent et changent sans arrêt.
+  const IGNORE_TEM = "script, style, noscript, textarea, input, select, code, pre, svg, canvas, .grimoire, .notifications, .rpg-dialogue, .sort-canvas, .visionneuse";
+  let temTextes = null, temTitres = null, temMinuteur = null;
+  function temmifierPage() {
+    temTextes = [];
+    const w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, {
+      acceptNode: (n) => (!n.nodeValue.trim() || !n.parentElement || n.parentElement.closest(IGNORE_TEM) ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT),
     });
-    const tremblent = new Set(cibles.map((c) => c.el));
-    cibles.forEach((c) => { c.n.nodeValue = temmifier(c.original); });
-    tremblent.forEach((el) => el.classList.add("tem-tremble"));
-    dialogue("* hOI !! bIEnvENuuE oO pOrTfOLIo d'EvAN !! tEm a bESoIN d'aRgEnT pOuR l'ÉcOOLe !!", { duree: 3600 });
-    const id = setInterval(() => cibles.forEach((c) => { c.n.nodeValue = temmifier(c.original); }), 700);
-    setTimeout(() => {
-      clearInterval(id);
-      cibles.forEach((c) => { c.n.nodeValue = c.original; });
-      tremblent.forEach((el) => el.classList.remove("tem-tremble"));
-      fini();
-    }, reduit ? 2500 : DUREE);
-  });
+    for (let n = w.nextNode(); n; n = w.nextNode()) temTextes.push({ n, original: n.nodeValue });
+    temTextes.forEach((c) => { c.n.nodeValue = temmifier(c.original); });
+    temTitres = temTextes.filter((c) => c.n.parentElement.closest("h1, h2, h3, .bouton, .entete .logo, .entete nav a"));
+    temTitres.forEach((c) => c.n.parentElement.classList.add("tem-tremble"));
+    if (!reduit) temMinuteur = setInterval(() => temTitres.forEach((c) => { if (c.n.isConnected) c.n.nodeValue = temmifier(c.original); }), 700);
+  }
+  function detemmifierPage() {
+    clearInterval(temMinuteur);
+    if (!temTextes) return;
+    temTextes.forEach((c) => { if (c.n.isConnected) c.n.nodeValue = c.original; });
+    temTitres.forEach((c) => c.n.parentElement && c.n.parentElement.classList.remove("tem-tremble"));
+    temTextes = temTitres = null;
+  }
+  window.Sorts.enregistrerMode("temmie", { activer() { policePixel(); temmifierPage(); }, desactiver: detemmifierPage });
+  function temmie() {
+    if (window.Sorts.basculerMode("temmie")) {
+      dialogue("* hOI !! bIEnvENuuE oO pOrTfOLIo d'EvAN !! tEm a bESoIN d'aRgEnT pOuR l'ÉcOOLe !!", { duree: 3600 });
+      notifier("tOuT eSt tEmmIFié !! (retapez « temmie » pour revenir)");
+    } else notifier("Le texte redevient normal… bOi.");
+  }
 
   // ==================================================================
-  // PAPYRUS : la police… particulière
+  // PAPYRUS : la police… particulière (reste jusqu'à ce qu'on retape « papyrus »)
   // ==================================================================
-  const papyrus = unique("papyrus", (fini) => {
-    racine.classList.add("papyrus");
+  window.Sorts.enregistrerMode("papyrus", {
+    exclut: ["sans"],
+    activer() { racine.classList.add("papyrus"); },
+    desactiver() { racine.classList.remove("papyrus"); },
+  });
+  function papyrus() {
+    if (!window.Sorts.basculerMode("papyrus")) { notifier("Le site retrouve une police… ordinaire. Dommage."); return; }
     const titre = document.createElement("div");
     titre.className = "papyrus-cri";
     titre.setAttribute("aria-hidden", "true");
     titre.innerHTML = "NYEH HEH HEH !<span>🍝</span>";
     document.body.append(titre);
-    notifier("Le site entier est maintenant écrit en Papyrus. Quelle élégance.");
-    setTimeout(() => { titre.remove(); racine.classList.remove("papyrus"); fini(); }, reduit ? 3000 : 7000);
-  });
+    notifier("Le site entier est maintenant écrit en Papyrus. Quelle élégance. (retapez « papyrus » pour revenir)");
+    setTimeout(() => titre.remove(), reduit ? 2500 : 4000);
+  }
 
   // ==================================================================
   // JEVIL : le chaos

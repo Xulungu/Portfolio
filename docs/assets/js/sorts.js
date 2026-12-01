@@ -35,15 +35,15 @@
     { id: "umbra", nom: "Umbra", mot: "umbra", element: "Ombre", couleur: "#8b5cf6", desc: "Une ombre du curseur le suit, avec quelques secondes de retard.", indice: "Ce qui vous suit quand la lumière est derrière vous." },
     { id: "overdrive", nom: "Overdrive", mot: "overdrive", element: "Technologie", couleur: "#39ff88", desc: "Le portfolio passe en mode cybernétique.", indice: "Pousser la machine au-delà de ses limites." },
     { id: "void", nom: "Void", mot: "void", element: "Néant", couleur: "#c084fc", desc: "Une faille aspire l'interface, qui revient dans une dimension alternative.", indice: "Le vide, dans la langue d'aujourd'hui." },
-    { id: "chronos", nom: "Chronos", mot: "chronos", element: "Temps", couleur: "#f5d68a", desc: "Le temps s'arrête, puis remonte en arrière.", indice: "Le dieu qui dévore les heures." },
+    { id: "chronos", nom: "Chronos", mot: "chronos", element: "Temps", couleur: "#f5d68a", desc: "Le temps s'arrête, puis remonte en arrière : toutes les modifications du site sont annulées.", indice: "Le dieu qui dévore les heures." },
     { id: "levitas", nom: "Levitas", mot: "levitas", element: "Gravité", couleur: "#b9f0ff", desc: "Tout perd son poids : les éléments flottent et s'attrapent à la souris pour être lancés (retaper pour rétablir la gravité).", indice: "La légèreté, dans la langue des anciens." },
     { id: "monika", nom: "Just Monika", mot: "monika", element: "Cœur", couleur: "#f387b4", desc: "Une présidente de club s'invite, et tout passe au vert émeraude.", indice: "Just…" },
     // clins d'œil à Undertale et Deltarune (effets dans assets/js/ailleurs.js)
     { id: "determination", nom: "Détermination", mot: "determination", element: "Âme", couleur: "#ff2020", desc: "L'âme se brise (GAME OVER), se reforme, puis le portfolio est sauvegardé.", indice: "Ce qui pousse à continuer malgré tout (en anglais)." },
-    { id: "sans", nom: "Sans", mot: "sans", element: "Os", couleur: "#5aa0ff", desc: "Tout le site passe en Comic Sans. heh.", indice: "Un squelette farceur, plus fort qu'il n'en a l'air." },
+    { id: "sans", nom: "Sans", mot: "sans", element: "Os", couleur: "#5aa0ff", desc: "Tout le site passe en Comic Sans (retaper pour revenir). heh.", indice: "Un squelette farceur, plus fort qu'il n'en a l'air." },
     { id: "toby", nom: "Toby", mot: "toby", element: "Chien", couleur: "#f2f2f2", desc: "Un petit chien blanc traverse la page et vole le titre.", indice: "Le créateur… ou son chien." },
-    { id: "temmie", nom: "Temmie", mot: "temmie", element: "tEm", couleur: "#f5e6c8", desc: "LeS TItrEs dU sItE sOnT tEmmIFiéS !!", indice: "hOI !! (elle veut aller à l'école)" },
-    { id: "papyrus", nom: "Papyrus", mot: "papyrus", element: "Spaghettis", couleur: "#ff8a1f", desc: "Le site entier passe dans une police… très particulière. Nyeh heh heh !", indice: "Un grand squelette, et une police d'écriture." },
+    { id: "temmie", nom: "Temmie", mot: "temmie", element: "tEm", couleur: "#f5e6c8", desc: "TOuT lE tExtE dU sItE eSt tEmmIFié !! (retaper pour revenir)", indice: "hOI !! (elle veut aller à l'école)" },
+    { id: "papyrus", nom: "Papyrus", mot: "papyrus", element: "Spaghettis", couleur: "#ff8a1f", desc: "Le site entier passe dans une police… très particulière (retaper pour revenir). Nyeh heh heh !", indice: "Un grand squelette, et une police d'écriture." },
     { id: "mettaton", nom: "Mettaton", mot: "mettaton", element: "Spectacle", couleur: "#ff5fa2", desc: "Le portfolio devient un show télévisé : projecteurs, confettis et audience.", indice: "Une star de la télé, en métal." },
     { id: "noelle", nom: "Noelle", mot: "noelle", element: "Glace", couleur: "#9fe3ff", desc: "La neige tombe, des guirlandes s'allument ; un clic lance un éclat de glace.", indice: "Une renne timide qui maîtrise la glace." },
     { id: "ralsei", nom: "Ralsei", mot: "ralsei", element: "Soin", couleur: "#5dff8f", desc: "Toute la page récupère des PV… et un gâteau tombe du ciel.", indice: "Un prince tout doux qui soigne et cuisine." },
@@ -735,7 +735,12 @@
       angH += v * dt * (Math.PI * 2 / 60) * 0.05;
       // remontée du défilement
       if (scrollDepart > 0 && t > 1.8 && t < 4.6) window.scrollTo(0, scrollDepart * (1 - lisse((t - 1.8) / 2.8)));
-      if (t > 4.6 && !ondeFin) { ondeFin = true; ondes.push({ t }); racine.classList.remove("chronos"); if (window.Magie && window.Magie.geler) window.Magie.geler(false); }
+      if (t > 4.6 && !ondeFin) {
+        ondeFin = true; ondes.push({ t }); racine.classList.remove("chronos");
+        if (window.Magie && window.Magie.geler) window.Magie.geler(false);
+        // le temps est remonté : toutes les modifications du site sont annulées
+        if (toutRetablir()) notifier("Chronos : le site est revenu à son état d'origine.");
+      }
 
       // grains de sable qui remontent pendant le retour en arrière
       if (t > 1.8 && t < 4.8 && Math.random() < (leger() ? 0.4 : 1)) sable.push({ x: cx + alea(-R, R), y: H + 5, v: alea(120, 320), vie: 1 });
@@ -793,7 +798,7 @@
       cv.remove();
       racine.classList.remove("chronos");
       if (window.Magie && window.Magie.geler) window.Magie.geler(false);
-      if (reduit) notifier("Chronos : le temps s'est arrêté un instant.");
+      if (reduit) { toutRetablir(); notifier("Chronos : le temps s'est arrêté un instant, et le site est revenu à son état d'origine."); }
       fini();
     });
   });
@@ -1406,6 +1411,41 @@
     notifier("Plus rien ne pèse : attrapez les éléments à la souris. Retapez « levitas » pour rétablir la gravité.");
   }
 
+  // ------------------------------------------------------------------ modes qui restent (police, textes…)
+  // Comme les thèmes (arise, monika…), certains sorts changent le site jusqu'à ce qu'on les retape,
+  // même en changeant de page (sessionStorage « modes »). Chronos les annule tous.
+  const MODES = {};
+  function lireModes() { try { return JSON.parse(sessionStorage.getItem("modes")) || []; } catch (e) { return []; } }
+  function ecrireModes(l) { try { sessionStorage.setItem("modes", JSON.stringify(l)); } catch (e) { /* rien */ } }
+  /** Déclare un mode { activer(restauration), desactiver(), exclut: [...] } et le remet s'il était actif. */
+  function enregistrerMode(nom, mode) {
+    MODES[nom] = mode;
+    if (lireModes().includes(nom)) mode.activer(true);
+  }
+  function desactiverMode(nom) {
+    const l = lireModes();
+    if (!l.includes(nom)) return;
+    if (MODES[nom]) MODES[nom].desactiver();
+    ecrireModes(l.filter((x) => x !== nom));
+  }
+  /** Active le mode, ou le retire s'il est déjà actif. Renvoie true s'il vient d'être activé. */
+  function basculerMode(nom) {
+    if (lireModes().includes(nom)) { desactiverMode(nom); return false; }
+    (MODES[nom].exclut || []).forEach(desactiverMode);
+    MODES[nom].activer(false);
+    ecrireModes([...lireModes(), nom]);
+    return true;
+  }
+  /** Chronos : tout ce qui a modifié le site revient à l'état d'origine. Renvoie true si quelque chose a changé. */
+  function toutRetablir() {
+    let change = false;
+    lireModes().forEach((m) => { desactiverMode(m); change = true; });
+    if (levitation) { levitation.arreter(); change = true; }
+    const eggs = window.EasterEggs;
+    if (eggs && eggs.effacerTheme && eggs.effacerTheme()) change = true;
+    return change;
+  }
+
   // ------------------------------------------------------------------ point d'entrée
   const ACTIONS = { overdrive, umbra, fulgur, zephyr, terra, void: voidSort, chronos, levitas };
   const ACTIONS_DEMONS = {}; // remplies par assets/js/demons.js
@@ -1437,7 +1477,7 @@
   function enregistrerAilleurs(actions) { Object.assign(ACTIONS_AILLEURS, actions); }
 
   window.Sorts = {
-    lancer: lancerSort, konami, decouvrir, ouvrirGrimoire, diabolus, enregistrerDemons, enregistrerAilleurs, estMaudit,
+    lancer: lancerSort, konami, enregistrerMode, basculerMode, toutRetablir, decouvrir, ouvrirGrimoire, diabolus, enregistrerDemons, enregistrerAilleurs, estMaudit,
     liste: SORTS, demons: DEMONS,
     outils: { toile, boucle, unique, trembler, souris, leger, alea, lisse, elementsVisibles, prendre, rendre, notifier },
   };
