@@ -14,6 +14,8 @@ chaque fichier part de « à quoi ça sert », puis montre comment c'est fait, a
 | [6-latice.md](6-latice.md) | `latice.js` : la partie de Latice jouable dans la page du projet |
 | [7-recettes.md](7-recettes.md) | Modifier le site pas à pas : ajouter un projet, un sort, changer un texte, publier |
 
+**Pour apprendre pas à pas** : ouvre [`cours.html`](cours.html) dans ton navigateur (double-clic). C'est un cours en 9 chapitres avec des démonstrations, une vérification à la fin de chaque chapitre, un quiz de 14 questions et un challenge (créer ton propre sort).
+
 Ordre de lecture conseillé : ce fichier, puis 1, 2, 3, et seulement ensuite 4 et 5 (ils s'appuient sur les précédents).
 Le fichier 7 sert de mémo quand on veut changer quelque chose.
 

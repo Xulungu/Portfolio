@@ -1,0 +1,544 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cours du portfolio</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;800&family=Rajdhani:wght@500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday : un cours qu'on suit à son rythme
+   IDEA le portfolio lui-même : un grimoire d'apprenti, chaque chapitre est une page, le quiz est l'épreuve
+   PICTURE la boucle d'animation qui tourne pour de vrai, avec son code à côté
+   COLOUR nuit #04050d, mana #4fd8ff, violet #8b5cf6, or #ffcc4d pour la réussite ; parchemin clair en thème clair
+   TYPE Cinzel (titres, comme le site) + Rajdhani (texte) + JetBrains Mono (code)
+   LAYOUT sommaire en haut, démo pleine largeur, chapitres en une colonne de lecture, quiz puis challenge */
+:root{color-scheme:light dark;--bg:light-dark(#f6f3ea,#04050d);--bg2:light-dark(#ece6d6,#0a1430);--ink:light-dark(#141824,#d9e7ff);--doux:light-dark(#555c70,#8fa4cc);--mana:light-dark(#0b6fb3,#4fd8ff);--violet:light-dark(#6a3fd4,#a78bfa);--or:light-dark(#9a6a00,#ffcc4d);--rouge:light-dark(#c0263a,#ff6b78);--vert:light-dark(#18794e,#4ade80);--bord:light-dark(#d6cdb4,rgba(90,180,255,.3));--code:light-dark(#1b2030,#060a18);--codeink:#d9e7ff}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:500 17px/1.6 Rajdhani,"Segoe UI",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Cinzel,"Times New Roman",serif;line-height:1.1;letter-spacing:-.01em;text-wrap:balance;margin:0 0 .5em}
+code{font:400 .86em/1.5 "JetBrains Mono",Consolas,monospace;overflow-wrap:anywhere;background:color-mix(in srgb,var(--mana) 12%,transparent);padding:.05em .3em;border-radius:4px}
+pre{overflow-x:auto;background:var(--code);color:var(--codeink);padding:16px 18px;border-radius:8px;border:1px solid var(--bord);font:400 14px/1.55 "JetBrains Mono",Consolas,monospace;margin:14px 0}
+pre code{background:none;padding:0;font-size:inherit}
+.band{padding:clamp(28px,4vw,56px) max(5vw,16px)}
+.col{max-width:860px;margin:0 auto}
+button,select,input{font:inherit}
+:focus-visible{outline:3px solid var(--mana);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.tete{background:var(--bg2);border-bottom:1px solid var(--bord)}
+.tete .col{max-width:1180px}
+.tete h1{font-size:clamp(32px,5vw,50px)}
+.tete p{color:var(--doux);max-width:62ch;margin:0 0 18px}
+.sommaire{display:flex;flex-wrap:wrap;gap:8px;margin:0;padding:0;list-style:none}
+.sommaire a{display:inline-flex;align-items:center;gap:8px;min-height:40px;padding:6px 12px;border:1px solid var(--bord);border-radius:20px;color:var(--ink);text-decoration:none;font-weight:600;background:var(--bg)}
+.sommaire a:hover{border-color:var(--mana)}
+.sommaire a.fait::before{content:"✓";color:var(--vert);font-weight:700}
+@media(max-width:600px){.sommaire{flex-wrap:nowrap;overflow-x:auto;padding-bottom:6px}.sommaire li{flex:none}}
+.barre{height:6px;background:color-mix(in srgb,var(--mana) 15%,transparent);border-radius:3px;margin:18px 0 0;overflow:hidden}
+.barre i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--mana),var(--violet));transition:width .4s}
+.barre-txt{font-size:14px;color:var(--doux);margin-top:6px}
+</style>
+<header class="band tete">
+  <div class="col">
+    <h1>Le code du portfolio, en cours</h1>
+    <p>Neuf chapitres pour comprendre comment ton site est construit, de la page PHP jusqu'aux sorts. Chaque chapitre se termine par une petite vérification. À la fin : un quiz de 14 questions, puis un challenge à faire dans le vrai projet. Ta progression est gardée dans ce navigateur.</p>
+    <ul class="sommaire" id="sommaire"></ul>
+    <div class="barre"><i id="barre"></i></div>
+    <div class="barre-txt" id="barre-txt"></div>
+  </div>
+</header>
+
+<style>
+.demo{background:var(--code);color:var(--codeink);border-bottom:1px solid var(--bord)}
+.demo .col{max-width:1180px;display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:28px;align-items:stretch}
+.demo h2{color:#fff;font-size:clamp(24px,3vw,34px)}
+.demo p{color:#a9bad9;margin:0 0 12px}
+.scene{position:relative;min-height:320px;border:1px solid rgba(79,216,255,.3);border-radius:10px;overflow:hidden;background:radial-gradient(600px 300px at 70% 0%,rgba(47,123,255,.22),transparent 70%),#03040b}
+.scene canvas{position:absolute;inset:0;width:100%;height:100%}
+.reglages{display:flex;flex-wrap:wrap;gap:10px 18px;margin-top:12px;color:#cfe0ff;font-size:15px}
+.reglages label{display:flex;align-items:center;gap:8px;min-height:44px}
+.reglages input[type=range]{width:140px;accent-color:#4fd8ff}
+.reglages input[type=checkbox]{width:20px;height:20px;accent-color:#4fd8ff}
+.demo pre{background:#060a18;margin:0;height:100%;font-size:13px}
+.hl{color:#ffcc4d}
+@media(max-width:820px){.demo .col{grid-template-columns:1fr}}
+</style>
+<section class="band demo" aria-label="Démonstration">
+  <div class="col">
+    <div>
+      <h2>Ce qui fait bouger tout le site</h2>
+      <p>Chaque effet du portfolio est une boucle comme celle-ci : effacer, déplacer chaque particule de <code style="color:#ffcc4d;background:rgba(255,204,77,.12)">vitesse × dt</code>, redessiner, recommencer.</p>
+      <div class="scene"><canvas id="demo"></canvas></div>
+      <div class="reglages">
+        <label>Images/s simulées <input type="range" id="ips" min="10" max="60" step="5" value="60"> <b id="ips-v">60</b></label>
+        <label><input type="checkbox" id="avec-dt" checked> multiplier par <code style="background:none;color:#ffcc4d">dt</code></label>
+        <label><input type="checkbox" id="avec-lisse" checked> départ avec <code style="background:none;color:#ffcc4d">lisse()</code></label>
+      </div>
+      <p style="font-size:15px;margin-top:6px">Baisse les images par seconde : avec <code style="background:none;color:#ffcc4d">dt</code>, les particules gardent la même vitesse ; sans, elles ralentissent avec la machine.</p>
+    </div>
+<pre><code>function image(n) {
+  const dt = (n - prec) / 1000;      <span class="hl">// secondes depuis la dernière image</span>
+  prec = n;
+  const t = (n - t0) / 1000;         <span class="hl">// temps depuis le début</span>
+  const force = lisse(t / 1.5);      <span class="hl">// 0 → 1 en douceur sur 1,5 s</span>
+
+  ctx.clearRect(0, 0, L, H);         <span class="hl">// 1. on efface</span>
+  for (const p of particules) {
+    p.y -= p.v * force * dt;         <span class="hl">// 2. on déplace</span>
+    p.vie -= dt;
+    dessiner(p);                     <span class="hl">// 3. on redessine</span>
+  }
+  requestAnimationFrame(image);      <span class="hl">// 4. on recommence</span>
+}</code></pre>
+  </div>
+</section>
+
+<style>
+.chap{border-bottom:1px solid var(--bord)}
+.chap:nth-of-type(even){background:var(--bg2)}
+.chap h2{font-size:clamp(26px,3.4vw,38px)}
+.num{display:block;font:700 15px Rajdhani,sans-serif;color:var(--mana);margin-bottom:4px}
+.but{color:var(--doux);font-size:16px;margin:0 0 18px}
+.retenir{border-left:4px solid var(--or);padding:10px 16px;margin:18px 0;background:color-mix(in srgb,var(--or) 9%,transparent);border-radius:0 8px 8px 0}
+.retenir b{color:var(--or)}
+.check{margin-top:22px;padding:16px 18px;border:1px solid var(--bord);border-radius:10px;background:var(--bg)}
+.check p{margin:0 0 10px;font-weight:600}
+.choix{display:grid;gap:8px}
+.choix button{display:block;width:100%;text-align:left;min-height:44px;padding:10px 14px;border:1px solid var(--bord);border-radius:8px;background:transparent;color:var(--ink);cursor:pointer;line-height:1.35}
+.choix button:hover:not(:disabled){border-color:var(--mana)}
+.choix button.bon{border-color:var(--vert);background:color-mix(in srgb,var(--vert) 14%,transparent)}
+.choix button.faux{border-color:var(--rouge);background:color-mix(in srgb,var(--rouge) 12%,transparent)}
+.explic{margin:10px 0 0;font-size:16px;color:var(--doux)}
+.explic b{color:var(--ink)}
+table{border-collapse:collapse;width:100%;font-size:16px;margin:12px 0}
+th,td{padding:8px 10px;border-bottom:1px solid var(--bord);text-align:left;vertical-align:top}
+th{font-size:14px;color:var(--doux)}
+.courbe{position:relative;height:200px;border:1px solid var(--bord);border-radius:10px;background:var(--bg);margin:12px 0}
+.courbe svg{position:absolute;inset:0;width:100%;height:100%}
+.ligne-ctrl{display:flex;flex-wrap:wrap;align-items:center;gap:12px;min-height:44px}
+.ligne-ctrl input{flex:1 1 200px;accent-color:var(--mana)}
+@media(max-width:600px){table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:8px}.stack td{border:0;padding:2px 0}}
+</style>
+<main id="chapitres"></main>
+
+<style>
+.quiz{background:var(--bg2)}
+.quiz h2,.defi h2{font-size:clamp(28px,4vw,42px)}
+.q{margin:18px 0;padding:18px;border:1px solid var(--bord);border-radius:10px;background:var(--bg)}
+.q .enonce{font-weight:700;margin:0 0 10px}
+.score{display:flex;flex-wrap:wrap;align-items:center;gap:14px;margin:20px 0 0;padding:16px 18px;border-radius:10px;border:1px solid var(--bord);background:var(--bg)}
+.score strong{font:800 clamp(30px,5vw,44px) Cinzel,serif;color:var(--mana)}
+.btn{min-height:44px;padding:8px 18px;border-radius:8px;border:1px solid var(--mana);background:transparent;color:var(--ink);font-weight:700;cursor:pointer}
+.btn.plein{background:var(--mana);color:var(--bg)}
+</style>
+<section class="band quiz" id="quiz">
+  <div class="col">
+    <span class="num">Épreuve finale</span>
+    <h2>Le quiz</h2>
+    <p class="but">14 questions sur tout le cours. Une seule tentative par question ; l'explication s'affiche tout de suite. Vise 11 bonnes réponses ou plus avant d'attaquer le challenge.</p>
+    <div id="questions"></div>
+    <div class="score"><span>Score</span><strong id="score">0 / 14</strong><span id="verdict" style="flex:1 1 220px;color:var(--doux)">Réponds aux questions pour voir ton score.</span><button class="btn" id="refaire" type="button">Recommencer le quiz</button></div>
+  </div>
+</section>
+
+<style>
+.etapes{counter-reset:e;list-style:none;padding:0;margin:16px 0}
+.etapes>li{counter-increment:e;position:relative;padding:14px 16px 14px 58px;margin:10px 0;border:1px solid var(--bord);border-radius:10px;background:var(--bg2)}
+.etapes>li::before{content:counter(e);position:absolute;left:16px;top:14px;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:var(--violet);color:#fff;font-weight:700}
+.etapes label{display:flex;gap:10px;align-items:flex-start;cursor:pointer}
+.etapes input{width:20px;height:20px;margin-top:4px;flex:none;accent-color:var(--vert)}
+details{margin:10px 0;border:1px solid var(--bord);border-radius:8px;padding:0 14px;background:var(--bg)}
+summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:700;color:var(--mana)}
+details[open]{padding-bottom:12px}
+.bonus{border:1px dashed var(--or);border-radius:10px;padding:14px 18px;margin-top:22px}
+.bonus h3{color:var(--or)}
+.copier{float:right;min-height:36px;padding:4px 12px;border-radius:6px;border:1px solid var(--bord);background:var(--bg);color:var(--ink);cursor:pointer;font-weight:600;font-size:14px}
+footer{padding:28px max(5vw,16px);color:var(--doux);font-size:15px;text-align:center}
+</style>
+<section class="band defi" id="challenge">
+  <div class="col">
+    <span class="num">Challenge</span>
+    <h2>Crée ton propre sort : Aqua</h2>
+    <p class="but">Objectif : quand on tape <code>aqua</code>, une averse tombe sur la page pendant 6 secondes, le sort s'inscrit dans le grimoire et il peut être relancé. Tout se fait dans le vrai projet, avec ce que tu as appris. Coche chaque étape quand elle marche.</p>
+    <ol class="etapes" id="etapes">
+      <li><label><input type="checkbox" data-e="0"><span><b>La fiche du grimoire.</b> Dans <code>assets/js/sorts.js</code>, ajoute une ligne pour <code>aqua</code> dans la liste <code>SORTS</code>, juste avant <code>surcharge</code>. Il lui faut un <code>id</code>, un <code>nom</code>, un <code>mot</code>, un <code>element</code>, une <code>couleur</code>, une <code>desc</code> et un <code>indice</code>. Vérification : tape <code>spellbook</code>, Aqua apparaît verrouillé avec ton indice.</span></label></li>
+      <li><label><input type="checkbox" data-e="1"><span><b>Le mot au clavier.</b> Ajoute <code>"aqua"</code> au bon endroit pour que la frappe soit reconnue (indice : chapitre 7). Vérification : rien ne se passe encore, mais aucune erreur dans la console (F12).</span></label></li>
+      <li><label><input type="checkbox" data-e="2"><span><b>Le squelette.</b> Écris <code>const aqua = unique("aqua", (fini) =&gt; { … })</code> avec une <code>toile()</code> et une <code>boucle()</code> de 6 secondes qui ne dessine rien, et le nettoyage à la fin. Branche-le dans <code>ACTIONS</code>. Vérification : taper <code>aqua</code> affiche « Nouveau sort inscrit dans le grimoire : Aqua ».</span></label></li>
+      <li><label><input type="checkbox" data-e="3"><span><b>La pluie.</b> Crée un tableau de 400 gouttes <code>{ x, y, v }</code> au hasard avec <code>alea()</code>. À chaque image : descends chaque goutte de <code>v * dt</code>, renvoie-la en haut quand elle sort de l'écran, dessine-la comme un petit trait.</span></label></li>
+      <li><label><input type="checkbox" data-e="4"><span><b>Le fondu.</b> Fais apparaître la pluie en 0,5 s et disparaître sur la dernière seconde avec <code>lisse()</code> (chapitre 6).</span></label></li>
+      <li><label><input type="checkbox" data-e="5"><span><b>Les finitions.</b> Version courte si <code>reduit</code> (une notification puis <code>fini()</code>), 150 gouttes seulement si <code>leger()</code>. Vérification : lance le sort deux fois d'affilée, puis encore une fois après la fin : il ne se lance pas en double et se relance bien.</span></label></li>
+    </ol>
+    <details><summary>Indice : où mettre « aqua » pour que la frappe soit reconnue ?</summary><p>Dans <code>assets/js/interface.js</code>, la liste <code>MOTS</code>. Sans ça, <code>lancerSort</code> n'est jamais appelé.</p></details>
+    <details><summary>Indice : le modèle d'un sort</summary><p>Ouvre <code>4-sorts-et-grimoire.md</code>, partie « <code>unique()</code> : un sort à la fois ». Copie la structure, et regarde comment <code>fulgur</code> ou <code>zephyr</code> utilisent <code>toile()</code> et <code>boucle()</code>.</p></details>
+    <details><summary>Indice : dessiner un trait</summary><pre><code>ctx.strokeStyle = "rgba(150, 200, 255, 0.6)";
+ctx.lineWidth = 1.5;
+ctx.beginPath();
+ctx.moveTo(g.x, g.y);
+ctx.lineTo(g.x - 2, g.y + 14);
+ctx.stroke();</code></pre></details>
+    <details><summary>Solution complète (ne l'ouvre qu'après avoir essayé)</summary>
+<button class="copier" type="button" data-copier="solution">Copier</button>
+<pre id="solution"><code>// 1. dans la liste SORTS, avant « surcharge »
+{ id: "aqua", nom: "Aqua", mot: "aqua", element: "Eau", couleur: "#4fa8ff", desc: "Une averse tombe sur la page.", indice: "L'eau, dans la langue des anciens." },
+
+// 2. dans interface.js : ajouter "aqua" dans MOTS
+
+// 3. dans sorts.js, avant « const ACTIONS »
+const aqua = unique("aqua", (fini) =&gt; {
+  if (reduit) { notifier("Il pleut… (animations réduites)"); fini(); return; }
+  const DUREE = 6;
+  const [cv, ctx] = toile();
+  const L = cv.width, H = cv.height;
+  const gouttes = Array.from({ length: leger() ? 150 : 400 }, () =&gt; ({ x: alea(0, L), y: alea(-H, 0), v: alea(600, 900) }));
+  boucle((t, dt) =&gt; {
+    ctx.clearRect(0, 0, L, H);
+    const vis = lisse(t / 0.5) * (1 - lisse((t - (DUREE - 1)) / 1));
+    ctx.strokeStyle = `rgba(150, 200, 255, ${0.6 * vis})`;
+    ctx.lineWidth = 1.5;
+    for (const g of gouttes) {
+      g.y += g.v * dt;
+      if (g.y &gt; H) g.y = alea(-60, 0);
+      ctx.beginPath(); ctx.moveTo(g.x, g.y); ctx.lineTo(g.x - 2, g.y + 14); ctx.stroke();
+    }
+  }, DUREE, () =&gt; { cv.remove(); fini(); });
+});
+
+// 4. const ACTIONS = { overdrive, …, levitas, aqua };</code></pre>
+    </details>
+    <div class="bonus">
+      <h3>Bonus, pour les plus courageux</h3>
+      <ul>
+        <li><b>Éclaboussures :</b> quand une goutte touche le bas de l'écran, appelle <code>window.Magie.explosion(g.x, H - 4, 3, ["cyan", "blanc"], 2)</code> une fois sur vingt.</li>
+        <li><b>Le vent :</b> fais pencher la pluie vers la souris avec <code>souris.x</code> (les gouttes à gauche du curseur vont vers la droite, et inversement).</li>
+        <li><b>Mode qui reste :</b> transforme Aqua en mode comme <code>sans</code> (chapitre 9) : la pluie tombe en continu jusqu'à ce qu'on retape le mot, et chronos l'arrête.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<footer>Cours écrit à partir du code réel du portfolio. Pour les détails, voir le dossier <code>documentation/</code> du projet.</footer>
+
+<script>
+{
+const CHAPITRES = [
+{ id: "c1", titre: "Comment une page est fabriquée", but: "Comprendre le trajet PHP → HTML → navigateur, et pourquoi le dossier docs/ existe.", html: `
+<p>Ton site est écrit en <b>PHP</b>, mais Netlify (l'hébergeur) ne sait pas exécuter de PHP. Il ne sait servir que des fichiers tout prêts : du HTML, du CSS, du JavaScript, des images.</p>
+<p>La solution : <code>outils/build.php</code> « joue » chaque page PHP une fois sur ton ordinateur et enregistre le HTML obtenu dans <code>docs/</code>. Netlify publie ce dossier.</p>
+<pre><code>index.php + data/ + contenus/      →  php outils/build.php  →  docs/index.html
+projet.php?id=latice                 →                         →  docs/projet-latice.html</code></pre>
+<p>Une page se construit toujours de la même façon :</p>
+<pre><code>require __DIR__ . '/includes/config.php';   // réglages, données, fonctions
+$titrePage = 'Portfolio';
+require __DIR__ . '/includes/haut.php';     // &lt;head&gt;, en-tête, menu
+// … le contenu de la page …
+require __DIR__ . '/includes/bas.php';      // pied de page, scripts</code></pre>
+<div class="retenir"><b>À retenir :</b> après chaque modification, <code>php outils/build.php</code>, puis commit et push. Ne jamais modifier <code>docs/</code> à la main : il est écrasé à chaque build.</div>`,
+  q: { e: "Tu as corrigé une faute dans contenus/latice.php et poussé sur GitHub, mais le site en ligne n'a pas changé. Pourquoi ?", c: ["Netlify met plusieurs jours à se mettre à jour", "Tu as oublié de lancer php outils/build.php avant le commit", "Il faut aussi modifier projet.php"], b: 1, x: "Netlify publie <b>docs/</b>. Tant que build.php n'a pas régénéré docs/projet-latice.html, l'ancienne version reste en ligne." } },
+
+{ id: "c2", titre: "Les données et la fonction e()", but: "Savoir où vivent les informations des projets et pourquoi on échappe le texte.", html: `
+<p>Il n'y a pas de base de données : les projets sont un grand tableau PHP dans <code>data/projets.php</code>. La clé (<code>'latice'</code>) est l'identifiant utilisé partout : fichier de contenu, dossier d'images, adresse de la page.</p>
+<pre><code>const PROJETS = [
+    'latice' => [
+        'titre' => 'Latice',
+        'techs' => ['Java', 'JavaFX', 'Git'],
+        'ac'    => [ 'AC11.01' => 'ce que le projet démontre', … ],
+    ],
+];</code></pre>
+<p>Tout le reste est <b>calculé</b> à partir de là : les statistiques du profil, les cartes de compétences, le tableau des enseignants. Ajouter un AC à un projet suffit pour qu'il apparaisse partout.</p>
+<p>Pour afficher une donnée dans le HTML, on passe toujours par <code>e()</code> :</p>
+<pre><code>function e(?string $texte): string {
+    return htmlspecialchars($texte ?? '', ENT_QUOTES, 'UTF-8');
+}
+// &lt;h3&gt;&lt;?= e($p['titre']) ?&gt;&lt;/h3&gt;</code></pre>
+<p><code>htmlspecialchars</code> transforme <code>&lt;</code> en <code>&amp;lt;</code>, <code>"</code> en <code>&amp;quot;</code>… Sans ça, un texte contenant <code>&lt;</code> casserait la page, et si le texte venait d'un visiteur, il pourrait y injecter du code (faille XSS).</p>
+<div class="retenir"><b>À retenir :</b> une donnée = une ligne dans <code>data/</code>. Un affichage = <code>&lt;?= e(...) ?&gt;</code>.</div>`,
+  q: { e: "Que renvoie e('Tom & Jerry <3') ?", c: ["Tom & Jerry <3", "Tom &amp;amp; Jerry &amp;lt;3", "Une erreur, car & est interdit"], b: 1, x: "<b>&amp;</b> devient <b>&amp;amp;</b> et <b>&lt;</b> devient <b>&amp;lt;</b>. Le navigateur affichera bien « Tom &amp; Jerry &lt;3 », sans l'interpréter comme une balise." } },
+
+{ id: "c3", titre: "CSS : variables et classes sur <html>", but: "Comprendre comment un seul mot change tout le site de couleur.", html: `
+<p>En haut de <code>style.css</code>, <code>:root</code> déclare des <b>variables</b> réutilisées partout :</p>
+<pre><code>:root { --cyan: #4fd8ff; --texte: #d9e7ff; }
+.bouton { border-color: var(--cyan); }</code></pre>
+<p>Les thèmes ne réécrivent pas chaque élément : ils redéfinissent les variables quand une classe est posée sur <code>&lt;html&gt;</code>.</p>
+<pre><code>html.monarque { --cyan: #b794ff; }          /* arise : tout ce qui est cyan devient violet */
+
+// en JavaScript :
+document.documentElement.classList.add("monarque");</code></pre>
+<p>Le site utilise ce principe partout : <code>neant</code> (void), <code>maudit</code>, <code>papyrus</code>, <code>tremblement</code>, <code>anim-legeres</code>… Le JavaScript n'a qu'à ajouter ou retirer une classe, et c'est le CSS qui fait le travail visuel.</p>
+<p>Un détail important : la classe <code>js</code>. Le CSS ne cache les éléments à faire apparaître que si elle est là, et c'est un script qui la pose. Sans JavaScript, rien ne reste invisible.</p>
+<pre><code>.js .apparition { opacity: 0; }
+.js .apparition.visible { opacity: 1; }</code></pre>
+<div class="retenir"><b>À retenir :</b> état du site = classe sur <code>&lt;html&gt;</code>. Couleurs = variables. Le JS bascule, le CSS dessine.</div>`,
+  q: { e: "Tu veux que le thème « monarque » rende aussi les titres dorés. Quelle est la façon la plus simple, dans l'esprit du site ?", c: ["Ajouter html.monarque h2 { color: var(--or); } dans style.css", "Parcourir tous les h2 en JavaScript pour changer leur style", "Créer une deuxième feuille de style monarque.css"], b: 0, x: "Le thème est une classe sur <b>&lt;html&gt;</b> : une règle CSS qui commence par <b>html.monarque</b> ne s'applique que pendant le thème, sans une ligne de JavaScript." } },
+
+{ id: "c4", titre: "JavaScript : chaque fichier dans sa bulle", but: "Comprendre pourquoi tous les fichiers commencent par (function () { et comment ils se parlent.", html: `
+<pre><code>(function () {
+  "use strict";
+  const reduit = …;   // privé à ce fichier
+  window.Magie = { explosion, onde };   // partagé avec les autres
+})();</code></pre>
+<p>C'est une fonction qu'on appelle tout de suite. Les variables déclarées dedans restent <b>privées</b> : <code>reduit</code> peut exister dans dix fichiers sans conflit. Pour partager, on range dans <code>window</code>, l'objet global visible par tous les scripts.</p>
+<table class="stack"><thead><tr><th>Objet</th><th>Créé par</th><th>Utilisé pour</th></tr></thead><tbody>
+<tr><td><code>window.Magie</code></td><td>magie.js</td><td>explosions et ondes de particules</td></tr>
+<tr><td><code>window.notifier</code></td><td>interface.js</td><td>les notifications en haut à droite</td></tr>
+<tr><td><code>window.EasterEggs</code></td><td>interface.js</td><td>thèmes, arise, monika</td></tr>
+<tr><td><code>window.Sorts</code></td><td>sorts.js</td><td>lancer un sort, grimoire, outils partagés</td></tr>
+</tbody></table>
+<p>L'<b>ordre de chargement</b> compte : les scripts de <code>bas.php</code> s'exécutent dans l'ordre où ils sont écrits. <code>demons.js</code> vient après <code>sorts.js</code>, donc il peut utiliser <code>window.Sorts</code> ; l'inverse est impossible au chargement.</p>
+<div class="retenir"><b>À retenir :</b> privé par défaut, partagé par <code>window.Nom</code>. Un fichier ne peut utiliser que ce que les fichiers chargés <i>avant</i> lui ont partagé.</div>`,
+  q: { e: "demons.js commence par if (!window.Sorts) return;. À quoi sert cette ligne ?", c: ["À accélérer le chargement", "À ne rien faire si sorts.js n'est pas chargé, au lieu de planter avec une erreur", "À empêcher les sorts démoniaques sans grimoire maudit"], b: 1, x: "demons.js a besoin des outils de <b>window.Sorts</b>. S'il n'existe pas, mieux vaut s'arrêter proprement que provoquer une erreur qui bloquerait le reste. La règle du grimoire maudit est gérée ailleurs, dans <b>lancerSort</b>." } },
+
+{ id: "c5", titre: "Le canvas et la boucle d'animation", but: "Savoir comment un effet est dessiné 60 fois par seconde.", html: `
+<p>Un <code>&lt;canvas&gt;</code> est une zone où l'on dessine en JavaScript. On ne déplace pas des objets : on <b>efface tout et on redessine</b> à chaque image. C'est la démo en haut de page.</p>
+<pre><code>const ctx = canvas.getContext("2d");
+ctx.fillStyle = "#4fd8ff";
+ctx.beginPath();
+ctx.arc(x, y, 5, 0, Math.PI * 2);   // un cercle de rayon 5
+ctx.fill();</code></pre>
+<p><code>requestAnimationFrame(image)</code> demande au navigateur d'appeler <code>image</code> juste avant le prochain rafraîchissement de l'écran (60 fois par seconde en général, 144 sur certains écrans).</p>
+<p>D'où <b>dt</b> : le temps écoulé depuis l'image précédente. <code>x += vitesse * dt</code> avec une vitesse en pixels par seconde donne le même mouvement sur tous les écrans. Teste-le avec le curseur « images/s » de la démo.</p>
+<p>Une <b>particule</b> n'est qu'un objet dans un tableau :</p>
+<pre><code>particules.push({ x, y, vx: 40, vy: -120, vie: 1 });
+// à chaque image : avancer, vieillir, dessiner, retirer si vie &lt;= 0
+for (let i = particules.length - 1; i &gt;= 0; i--) {
+  if (particules[i].vie &lt;= 0) particules.splice(i, 1);
+}</code></pre>
+<p>On parcourt <b>à l'envers</b> pour supprimer : avec <code>splice</code>, les éléments suivants reculent d'une case ; en partant de la fin, on ne saute personne.</p>
+<div class="retenir"><b>À retenir :</b> effacer, déplacer de <code>vitesse × dt</code>, dessiner, <code>requestAnimationFrame</code>. Supprimer en parcourant à l'envers.</div>`,
+  q: { e: "Une particule a vy = -120. Que fait la ligne p.y += p.vy * dt pendant une seconde ?", c: ["Elle monte de 120 pixels", "Elle descend de 120 pixels", "Elle monte de 120 pixels à chaque image"], b: 0, x: "Sur un canvas, <b>y grandit vers le bas</b>. Une vitesse négative fait monter. Grâce à <b>dt</b>, c'est 120 pixels par seconde, quel que soit le nombre d'images." } },
+
+{ id: "c6", titre: "lisse() : chronométrer un effet", but: "Savoir faire démarrer et finir une étape en douceur, à un instant précis.", html: `
+<pre><code>const lisse = (k) => { k = Math.max(0, Math.min(1, k)); return k * k * (3 - 2 * k); };</code></pre>
+<p>On lui donne une progression <code>k</code> ; elle la bloque entre 0 et 1 puis renvoie une courbe en S : départ lent, milieu rapide, arrivée lente. Déplace le curseur :</p>
+<div class="ligne-ctrl"><label for="lt">k =</label><input type="range" id="lt" min="-0.2" max="1.2" step="0.01" value="0.25"><b id="lv"></b></div>
+<div class="courbe"><svg id="courbe" aria-label="Courbe de lisse"></svg></div>
+<p>La vraie astuce est la façon de l'appeler :</p>
+<pre><code>lisse((t - 2) / 0.5)     // vaut 0 avant 2 s, monte entre 2 s et 2,5 s, vaut 1 après
+
+// fondu d'entrée ET de sortie d'un sort de durée DUREE :
+const vis = lisse(t / 1) * (1 - lisse((t - (DUREE - 1)) / 1));
+ctx.globalAlpha = vis;</code></pre>
+<p>Presque toutes les étapes des sorts sont écrites comme ça : une constante pour l'instant de départ (<code>OUVRE = 1.5</code>), une durée, et <code>lisse</code>.</p>
+<div class="retenir"><b>À retenir :</b> <code>lisse((t - début) / durée)</code> = « passe de 0 à 1 entre début et début + durée ».</div>`,
+  q: { e: "Combien vaut lisse((t - 2) / 0.5) quand t = 2,25 ?", c: ["0,25", "0,5", "1"], b: 1, x: "(2,25 − 2) / 0,5 = 0,5. Et lisse(0,5) = 0,5 × 0,5 × (3 − 1) = <b>0,5</b> : à mi-chemin dans le temps, on est à mi-chemin de l'effet." } },
+
+{ id: "c7", titre: "Le trajet d'un sort", but: "Suivre un sort depuis la touche tapée jusqu'à l'écran, et connaître les outils partagés.", html: `
+<p><b>1. Le clavier</b> (<code>interface.js</code>) garde les 14 dernières lettres et cherche si elles finissent par un mot de <code>MOTS</code> :</p>
+<pre><code>saisie = (saisie + e.key.toLowerCase()).slice(-14);
+const mot = MOTS.find((m) => saisie.endsWith(m));
+if (mot) { saisie = ""; window.Sorts.lancer(mot); }</code></pre>
+<p><b>2. Les règles</b> (<code>lancerSort</code> dans <code>sorts.js</code>) : le sort est-il dans <code>SORTS</code> ou <code>DEMONS</code> ? Le bon grimoire est-il actif ? Puis on cherche sa fonction dans <code>ACTIONS</code>, <code>ACTIONS_DEMONS</code> ou <code>ACTIONS_AILLEURS</code>, on l'exécute, et <code>decouvrir()</code> l'inscrit dans le grimoire.</p>
+<p><b>3. Le sort</b> lui-même utilise les outils partagés :</p>
+<pre><code>const zephyr = unique("zephyr", (fini) => {
+  const [cv, ctx] = toile();                 // un canvas plein écran
+  boucle((t, dt) => { … }, 5.6, () => {     // maj(t, dt) pendant 5,6 s
+    cv.remove();                             // nettoyage
+    fini();                                  // libère le sort
+  });
+});</code></pre>
+<p><code>unique</code> empêche de lancer deux fois le même sort en même temps : il note l'id dans un <code>Set</code> et ne le retire que quand le sort appelle <code>fini()</code>.</p>
+<div class="retenir"><b>À retenir :</b> un nouveau sort = une ligne dans <code>SORTS</code>/<code>DEMONS</code> + son mot dans <code>MOTS</code> + sa fonction dans <code>ACTIONS</code> (ou un <code>enregistrer…</code>). Toujours appeler <code>fini()</code>.</div>`,
+  q: { e: "Un sort marche la première fois, puis plus jamais jusqu'au rechargement de la page. Quelle est la cause la plus probable ?", c: ["Le mot n'est pas dans MOTS", "fini() n'est jamais appelé, souvent à cause d'une erreur dans la boucle", "Le grimoire maudit est actif"], b: 1, x: "S'il marche une fois, le mot et le grimoire sont bons. Mais tant que <b>fini()</b> n'est pas appelé, <b>unique</b> considère le sort comme encore en cours et ignore les relances. Regarde la console (F12)." } },
+
+{ id: "c8", titre: "Bouger les éléments de la page", but: "Comprendre prendre(), rendre() et la petite physique de levitas et ruina.", html: `
+<p>Pour faire voler le contenu (zephyr, levitas, genocide…), il faut une liste d'éléments. <code>elementsVisibles()</code> découpe la page : un élément petit est pris en entier, un grand est découpé en ses enfants, et on ne prend jamais un parent <i>et</i> son enfant.</p>
+<pre><code>function prendre(max) {
+  return elementsVisibles(max).map((el) => {
+    const avant = el.style.cssText;                         // on mémorise
+    if (getComputedStyle(el).display === "inline") el.style.display = "inline-block";
+    return { el, avant };
+  });
+}
+function rendre(liste) { liste.forEach((e) => { e.el.style.cssText = e.avant; }); }</code></pre>
+<p>Un élément <code>inline</code> (un lien dans une phrase) ignore <code>transform</code> : on le passe en <code>inline-block</code>. Et <code>rendre</code> remet le style exact d'avant, quoi que le sort ait écrit.</p>
+<p>La physique tient en trois lignes : une vitesse, un ressort qui tire vers la place d'origine, un frottement.</p>
+<pre><code>p.vx += (-p.x * 14 - p.vx * 3) * dt;   // ressort + frottement
+p.x  += p.vx * dt;                      // la vitesse fait avancer
+p.el.style.transform = \`translate(\${p.x}px, \${p.y}px)\`;</code></pre>
+<div class="retenir"><b>À retenir :</b> <code>prendre</code> avant de bouger, <code>rendre</code> à la fin. Ressort = <code>-position × raideur</code>, frottement = <code>-vitesse × amorti</code>.</div>`,
+  q: { e: "Dans ruina, pourquoi la page revient-elle parfaitement à l'identique après l'explosion ?", c: ["Parce que la page est rechargée", "Parce que rendre() remet le style mémorisé de chaque élément", "Parce que le ressort ramène exactement à 0"], b: 1, x: "Le ressort ramène <i>presque</i> à 0, mais c'est <b>rendre()</b> qui efface tout : il remet le <b>style.cssText</b> enregistré par prendre(), transform compris." } },
+
+{ id: "c9", titre: "Mémoire du navigateur et modes", but: "Savoir ce qui est gardé, où, combien de temps, et comment marchent sans, papyrus et temmie.", html: `
+<table class="stack"><thead><tr><th>Mémoire</th><th>Durée</th><th>Ce que le site y met</th></tr></thead><tbody>
+<tr><td><code>sessionStorage</code></td><td>jusqu'à la fermeture de l'onglet</td><td>thème, sorts découverts, grimoire maudit, modes actifs, transition</td></tr>
+<tr><td><code>localStorage</code></td><td>jusqu'à ce qu'on l'efface</td><td>réglage des animations, choix du bandeau cookies, sauvegarde du grimoire si acceptée</td></tr>
+</tbody></table>
+<pre><code>try { sessionStorage.setItem("theme", "monarque"); } catch (e) { /* stockage refusé */ }</code></pre>
+<p>Toujours dans un <code>try</code> : certains navigateurs en navigation privée lancent une erreur.</p>
+<p><b>Le flash</b> : si on remettait le thème avec les scripts du bas de page, la page s'afficherait une fraction de seconde en bleu avant de virer au violet. D'où le petit script dans le <code>&lt;head&gt;</code> de <code>haut.php</code>, qui pose les classes <i>avant</i> l'affichage.</p>
+<p><b>Les modes</b> restent jusqu'à ce qu'on retape le mot :</p>
+<pre><code>window.Sorts.enregistrerMode("sans", {
+  exclut: ["papyrus"],
+  activer()    { racine.classList.add("comic"); },
+  desactiver() { racine.classList.remove("comic"); },
+});
+function sans() {
+  if (window.Sorts.basculerMode("sans")) notifier("heh heh.");   // vient d'être activé
+}</code></pre>
+<p><code>enregistrerMode</code> réactive le mode s'il était dans la liste <code>modes</code> : c'est ce qui le fait survivre au changement de page. Et chronos appelle <code>toutRetablir()</code>, qui désactive tous les modes.</p>
+<div class="retenir"><b>À retenir :</b> onglet = <code>sessionStorage</code>, durable = <code>localStorage</code> (avec accord pour le grimoire). Ce qui change l'apparence se remet dans le <code>&lt;head&gt;</code> pour éviter le flash.</div>`,
+  q: { e: "Tu actives arise, tu fermes l'onglet, tu rouvres le site. Le thème violet est-il encore là ?", c: ["Oui, il est dans localStorage", "Non, il était dans sessionStorage, effacé à la fermeture de l'onglet", "Oui, seulement si tu as accepté le bandeau cookies"], b: 1, x: "Le thème est rangé dans <b>sessionStorage</b> (clé theme). Le bandeau cookies ne concerne que le <b>grimoire</b>." } },
+];
+
+const QUIZ = [
+  { e: "Pourquoi le site a-t-il un dossier docs/ ?", c: ["Pour la documentation du code", "Parce que Netlify ne sait pas exécuter de PHP : on y met la version HTML générée", "Pour les sauvegardes"], b: 1, x: "docs/ est le site statique produit par build.php. La documentation, elle, est dans documentation/." },
+  { e: "Tu ajoutes 'AC21.04' dans la liste ac d'un projet (l'AC existe déjà dans AC_LIBELLES). Que faut-il faire d'autre pour qu'il apparaisse dans le tableau des enseignants ?", c: ["Rien : le tableau est calculé à partir des projets", "L'ajouter aussi dans index.php", "L'ajouter dans contenus/<id>.php"], b: 0, x: "ac_demontres() et projets_pour_ac() parcourent PROJETS : tout se met à jour seul." },
+  { e: "Pourquoi écrire <?= e($p['titre']) ?> plutôt que <?= $p['titre'] ?> ?", c: ["C'est plus rapide", "Pour échapper les caractères spéciaux (<, &, \") et éviter de casser la page ou une injection", "Pour traduire le texte"], b: 1, x: "e() appelle htmlspecialchars." },
+  { e: "Comment le thème « arise » rend-il le site violet ?", c: ["En réécrivant le style de chaque élément en JavaScript", "En posant la classe monarque sur <html>, qui redéfinit les variables CSS et affiche un voile de couleur", "En chargeant une autre page"], b: 1, x: "Variables (--cyan…) + .voile-theme en mix-blend-mode: hue." },
+  { e: "Un script de bas.php veut utiliser window.Sorts. Où doit-il être placé ?", c: ["N'importe où", "Après sorts.js", "Avant sorts.js"], b: 1, x: "Les scripts s'exécutent dans l'ordre : window.Sorts n'existe qu'une fois sorts.js exécuté." },
+  { e: "Pourquoi multiplie-t-on les vitesses par dt ?", c: ["Pour que l'animation aille à la même vitesse quel que soit le nombre d'images par seconde", "Pour que l'animation soit plus fluide", "Pour économiser la batterie"], b: 0, x: "dt = temps réel écoulé : 60 ou 144 images/s donnent le même mouvement." },
+  { e: "Que fait ctx.restore() après ctx.save(); ctx.translate(x, y); ctx.rotate(a); … ?", c: ["Il efface le dessin", "Il annule le déplacement et la rotation pour les dessins suivants", "Il enregistre l'image"], b: 1, x: "save/restore encadrent un changement de repère, d'opacité ou de style." },
+  { e: "Pour supprimer des particules mortes avec splice, pourquoi parcourir le tableau à l'envers ?", c: ["C'est plus rapide", "Pour ne pas sauter l'élément qui recule d'une case après chaque suppression", "Pour dessiner les plus anciennes devant"], b: 1, x: "splice décale les suivants : en partant de la fin, ils ont déjà été traités." },
+  { e: "Que vaut lisse(1.7) ?", c: ["1,7", "1", "Une erreur"], b: 1, x: "lisse bloque k entre 0 et 1 avant de calculer : lisse(1.7) = lisse(1) = 1." },
+  { e: "Tu as ajouté un sort dans SORTS et dans ACTIONS, mais taper son mot ne fait rien et la console est vide. Que manque-t-il ?", c: ["Le mot dans la liste MOTS de interface.js", "Un fichier CSS", "Un appel à decouvrir()"], b: 0, x: "Sans le mot dans MOTS, le clavier n'appelle jamais lancerSort." },
+  { e: "Comment un sort écrit dans demons.js devient-il utilisable ?", c: ["sorts.js lit automatiquement demons.js", "demons.js le donne avec window.Sorts.enregistrerDemons({ … }), et sa fiche est dans la liste DEMONS", "Il suffit de l'écrire dans demons.js"], b: 1, x: "enregistrerDemons copie la fonction dans ACTIONS_DEMONS ; la liste DEMONS décide du grimoire." },
+  { e: "Pourquoi prendre() passe-t-il les éléments inline en inline-block ?", c: ["Pour les aligner", "Parce qu'un élément inline ignore transform", "Pour les rendre cliquables"], b: 1, x: "Sans ça, un lien au milieu d'une phrase ne bougerait pas." },
+  { e: "À quoi sert le petit script en ligne dans le <head> de haut.php ?", c: ["À charger les polices", "À remettre les classes (thème, maudit, polices) avant l'affichage, pour éviter un flash", "À compter les visites"], b: 1, x: "Il s'exécute avant que la page soit dessinée." },
+  { e: "Que fait chronos à la fin de son animation ?", c: ["Il recharge la page", "Il appelle toutRetablir() : modes désactivés, lévitation arrêtée, thème effacé", "Il vide le grimoire"], b: 1, x: "toutRetablir() est dans sorts.js, partie « modes »." },
+];
+
+const $ = (s) => document.querySelector(s);
+const garde = (() => { try { return JSON.parse(localStorage.getItem("cours-portfolio")) || {}; } catch (e) { return {}; } })();
+garde.chap = garde.chap || {}; garde.quiz = garde.quiz || {}; garde.etapes = garde.etapes || {};
+const sauver = () => { try { localStorage.setItem("cours-portfolio", JSON.stringify(garde)); } catch (e) { /* pas de mémoire : ça marche quand même */ } };
+const esc = (t) => String(t).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+
+function blocQuestion(q, cle, reponse) {
+  return `<div class="choix" data-cle="${cle}">${q.c.map((c, i) => `<button type="button" data-i="${i}">${esc(c)}</button>`).join("")}</div><p class="explic" hidden></p>`;
+}
+function marquer(conteneur, q, i) {
+  const btns = conteneur.querySelectorAll(".choix button");
+  btns.forEach((b, j) => { b.disabled = true; if (j === q.b) b.classList.add("bon"); else if (j === i) b.classList.add("faux"); });
+  const ex = conteneur.querySelector(".explic");
+  ex.hidden = false;
+  ex.innerHTML = `<b>${i === q.b ? "Bonne réponse." : "Pas tout à fait."}</b> ${q.x}`;
+}
+
+$("#chapitres").innerHTML = CHAPITRES.map((c, n) => `
+<section class="band chap" id="${c.id}"><div class="col">
+  <span class="num">Chapitre ${n + 1} sur ${CHAPITRES.length}</span>
+  <h2>${esc(c.titre)}</h2>
+  <p class="but"><b>Objectif :</b> ${esc(c.but)}</p>
+  ${c.html}
+  <div class="check" data-chap="${c.id}"><p>Vérification : ${esc(c.q.e)}</p>${blocQuestion(c.q)}</div>
+</div></section>`).join("");
+
+$("#questions").innerHTML = QUIZ.map((q, n) => `<div class="q" data-q="${n}"><p class="enonce">${n + 1}. ${esc(q.e)}</p>${blocQuestion(q)}</div>`).join("");
+
+function majProgression() {
+  const faits = CHAPITRES.filter((c) => c.id in garde.chap).length;
+  const repondu = Object.keys(garde.quiz).length;
+  const bons = Object.entries(garde.quiz).filter(([n, i]) => QUIZ[n].b === i).length;
+  const etapes = Object.values(garde.etapes).filter(Boolean).length;
+  $("#sommaire").innerHTML = CHAPITRES.map((c, n) => `<li><a href="#${c.id}" class="${c.id in garde.chap ? "fait" : ""}">${n + 1}. ${esc(c.titre)}</a></li>`).join("")
+    + `<li><a href="#quiz" class="${repondu === QUIZ.length ? "fait" : ""}">Quiz</a></li><li><a href="#challenge" class="${etapes === 6 ? "fait" : ""}">Challenge</a></li>`;
+  const total = CHAPITRES.length + QUIZ.length + 6, fait = faits + repondu + etapes;
+  $("#barre").style.width = (fait / total * 100) + "%";
+  $("#barre-txt").textContent = `${faits}/${CHAPITRES.length} chapitres · quiz ${repondu}/${QUIZ.length} · challenge ${etapes}/6 étapes`;
+  $("#score").textContent = `${bons} / ${QUIZ.length}`;
+  $("#verdict").textContent = repondu < QUIZ.length ? `Encore ${QUIZ.length - repondu} question${QUIZ.length - repondu > 1 ? "s" : ""}.`
+    : bons >= 11 ? "Bravo : tu peux attaquer le challenge." : "Relis les chapitres des questions ratées, puis recommence le quiz.";
+}
+
+document.querySelectorAll(".check").forEach((el) => {
+  const c = CHAPITRES.find((x) => x.id === el.dataset.chap);
+  if (c.id in garde.chap) marquer(el, c.q, garde.chap[c.id]);
+  el.addEventListener("click", (e) => {
+    const b = e.target.closest("button"); if (!b || b.disabled) return;
+    garde.chap[c.id] = +b.dataset.i; sauver(); marquer(el, c.q, +b.dataset.i); majProgression();
+  });
+});
+document.querySelectorAll(".q").forEach((el) => {
+  const n = el.dataset.q, q = QUIZ[n];
+  if (n in garde.quiz) marquer(el, q, garde.quiz[n]);
+  el.addEventListener("click", (e) => {
+    const b = e.target.closest("button"); if (!b || b.disabled) return;
+    garde.quiz[n] = +b.dataset.i; sauver(); marquer(el, q, +b.dataset.i); majProgression();
+  });
+});
+$("#refaire").addEventListener("click", () => {
+  garde.quiz = {}; sauver();
+  document.querySelectorAll(".q").forEach((el) => {
+    el.querySelectorAll("button").forEach((b) => { b.disabled = false; b.className = ""; });
+    el.querySelector(".explic").hidden = true;
+  });
+  majProgression();
+  $("#quiz").scrollIntoView();
+});
+document.querySelectorAll("#etapes input").forEach((cb) => {
+  cb.checked = !!garde.etapes[cb.dataset.e];
+  cb.addEventListener("change", () => { garde.etapes[cb.dataset.e] = cb.checked; sauver(); majProgression(); });
+});
+document.querySelectorAll("[data-copier]").forEach((b) => b.addEventListener("click", () => {
+  const txt = document.getElementById(b.dataset.copier).textContent;
+  navigator.clipboard.writeText(txt).then(() => { b.textContent = "Copié"; }, () => { b.textContent = "Sélectionne et copie à la main"; });
+}));
+majProgression();
+
+// ---- courbe de lisse()
+const lisse = (k) => { k = Math.max(0, Math.min(1, k)); return k * k * (3 - 2 * k); };
+const svg = $("#courbe"), rk = $("#lt");
+function courbe() {
+  const W = svg.clientWidth, H = svg.clientHeight, m = 22;
+  const X = (k) => m + (k + 0.2) / 1.4 * (W - 2 * m), Y = (v) => H - m - v * (H - 2 * m);
+  let d = "";
+  for (let i = 0; i <= 140; i++) { const k = -0.2 + i / 100; d += (i ? "L" : "M") + X(k).toFixed(1) + " " + Y(lisse(k)).toFixed(1); }
+  const k = +rk.value, v = lisse(k);
+  svg.innerHTML = `<line x1="${X(0)}" x2="${X(1)}" y1="${Y(0)}" y2="${Y(1)}" stroke="currentColor" stroke-opacity=".25" stroke-dasharray="4 4"/>
+    <path d="${d}" fill="none" stroke="var(--mana)" stroke-width="3"/>
+    <line x1="${X(k)}" x2="${X(k)}" y1="${Y(0)}" y2="${Y(v)}" stroke="var(--or)" stroke-width="1.5"/>
+    <circle cx="${X(k)}" cy="${Y(v)}" r="7" fill="var(--or)"/>
+    <text x="${X(0)}" y="${H - 4}" font-size="13" fill="currentColor">0</text><text x="${X(1) - 4}" y="${H - 4}" font-size="13" fill="currentColor">1</text>
+    <text x="${m}" y="16" font-size="13" fill="currentColor" opacity=".7">bleu : lisse(k) · pointillés : ligne droite</text>`;
+  $("#lv").textContent = `lisse(${k.toFixed(2)}) = ${v.toFixed(3)}`;
+}
+const roCourbe = new ResizeObserver(courbe); roCourbe.observe(svg);
+rk.addEventListener("input", courbe);
+
+// ---- démo de la boucle
+const cv = $("#demo"), ctx = cv.getContext("2d");
+const reduit = matchMedia("(prefers-reduced-motion: reduce)").matches;
+let L = 0, H = 0, parts = [], t0 = performance.now(), prec = t0, dernier = 0;
+function taille() { const r = cv.getBoundingClientRect(); L = cv.width = Math.round(r.width); H = cv.height = Math.round(r.height); }
+const roDemo = new ResizeObserver(taille); roDemo.observe(cv);
+const alea = (a, b) => a + Math.random() * (b - a);
+function nouvelle() { return { x: alea(0, L), y: H + alea(0, 40), v: alea(40, 120), r: alea(1.5, 4), vie: alea(2, 5), ph: alea(0, 6), c: Math.random() < 0.7 ? "79,216,255" : "167,139,250" }; }
+$("#ips").addEventListener("input", (e) => { $("#ips-v").textContent = e.target.value; });
+$("#avec-lisse").addEventListener("change", () => { t0 = performance.now(); parts = []; });
+function image(n) {
+  requestAnimationFrame(image);
+  const ips = +$("#ips").value;
+  if (n - dernier < 1000 / ips - 1) return;   // simule un écran plus lent
+  dernier = n;
+  const dt = Math.min((n - prec) / 1000, 0.1); prec = n;
+  const pas = $("#avec-dt").checked ? dt : 1 / 60; // sans dt : on suppose toujours 60 images/s
+  const t = (n - t0) / 1000;
+  const force = $("#avec-lisse").checked ? lisse(t / 1.5) : 1;
+  while (parts.length < 140) parts.push(nouvelle());
+  ctx.clearRect(0, 0, L, H);
+  for (let i = parts.length - 1; i >= 0; i--) {
+    const p = parts[i];
+    p.y -= p.v * force * pas; p.x += Math.sin(p.y * 0.02 + p.ph) * 0.4; p.vie -= pas;
+    if (p.vie <= 0 || p.y < -10) { parts.splice(i, 1); continue; }
+    const a = Math.min(1, p.vie);
+    ctx.fillStyle = `rgba(${p.c},${0.25 * a})`; ctx.beginPath(); ctx.arc(p.x, p.y, p.r * 3, 0, 7); ctx.fill();
+    ctx.fillStyle = `rgba(${p.c},${a})`; ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, 7); ctx.fill();
+  }
+  ctx.fillStyle = "rgba(255,204,77,.9)"; ctx.font = "600 13px 'JetBrains Mono', monospace";
+  ctx.fillText(`t = ${t.toFixed(1)} s   dt = ${(dt * 1000).toFixed(0)} ms   force = ${force.toFixed(2)}`, 12, 22);
+  if (t > 6 && $("#avec-lisse").checked) { t0 = n; parts = []; }   // on rejoue le démarrage en douceur
+}
+taille();
+if (reduit) { for (let i = 0; i < 140; i++) { const p = nouvelle(); p.y = alea(0, H); parts.push(p); } ctx.clearRect(0, 0, L, H); parts.forEach((p) => { ctx.fillStyle = `rgba(${p.c},.8)`; ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, 7); ctx.fill(); }); }
+else requestAnimationFrame(image);
+}
+</script>
+</body>
+</html>
