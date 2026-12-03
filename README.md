@@ -2,6 +2,8 @@
 
 Portfolio d'étudiant en 2ᵉ année de BUT Informatique (IUT du Limousin), avec une interface sombre et des effets de particules de mana.
 
+Le fonctionnement de tout le code est expliqué en détail dans le dossier [`documentation/`](documentation/README.md).
+
 ## Structure
 
 ```

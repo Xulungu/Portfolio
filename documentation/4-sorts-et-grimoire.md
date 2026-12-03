@@ -1,0 +1,278 @@
+# 4. `sorts.js` : le système de sorts et le grimoire
+
+`assets/js/sorts.js` est le cœur des easter eggs. Il contient :
+
+1. la **liste** de tous les sorts (pour le grimoire) ;
+2. les **outils partagés** que tous les sorts utilisent (y compris ceux de `demons.js` et `ailleurs.js`) ;
+3. les sorts du grimoire normal codés dans ce fichier (overdrive, umbra, fulgur, zephyr, terra, void, chronos, levitas) ;
+4. le **grimoire** (`spellbook`), sa transformation en grimoire maudit (`diabolus`) et sa bénédiction ;
+5. les **modes** qui restent actifs (sans, papyrus, temmie) et `toutRetablir()` (chronos) ;
+6. `lancerSort()`, la porte d'entrée de tous les sorts.
+
+---
+
+## Le parcours d'un sort, du clavier à l'écran
+
+Exemple : on tape `zephyr`.
+
+1. `interface.js` garde les dernières lettres tapées, voit que la fin vaut `zephyr` (présent dans `MOTS`) et appelle `window.Sorts.lancer("zephyr")`.
+2. `lancerSort("zephyr")` cherche le sort dans les listes `SORTS` (grimoire normal) et `DEMONS` (grimoire maudit).
+3. Il vérifie les **règles des grimoires** :
+   - un sort de `DEMONS` lancé sans grimoire maudit → « Rien ne se passe… » ;
+   - un sort de `SORTS` lancé avec le grimoire maudit → « Le grimoire maudit refuse ce sort. »
+4. Il cherche la fonction du sort, dans cet ordre :
+   `ACTIONS` (sorts de ce fichier) → `ACTIONS_AILLEURS` (remplie par `ailleurs.js`) → `ANCIENS` (easter eggs de `interface.js` : ignis, glacies, arise, monika, surcharge).
+   Pour un sort démoniaque : `ACTIONS_DEMONS` (rempli par `demons.js`) puis `ACTIONS_AILLEURS`, et une **bannière** rouge affiche d'abord son nom.
+5. Il exécute la fonction, puis `decouvrir("zephyr")` inscrit le sort dans le grimoire.
+
+```js
+function lancerSort(id) {
+  const demon = DEMONS.some((s) => s.id === id);
+  const normal = SORTS.some((s) => s.id === id);
+  if (!demon && !normal) return false;
+  if (demon && !estMaudit()) { notifier("Rien ne se passe…"); return false; }
+  if (normal && estMaudit()) { notifier("Le grimoire maudit refuse ce sort.", "ombre"); return false; }
+  …
+}
+```
+
+### Pourquoi `demons.js` et `ailleurs.js` « s'enregistrent »
+
+Ces fichiers sont chargés **après** `sorts.js`. Ils ne peuvent pas être appelés directement par lui, donc ils lui donnent leurs fonctions :
+
+```js
+// à la fin de demons.js
+window.Sorts.enregistrerDemons({ sanguis, inferno, catena, … });
+```
+
+`enregistrerDemons` copie simplement ces fonctions dans `ACTIONS_DEMONS` (`Object.assign`). Même principe pour `enregistrerAilleurs`.
+
+---
+
+## Les listes `SORTS` et `DEMONS`
+
+Chaque sort est décrit par un objet ; c'est ce que le grimoire affiche :
+
+```js
+{ id: "zephyr", nom: "Zephyr", mot: "zephyr", element: "Vent", couleur: "#9ff0d0",
+  desc: "Une tornade aspire l'interface…",   // affichée quand le sort est découvert
+  indice: "Un vent doux venu de l'ouest." }  // affichée tant qu'il ne l'est pas
+```
+
+- `SORTS` : le grimoire à quatre feuilles (23 sorts). Le dernier, `surcharge`, est l'emplacement mystérieux du code Konami.
+- `DEMONS` : le grimoire maudit (18 sorts). Le dernier, `sigillum`, est le Konami maudit.
+- L'ordre de la liste est l'ordre dans le grimoire.
+
+### Les sorts découverts
+
+`lireDecouverts()` lit la liste des identifiants dans `sessionStorage` (clé `grimoire`, un tableau en JSON).
+`decouvrir(id)` ajoute l'identifiant s'il n'y est pas encore et affiche « Nouveau sort inscrit dans le grimoire : Zephyr (3/23) ».
+
+L'état maudit est la classe `maudit` sur `<html>` et la clé `grimoire-maudit` de `sessionStorage` ; `estMaudit()` teste la classe.
+
+---
+
+## Les outils partagés (`window.Sorts.outils`)
+
+Ces fonctions évitent de réécrire la même mécanique dans chaque sort. Les autres fichiers les récupèrent avec une **déstructuration** :
+
+```js
+const { toile, boucle, unique, trembler, souris, leger, alea, lisse, elementsVisibles, prendre, rendre, notifier } = window.Sorts.outils;
+```
+
+| Outil | Ce qu'il fait |
+|---|---|
+| `toile(classe)` | crée un `<canvas>` plein écran (classe `sort-canvas`), l'ajoute à la page et renvoie `[canvas, ctx]` |
+| `boucle(maj, duree, fin)` | appelle `maj(t, dt)` à chaque image pendant `duree` secondes (`t` = temps écoulé, `dt` = durée de l'image, limitée à 1/20 s), puis `fin()` |
+| `unique(id, fn)` | empêche un sort d'être lancé deux fois en même temps (voir plus bas) |
+| `trembler(ms)` | fait trembler l'écran (classe `tremblement` sur `<html>`) |
+| `souris` | objet `{ x, y }` toujours à jour avec la position du pointeur |
+| `leger()` | vrai si le mode animations légères est actif |
+| `alea(a, b)` | nombre au hasard entre `a` et `b` |
+| `lisse(k)` | courbe douce de 0 à 1 (voir le README) |
+| `elementsVisibles(max, ecran)` | découpe la page en éléments à animer (voir plus bas) |
+| `prendre(max)` / `rendre(liste)` | prépare des éléments à être déplacés, puis les remet exactement comme avant |
+| `notifier(texte)` | raccourci vers `window.notifier` |
+
+### `unique()` : un sort à la fois
+
+```js
+const enCours = new Set();
+function unique(id, fn) {
+  return function () {
+    if (enCours.has(id)) return;          // déjà en cours : on ignore
+    enCours.add(id);
+    fn(() => enCours.delete(id));         // on donne au sort une fonction « fini »
+  };
+}
+```
+
+Un sort s'écrit donc ainsi :
+
+```js
+const zephyr = unique("zephyr", (fini) => {
+  …
+  boucle((t, dt) => { … }, DUREE, () => { /* nettoyage */ fini(); });
+});
+```
+
+Si un sort oublie d'appeler `fini()` (par exemple parce qu'une erreur arrête sa boucle), il ne peut plus jamais être relancé avant de recharger la page.
+C'est la première chose à vérifier si un sort « ne marche plus qu'une fois ».
+
+### `elementsVisibles()` : découper la page en morceaux
+
+Plusieurs sorts déplacent les éléments de la page (zephyr, levitas, jevil, genocide…). Il faut une liste d'éléments :
+
+- assez petits pour que l'effet soit joli (on ne fait pas tourner tout le `<main>` d'un bloc) ;
+- **sans doublon parent/enfant** (sinon un élément serait déplacé deux fois : avec son parent et tout seul).
+
+L'algorithme parcourt la page depuis `<body>` :
+- il ignore ce qui est caché, hors de la largeur de l'écran, ou dans la liste `EXCLUS` (canvas des sorts, grimoire, notifications…) ;
+- si un élément est **grand** (plus de 18 % de la surface de l'écran) et a des enfants, il descend dans ses enfants ;
+- sinon il le prend en entier.
+
+Par défaut, il prend **toute la page**, même ce qui est en dehors de l'écran. Avec `ecran = true`, seulement ce qui est affiché
+(pour les effets dessinés à côté d'un élément, comme les « +PV » de ralsei).
+
+### `prendre()` et `rendre()`
+
+```js
+function prendre(max) {
+  return elementsVisibles(max).map((el) => {
+    const avant = el.style.cssText;                              // on mémorise le style d'origine
+    if (getComputedStyle(el).display === "inline") el.style.display = "inline-block";
+    el.style.transition = "none";
+    el.style.willChange = "transform";
+    return { el, avant };
+  });
+}
+function rendre(liste) { liste.forEach((e) => { e.el.style.cssText = e.avant; }); }
+```
+
+- Un élément `inline` (un lien dans une phrase, par exemple) **ignore** `transform` : on le passe en `inline-block` pour qu'il puisse bouger.
+- `transition: none` : sinon les transitions CSS du site ralentiraient chaque mouvement.
+- `willChange: transform` prévient le navigateur qu'il va bouger (il prépare un calque, c'est plus fluide).
+- `rendre` remet le style mémorisé : la page revient **exactement** à l'état d'avant, même si le sort a écrit plein de styles.
+
+---
+
+## Les sorts de `sorts.js`
+
+Tous suivent le même schéma : `unique` → une ou plusieurs `toile()` → `boucle()` qui dessine selon `t` → nettoyage → `fini()`.
+Les étapes sont chronométrées avec des constantes (`DUREE`, `BASCULE`…) et `lisse()`.
+
+| Sort | Comment c'est fait |
+|---|---|
+| **overdrive** | classe `overdrive` sur `<html>` (police Consolas et variables de couleur vertes, comme un terminal), une couche de lignes de balayage (`.overdrive-scan`), un petit terminal (`.overdrive-hud`) qui écrit des lignes. Les textes de la page sont remplacés par des caractères au hasard (`CARACTERES`) puis « décodés » lettre par lettre jusqu'au texte d'origine (gardé dans `original`). Une pluie de caractères est dessinée dans un canvas. |
+| **umbra** | on enregistre l'historique des positions de la souris (`histo`). L'ombre est dessinée à la position que la souris avait **1,6 s plus tôt** (`positionA(t - RETARD)` interpole entre deux points enregistrés). Une flèche de curseur noire (`FLECHE`) avec une traînée de fumée. |
+| **fulgur** | `eclair()` fabrique un éclair : un segment qu'on découpe récursivement en deux en décalant le milieu au hasard, avec des branches. Des frappes sont programmées à des instants fixes (`frappes`), certaines près du curseur ; un flash blanc qui s'éteint, puis une grande décharge horizontale. |
+| **zephyr** | une tornade de grains qui tournent autour d'un axe. Chaque élément (`prendre`) est aspiré : il part de sa place, rejoint un cercle autour de la tornade, tourne et rétrécit, puis revient. Le `retard` dépend de la distance au centre : les éléments proches partent en premier. |
+| **terra** | `fendre()` dessine des fissures : une ligne qui avance pas à pas en changeant un peu de direction, avec parfois une branche (fonction récursive). Chaque segment a une date d'apparition, ce qui fait « courir » la fissure. Des rochers (`rocher()`, polygones irréguliers) flottent autour du curseur. |
+| **void** | une faille s'ouvre au centre et aspire l'en-tête, le contenu et le pied de page : leur `transform` les fait rétrécir et tourner vers le centre (`transformOrigin` placé sur le centre de l'écran). Au moment `BASCULE`, on change de thème (`basculerTheme("neant")`), puis la faille recrache tout. Retaper `void` fait l'inverse. |
+| **chronos** | classe `chronos` sur `<html>` et `Magie.geler(true)` : tout se fige. Une horloge (chiffres romains, `ROMAINS`) part de l'heure réelle ; les aiguilles s'arrêtent, hésitent, puis tournent à l'envers de plus en plus vite, avec du sable qui remonte. À 4,6 s : on dégèle et **`toutRetablir()`** annule toutes les modifications (thèmes, modes, lévitation). |
+| **levitas** | voir ci-dessous, c'est le plus « physique ». |
+
+### `levitas` : de la physique simple
+
+Chaque élément reçoit un « corps » : position `x, y`, vitesse `vx, vy`, rotation `rot`, vitesse de rotation `vrot`.
+À chaque image :
+
+1. **flottement** : une force le ramène vers sa hauteur de vol (`haut`) qui ondule avec un sinus. L'air le freine (`v *= 0.55^dt`) ;
+2. **rebonds** : s'il dépasse un bord de **la page entière** (largeur et hauteur du document), il repart dans l'autre sens en perdant 40 % de sa vitesse ;
+3. **la souris** : `pointerdown` trouve le corps sous le curseur (en remontant les parents de l'élément cliqué), `pointermove` le déplace et mesure la vitesse du geste ;
+   au lâcher, le corps garde cette vitesse : on peut le lancer. Pendant qu'on le tient, la page défile toute seule près du haut ou du bas de l'écran ;
+4. **fin** (retaper `levitas`, Échap, ou 1 min 30) : un ressort ramène chaque élément vers `(0, 0)`, c'est-à-dire sa place d'origine, avec un petit rebond ; puis `rendre()`.
+
+Un clic juste après un déplacement est bloqué (`clic()` en phase de capture), pour ne pas suivre un lien qu'on voulait juste déplacer.
+
+---
+
+## Le grimoire (`spellbook`)
+
+### Construction
+
+- `construireGrimoire({ maudit, eveil })` fabrique le livre : un fond sombre, la couverture (avec le trèfle en SVG, `trefle()`), et deux pages.
+  `eveil: true` : le livre est construit **fermé** (couverture visible), pour être ouvert ensuite par une animation.
+- `ficheSort(s, connu)` fabrique la fiche d'un sort : pastille, nom, élément, puis
+  - si le sort est connu : « Incantation : zephyr », sa description, et un bouton **Lancer** ;
+  - sinon : un cadenas, « Sort inconnu » et l'indice.
+- `trefle(cinq)` dessine les feuilles en forme de cœur à partir d'un seul chemin SVG (`FEUILLE`), tourné selon les angles `ANGLES_4` ou `ANGLES_5`. La cinquième feuille existe toujours, mais à l'échelle 0 sur le grimoire normal : c'est elle qui « pousse » pendant `diabolus`.
+
+### L'ouverture : `ouvrirLivre()`
+
+L'ouverture est animée en JavaScript, image par image, pour que tout reste synchronisé :
+
+```js
+const angle = 180 * lisse((p - 0.05) / 0.8);                                // rotation de la couverture, de 0 à 180°
+const deplie = angle > 90 ? -Math.cos((angle * Math.PI) / 180) : 0;          // largeur visible du côté gauche
+pages.style.clipPath = `inset(0 0 0 ${50 * (1 - deplie)}%)`;                 // on révèle la page de gauche
+couv.style.transform = `… rotateY(${-Math.min(angle, 90)}deg)`;
+```
+
+Tant que la couverture n'a pas passé 90°, la page de gauche reste cachée. Après 90°, elle se dévoile exactement à la largeur que prendrait
+la couverture retournée (`-cos(angle)`) : pas de rectangle qui apparaît trop tôt.
+Sur petit écran ou avec `prefers-reduced-motion`, on garde une ouverture CSS simple.
+
+### Les pages et le feuilletage
+
+- `paginer(livre)` remplit les pages : il ajoute les fiches une à une dans la page de gauche et **mesure** si ça dépasse
+  (`offsetTop + offsetHeight` comparé à la hauteur utile de la page). Si ça dépasse, la fiche passe sur la feuille suivante.
+  La première feuille porte l'en-tête (titre, jauge, compteur). Le nombre de feuilles est rendu pair (une page blanche à la fin si besoin).
+- `surveillerMise(livre)` relance `paginer` quand les polices finissent de charger (`document.fonts.ready`) ou quand la page change de taille
+  (`ResizeObserver`, qui inclut le zoom) : sinon le texte deviendrait plus grand après la mesure et déborderait.
+- `afficherPlanche(livre, k)` affiche la double page `k` (feuilles `2k` et `2k+1`), avec leurs numéros.
+- `tournerPage(livre, sens)` anime la feuille qui tourne :
+  1. on crée une feuille à deux faces par-dessus la page de droite (ou de gauche si on recule) : le **recto** est une copie de la page qu'on quitte,
+     le **verso** une copie de la page qui arrive de l'autre côté ;
+  2. on met tout de suite le nouveau contenu dans la page découverte en dessous ;
+  3. on fait tourner la feuille de 180° autour de la reliure avec l'**API Web Animations** (`element.animate([...], { duration: 750 })`) ;
+  4. à la fin (`onfinish`), on retire la feuille et on affiche la nouvelle double page.
+
+  Flèches ‹ › en bas des pages, ou flèches du clavier (gérées dans `echapGrimoire`, qui gère aussi Échap pour fermer).
+
+### `diabolus` : le grimoire devient maudit
+
+`diabolus()` est une suite d'étapes programmées avec `setTimeout` (tableau `etapes` de `[instant en ms, fonction]`) :
+
+1. le livre se trouble, le fond s'assombrit ;
+2. des phrases apparaissent une à une (« Espérance. », « Foi. »…) ;
+3. 3,3 s : la cinquième feuille pousse (`pousserFeuille`) et l'écran tremble ;
+4. 4,7 s : `devenirMaudit()` : classe `maudit` sur `<html>` et sur le livre, sauvegarde dans `sessionStorage`, explosion rouge,
+   la liste du livre devient `DEMONS` et on repagine ;
+5. 6,7 s : `ouvrirLivre()` ; 8,1 s : notification de fin.
+
+Retaper `diabolus` sur un grimoire maudit lance **`benediction()`** : une lumière descend, la cinquième feuille se flétrit et tombe en cendres,
+le grimoire redevient normal (on retire `maudit` partout).
+
+---
+
+## Les modes qui restent (`sans`, `papyrus`, `temmie`)
+
+Certains sorts ne sont pas une animation qui se termine : ils changent le site **jusqu'à ce qu'on retape le mot**, même en changeant de page.
+
+```js
+window.Sorts.enregistrerMode("papyrus", {
+  exclut: ["sans"],                                   // les deux polices ne se cumulent pas
+  activer() { racine.classList.add("papyrus"); },
+  desactiver() { racine.classList.remove("papyrus"); },
+});
+```
+
+- La liste des modes actifs est dans `sessionStorage` (clé `modes`, tableau JSON).
+- `enregistrerMode(nom, mode)` : déclare le mode **et le réactive tout de suite** s'il était actif (c'est ce qui le fait survivre au changement de page).
+  Pour les polices, le script du `<head>` remet déjà la classe avant l'affichage, pour éviter un flash.
+- `basculerMode(nom)` : interrupteur. Renvoie `true` si le mode vient d'être activé (pour afficher un message d'arrivée seulement à ce moment-là).
+- `toutRetablir()` (chronos) : désactive tous les modes, arrête la lévitation et efface le thème actif.
+
+---
+
+## `window.Sorts` : ce que le fichier rend disponible
+
+```js
+window.Sorts = {
+  lancer, konami, ouvrirGrimoire, diabolus, decouvrir, estMaudit,
+  enregistrerDemons, enregistrerAilleurs, enregistrerMode, basculerMode, toutRetablir,
+  liste: SORTS, demons: DEMONS,
+  outils: { toile, boucle, unique, trembler, souris, leger, alea, lisse, elementsVisibles, prendre, rendre, notifier },
+};
+```

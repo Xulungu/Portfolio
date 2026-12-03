@@ -7,8 +7,8 @@
      sans           -> tout le site passe en Comic Sans
      toby           -> un petit chien blanc traverse la page et vole le titre
      spamton        -> des publicités [[Incroyables]] envahissent l'écran
-     chara          -> l'écran rougit, quelqu'un prend la parole, puis tranche la page
-     temmie         -> les titres sont « temmifiés »
+     chara          -> dans le noir, des entailles fissurent l'écran, il éclate, puis un sourire « =) »
+     temmie         -> tout le texte du site est « temmifié » (reste jusqu'à ce qu'on retape le mot)
      papyrus        -> tout le site passe en police Papyrus
      jevil          -> le chaos : la page tourne, des cartes volent
      mettaton       -> show télévisé : projecteurs, confettis, audience
