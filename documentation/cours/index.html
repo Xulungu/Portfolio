@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cours de développement web</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@600;800&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f7f6f2,#0b0d14);--carte:light-dark(#fff,#131726);--ink:light-dark(#16181f,#e6e9f2);--doux:light-dark(#575d6e,#9aa3b8);--bord:light-dark(#dcd9cf,#262b3b)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 17px/1.6 "Source Sans 3","Segoe UI",system-ui,sans-serif}
+main{max-width:1100px;margin:0 auto;padding:clamp(28px,5vw,64px) max(5vw,16px)}
+h1,h2{font-family:Outfit,"Segoe UI",sans-serif;font-weight:800;letter-spacing:-.02em;line-height:1.1;text-wrap:balance}
+h1{font-size:clamp(32px,5vw,52px);margin:0 0 .3em}
+.chapeau{color:var(--doux);max-width:68ch;margin:0 0 28px}
+.grille{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,460px),1fr));gap:18px}
+.carte{position:relative;background:var(--carte);border:1px solid var(--bord);border-top:6px solid var(--c);border-radius:12px;padding:20px 22px}
+.carte h2{font-size:24px;margin:0 0 8px}
+.carte h2 a{color:inherit;text-decoration:none}
+.carte h2 a::after{content:"";position:absolute;inset:0}
+.carte:hover{border-color:var(--c)}
+.carte h2 a:focus-visible{outline:none}
+.carte:has(a:focus-visible){outline:3px solid var(--c);outline-offset:2px}
+.carte p{margin:0 0 10px}
+.meta{font-size:15px;color:var(--doux)}
+.barre{height:6px;border-radius:3px;background:color-mix(in srgb,var(--c) 18%,transparent);overflow:hidden;margin-top:14px}
+.barre span{display:block;height:100%;width:0;background:var(--c)}
+.etat{font-size:15px;font-weight:600;color:var(--c);margin:8px 0 0!important}
+.ordre{margin-top:28px;color:var(--doux);font-size:16px}
+</style>
+</head>
+<body>
+<main>
+  <h1>Cours de développement web</h1>
+  <p class="chapeau">Quatre cours complets, écrits pour partir de zéro. Chaque chapitre se termine par une question de vérification, chaque cours par un quiz et un challenge réalisable uniquement avec ce qu'il enseigne. Ta progression est gardée dans ce navigateur.</p>
+  <div class="grille">
+<article class="carte" style="--c:light-dark(#4f5bb5,#9aa4ff)" data-id="php" data-total="33">
+  <h2><a href="php.html">Cours de PHP</a></h2>
+  <p>PHP est le langage qui fabrique les pages web côté serveur. En dix chapitres, tu vas apprendre à écrire des variables, des conditions, des boucles, des fonctions, à afficher des données dans du HTML, à traiter un formulaire et à enregistrer des informations dans un fichier. Chaque chapitre se termine par une question, et le challenge final te fait construire un petit site complet.</p>
+  <p class="meta">10 chapitres · quiz de 16 questions · challenge : Construis un mini-site de projets avec livre d&#x27;or</p>
+  <div class="barre" aria-hidden="true"><span></span></div>
+  <p class="etat">Pas encore commencé</p>
+</article>
+<article class="carte" style="--c:light-dark(#8a6d00,#f7df1e)" data-id="js" data-total="34">
+  <h2><a href="js.html">Cours de JavaScript</a></h2>
+  <p>JavaScript est le langage qui rend une page vivante : il réagit aux clics, modifie le contenu sans recharger, anime, enregistre des données dans le navigateur. En dix chapitres, tu passes des variables aux événements et au stockage, et le challenge final te fait construire une vraie application de liste de tâches.</p>
+  <p class="meta">10 chapitres · quiz de 16 questions · challenge : Construis ta propre appli de tâches</p>
+  <div class="barre" aria-hidden="true"><span></span></div>
+  <p class="etat">Pas encore commencé</p>
+</article>
+<article class="carte" style="--c:light-dark(#c2410c,#ff8a4c)" data-id="astro" data-total="35">
+  <h2><a href="astro.html">Cours d&#x27;Astro</a></h2>
+  <p>Astro est un outil pour construire des sites rapides : tu écris des composants, Astro les assemble et produit des pages HTML toutes prêtes, avec zéro JavaScript envoyé au navigateur par défaut. C&#x27;est exactement l&#x27;idée du build.php de ton portfolio, en beaucoup plus pratique. En onze chapitres, tu vas créer des pages, des composants, des mises en page, des pages générées à partir de données, puis mettre ton site en ligne.</p>
+  <p class="meta">11 chapitres · quiz de 16 questions · challenge : Refais ton portfolio en Astro</p>
+  <div class="barre" aria-hidden="true"><span></span></div>
+  <p class="etat">Pas encore commencé</p>
+</article>
+<article class="carte" style="--c:light-dark(#0b6fb3,#4fd8ff)" data-id="anim" data-total="35">
+  <h2><a href="anim.html">Cours d&#x27;animation en JavaScript : les mathématiques du mouvement</a></h2>
+  <p>Une animation, c&#x27;est un dessin qui change un peu, soixante fois par seconde. Tout l&#x27;art consiste à calculer ce petit changement : où sera la balle dans 1/60 de seconde ? Ce cours part de zéro (repère, vitesse, vecteurs, sinus, interpolation, ressorts, hasard, courbes) et chaque chapitre a une démo que tu peux manipuler. Le challenge final : un feu d&#x27;artifice interactif, entièrement calculé par toi.</p>
+  <p class="meta">11 chapitres · quiz de 16 questions · challenge : Un feu d&#x27;artifice interactif</p>
+  <div class="barre" aria-hidden="true"><span></span></div>
+  <p class="etat">Pas encore commencé</p>
+</article>
+  </div>
+  <p class="ordre">Ordre conseillé : JavaScript d'abord (Astro et l'animation s'appuient dessus), PHP quand tu veux, puis Astro et l'animation.</p>
+</main>
+<script>
+for (const carte of document.querySelectorAll(".carte")) {
+  let g = {};
+  try { g = JSON.parse(localStorage.getItem("cours-" + carte.dataset.id)) || {}; } catch (e) { /* stockage refusé : on affiche « pas commencé » */ }
+  const fait = Object.keys(g.chap || {}).length + Object.keys(g.quiz || {}).length + Object.values(g.etapes || {}).filter(Boolean).length;
+  const total = +carte.dataset.total;
+  if (!fait) continue;
+  const pct = Math.min(100, Math.round((fait / total) * 100));
+  carte.querySelector(".barre span").style.width = pct + "%";
+  carte.querySelector(".etat").textContent = pct === 100 ? "Terminé" : `En cours : ${pct} %`;
+}
+</script>
+</body>
+</html>

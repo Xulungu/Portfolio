@@ -1,0 +1,449 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cours de PHP</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@600;800&family=Source+Sans+3:wght@400;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday : un cours qu'on suit seul, à son rythme, sans rien savoir au départ
+   IDEA un cahier de cours d'école d'ingé : chapitres numérotés, encadrés « à retenir », exercices corrigés
+   PICTURE la figure en tête de chaque cours montre le mécanisme du sujet (requête, DOM, build, mouvement)
+   COLOUR fond papier ou nuit, encre presque noire, une couleur par cours (celle du langage), vert/rouge pour les réponses
+   TYPE Outfit (titres) + Source Sans 3 (lecture longue) + JetBrains Mono (code)
+   LAYOUT sommaire en haut, figure pleine largeur, une colonne de lecture de 860px, quiz puis challenge */
+:root{color-scheme:light dark;--bg:light-dark(#f7f6f2,#0b0d14);--bg2:light-dark(color-mix(in srgb,#4f5bb5 7%,#f7f6f2),color-mix(in srgb,#9aa4ff 7%,#0b0d14));--ink:light-dark(#16181f,#e6e9f2);--doux:light-dark(#575d6e,#9aa3b8);--acc:light-dark(#4f5bb5,#9aa4ff);--or:light-dark(#8a5a00,#ffcc4d);--rouge:light-dark(#c0263a,#ff6b78);--vert:light-dark(#18794e,#4ade80);--bord:light-dark(#d9d6cc,#262b3b);--code:#11141d;--codeink:#e3e8f4}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:20px}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 17px/1.65 "Source Sans 3","Segoe UI",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Outfit,"Segoe UI",sans-serif;font-weight:800;line-height:1.08;letter-spacing:-.02em;text-wrap:balance;margin:0 0 .5em}
+h3{font-size:21px;margin-top:1.4em}
+a{color:var(--acc)}
+code{font:400 .86em/1.5 "JetBrains Mono",Consolas,monospace;overflow-wrap:anywhere;background:color-mix(in srgb,var(--acc) 13%,transparent);padding:.05em .3em;border-radius:4px}
+pre{overflow-x:auto;background:var(--code);color:var(--codeink);padding:16px 18px;border-radius:8px;font:400 14px/1.6 "JetBrains Mono",Consolas,monospace;margin:14px 0;tab-size:2}
+pre code{background:none;padding:0;font-size:inherit;overflow-wrap:normal}
+.band{padding:clamp(28px,4vw,56px) max(5vw,16px)}
+.col{max-width:860px;margin:0 auto}
+button,select,input,textarea{font:inherit}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.tete{background:var(--bg2);border-bottom:1px solid var(--bord)}
+.tete .col{max-width:1180px}
+.retour{display:inline-flex;align-items:center;min-height:44px;font-weight:600;text-decoration:none;margin-bottom:6px}
+.tete h1{font-size:clamp(34px,5.4vw,54px)}
+.tete h1 span{color:var(--acc)}
+.tete .intro{max-width:70ch;margin:0 0 10px}
+.prereq{color:var(--doux);font-size:16px;margin:0 0 18px;max-width:70ch}
+.sommaire{display:flex;flex-wrap:wrap;gap:8px;margin:0;padding:0;list-style:none}
+.sommaire a{display:inline-flex;align-items:center;gap:8px;min-height:40px;padding:6px 12px;border:1px solid var(--bord);border-radius:20px;color:var(--ink);text-decoration:none;font-weight:600;background:var(--bg);font-size:16px}
+.sommaire a:hover{border-color:var(--acc)}
+.sommaire a.fait::before{content:"✓";color:var(--vert);font-weight:700}
+.barre{height:6px;background:color-mix(in srgb,var(--acc) 18%,transparent);border-radius:3px;margin:18px 0 0;overflow:hidden}
+.barre i{display:block;height:100%;width:0;background:var(--acc);transition:width .4s}
+.barre-txt{font-size:15px;color:var(--doux);margin-top:6px}
+@media(max-width:600px){.sommaire{flex-wrap:nowrap;overflow-x:auto;padding-bottom:6px}.sommaire li{flex:none}}
+</style>
+<header class="band tete">
+  <div class="col">
+    <a class="retour" href="index.html">← Tous les cours</a>
+    <h1>Apprendre <span>PHP</span> depuis zéro</h1>
+    <p class="intro">PHP est le langage qui fabrique les pages web côté serveur. En dix chapitres, tu vas apprendre à écrire des variables, des conditions, des boucles, des fonctions, à afficher des données dans du HTML, à traiter un formulaire et à enregistrer des informations dans un fichier. Chaque chapitre se termine par une question, et le challenge final te fait construire un petit site complet.</p>
+    <p class="prereq">Ce qu'il faut avant de commencer : savoir ce qu'est une balise HTML (&lt;p&gt;, &lt;a&gt;, &lt;form&gt;), un éditeur de code (VS Code) et PHP installé (WAMP, ou PHP seul). Rien d'autre.</p>
+    <ul class="sommaire" id="sommaire"></ul>
+    <div class="barre"><i id="barre"></i></div>
+    <div class="barre-txt" id="barre-txt"></div>
+  </div>
+</header>
+
+
+<style>
+.trajet{background:var(--code);color:var(--codeink)}
+.trajet .col{max-width:1180px}
+.trajet h2{color:#fff;font-size:clamp(24px,3vw,32px)}
+.trajet p{color:#aeb6cc;max-width:70ch}
+.etape-web{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1.2fr) auto minmax(0,1fr);gap:12px;align-items:stretch;margin-top:18px}
+.boite{border:1px solid #2f3650;border-radius:10px;padding:14px;background:#151a28}
+.boite b{display:block;color:#fff;font:700 17px Outfit,sans-serif;margin-bottom:6px}
+.boite pre{margin:8px 0 0;background:#0b0e16;font-size:13px;padding:10px}
+.fleche{display:grid;place-items:center;color:#9aa4ff;font:700 26px Outfit,sans-serif}
+.fleche small{display:block;font:600 13px "Source Sans 3",sans-serif;color:#aeb6cc;text-align:center}
+@media(max-width:860px){.etape-web{grid-template-columns:1fr}.fleche{transform:rotate(90deg);min-height:40px}}
+</style>
+<section class="band trajet" aria-label="Le trajet d'une page PHP">
+  <div class="col">
+    <h2>Ce que fait PHP, en une image</h2>
+    <p>Le navigateur ne voit jamais ton code PHP. Le serveur l'exécute et n'envoie que le HTML qu'il a produit.</p>
+    <div class="etape-web">
+      <div class="boite"><b>1. Le navigateur demande</b>Tu tapes l'adresse <code>localhost/projets.php?tech=Java</code>.<pre><code>GET /projets.php?tech=Java</code></pre></div>
+      <div class="fleche">→<small>requête</small></div>
+      <div class="boite"><b>2. Le serveur exécute PHP</b>Il lit le fichier, exécute ce qui est entre <code>&lt;?php ?&gt;</code> et garde le reste tel quel.<pre><code>&lt;?php foreach ($projets as $p): ?&gt;
+  &lt;li&gt;&lt;?= $p['titre'] ?&gt;&lt;/li&gt;
+&lt;?php endforeach; ?&gt;</code></pre></div>
+      <div class="fleche">→<small>réponse</small></div>
+      <div class="boite"><b>3. Le navigateur reçoit du HTML</b>Plus aucune trace de PHP : juste le résultat.<pre><code>&lt;li&gt;Latice&lt;/li&gt;
+&lt;li&gt;Motrilem&lt;/li&gt;</code></pre></div>
+    </div>
+  </div>
+</section>
+
+
+<style>
+.chap{border-bottom:1px solid var(--bord)}
+.chap:nth-of-type(even){background:var(--bg2)}
+.chap h2{font-size:clamp(27px,3.6vw,40px)}
+.num{display:block;font:700 15px "Source Sans 3",sans-serif;color:var(--acc);margin-bottom:4px}
+.but{color:var(--doux);font-size:17px;margin:0 0 18px}
+.retenir{border-left:4px solid var(--or);padding:10px 16px;margin:20px 0;background:color-mix(in srgb,var(--or) 9%,transparent);border-radius:0 8px 8px 0}
+.retenir b:first-child{color:var(--or)}
+.attention{border-left:4px solid var(--rouge);padding:10px 16px;margin:20px 0;background:color-mix(in srgb,var(--rouge) 8%,transparent);border-radius:0 8px 8px 0}
+.essaie{border:1px dashed var(--acc);padding:10px 16px;margin:20px 0;border-radius:8px}
+.essaie b:first-child{color:var(--acc)}
+.check{margin-top:24px;padding:16px 18px;border:1px solid var(--bord);border-radius:10px;background:var(--bg)}
+.check>p{margin:0 0 10px;font-weight:700}
+.choix{display:grid;gap:8px}
+.choix button{display:block;width:100%;text-align:left;min-height:44px;padding:10px 14px;border:1px solid var(--bord);border-radius:8px;background:transparent;color:var(--ink);cursor:pointer;line-height:1.35}
+.choix button:hover:not(:disabled){border-color:var(--acc)}
+.choix button.bon{border-color:var(--vert);background:color-mix(in srgb,var(--vert) 14%,transparent)}
+.choix button.faux{border-color:var(--rouge);background:color-mix(in srgb,var(--rouge) 12%,transparent)}
+.explic{margin:10px 0 0;font-size:16px;color:var(--doux)}
+.explic b{color:var(--ink)}
+.tab{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:16px;margin:12px 0}
+th,td{padding:8px 10px;border-bottom:1px solid var(--bord);text-align:left;vertical-align:top}
+th{font-size:14px;color:var(--doux);font-weight:700}
+.fig{position:relative;min-height:300px;border:1px solid var(--bord);border-radius:10px;background:var(--bg);margin:14px 0;overflow:hidden}
+.fig>canvas,.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.ctrl{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;margin:6px 0 4px;font-size:16px}
+.ctrl label{display:flex;align-items:center;gap:8px;min-height:44px}
+.ctrl input[type=range]{width:150px;accent-color:var(--acc)}
+.ctrl input[type=checkbox]{width:20px;height:20px;accent-color:var(--acc)}
+.ctrl output{font:600 15px "JetBrains Mono",monospace;min-width:4ch}
+.legende{font-size:15px;color:var(--doux);margin:4px 0 0}
+@media(max-width:600px){table{font-size:14px}th,td{padding:6px 5px}}
+</style>
+<main id="chapitres"></main>
+
+<style>
+.quiz{background:var(--bg2)}
+.quiz h2,.defi h2{font-size:clamp(30px,4.4vw,44px)}
+.q{margin:18px 0;padding:18px;border:1px solid var(--bord);border-radius:10px;background:var(--bg)}
+.q .enonce{font-weight:700;margin:0 0 10px}
+.score{display:flex;flex-wrap:wrap;align-items:center;gap:14px;margin:20px 0 0;padding:16px 18px;border-radius:10px;border:1px solid var(--bord);background:var(--bg)}
+.score strong{font:800 clamp(30px,5vw,44px) Outfit,sans-serif;color:var(--acc)}
+.btn{min-height:44px;padding:8px 18px;border-radius:8px;border:1px solid var(--acc);background:transparent;color:var(--ink);font-weight:700;cursor:pointer}
+</style>
+<section class="band quiz" id="quiz">
+  <div class="col">
+    <span class="num">Épreuve finale</span>
+    <h2>Le quiz</h2>
+    <p class="but">16 questions sur tout le cours. Une seule tentative par question, l'explication s'affiche tout de suite. Vise 12 bonnes réponses ou plus avant d'attaquer le challenge.</p>
+    <div id="questions"></div>
+    <div class="score"><span>Score</span><strong id="score">0 / 16</strong><span id="verdict" style="flex:1 1 220px;color:var(--doux)"></span><button class="btn" id="refaire" type="button">Recommencer le quiz</button></div>
+  </div>
+</section>
+
+<style>
+.etapes{counter-reset:e;list-style:none;padding:0;margin:16px 0}
+.etapes>li{counter-increment:e;position:relative;padding:14px 16px 14px 58px;margin:10px 0;border:1px solid var(--bord);border-radius:10px;background:var(--bg2)}
+.etapes>li::before{content:counter(e);position:absolute;left:16px;top:14px;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:var(--acc);color:#fff;font-weight:700}
+.etapes label{display:flex;gap:10px;align-items:flex-start;cursor:pointer}
+.etapes input{width:20px;height:20px;margin-top:4px;flex:none;accent-color:var(--vert)}
+details{margin:10px 0;border:1px solid var(--bord);border-radius:8px;padding:0 14px;background:var(--bg)}
+summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:700;color:var(--acc)}
+details[open]{padding-bottom:12px}
+.fichier{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:16px 0 -6px;font:600 15px "JetBrains Mono",monospace}
+.copier{min-height:36px;padding:4px 12px;border-radius:6px;border:1px solid var(--bord);background:var(--bg);color:var(--ink);cursor:pointer;font:600 14px "Source Sans 3",sans-serif}
+.bonus{border:1px dashed var(--or);border-radius:10px;padding:14px 18px;margin-top:22px}
+.bonus h3{color:var(--or);margin-top:0}
+footer{padding:28px max(5vw,16px);color:var(--doux);font-size:15px;text-align:center}
+</style>
+<section class="band defi" id="challenge">
+  <div class="col">
+    <span class="num">Challenge</span>
+    <h2>Construis un mini-site de projets avec livre d&#x27;or</h2>
+    <div class="but"><p>Avec uniquement ce cours, tu vas créer un petit site PHP de 3 pages : la <b>liste des projets</b> avec un filtre par technologie, une <b>page par projet</b>, et un <b>livre d'or</b> où les visiteurs laissent un message enregistré dans un fichier JSON. Crée un dossier <code>mini-site/</code> et lance-le avec WAMP ou <code>php -S localhost:8000</code>. Coche chaque étape quand elle marche.</p></div>
+    <ol class="etapes" id="etapes"><li><label><input type="checkbox" data-e="0"><span><b>Les fondations.</b> Crée <code>includes/fonctions.php</code> avec la fonction <code>e()</code>, puis <code>includes/haut.php</code> (doctype, <code>&lt;title&gt;</code> avec <code>$titrePage</code>, un menu Accueil / Livre d'or) et <code>includes/bas.php</code> (pied de page, fermeture des balises). Vérification : une page <code>index.php</code> qui les inclut affiche le menu et le pied de page. (Chapitres 6 et 7)</span></label></li><li><label><input type="checkbox" data-e="1"><span><b>Les données.</b> Crée <code>data/projets.php</code> avec une constante <code>PROJETS</code> : au moins 3 projets, chacun avec une clé texte (<code>'latice'</code>…) et les champs <code>titre</code>, <code>annee</code>, <code>techs</code> (une liste) et <code>resume</code>. (Chapitre 5)</span></label></li><li><label><input type="checkbox" data-e="2"><span><b>La liste.</b> Dans <code>index.php</code>, affiche chaque projet avec <code>foreach</code> : titre, année, technologies séparées par des virgules, et un lien <code>projet.php?id=…</code>. Tout texte affiché passe par <code>e()</code>. (Chapitres 4, 5, 7)</span></label></li><li><label><input type="checkbox" data-e="3"><span><b>Le filtre.</b> Ajoute un formulaire GET avec une liste déroulante des technologies (construite automatiquement à partir des projets, sans doublon). Quand on choisit « Java », seuls les projets qui contiennent Java s'affichent, et l'adresse devient <code>index.php?tech=Java</code>. Affiche « Aucun projet » si la liste est vide. (Chapitres 3, 5, 8)</span></label></li><li><label><input type="checkbox" data-e="4"><span><b>La page projet.</b> Crée <code>projet.php</code> : il lit <code>$_GET['id']</code>, affiche le projet ou une page 404 propre si l'identifiant n'existe pas. Vérification : <code>projet.php?id=nimporte</code> affiche « Projet introuvable ». (Chapitre 10)</span></label></li><li><label><input type="checkbox" data-e="5"><span><b>Le livre d'or.</b> Crée <code>livre.php</code> : un formulaire POST (pseudo de 1 à 30 caractères, message d'au moins 5 caractères), vérifié en PHP, avec les erreurs affichées et les valeurs déjà tapées conservées. Si tout est bon, le message est ajouté à <code>data/messages.json</code> avec la date, puis redirection vers <code>livre.php?ok=1</code> qui affiche « Merci ! ». Les messages s'affichent du plus récent au plus ancien. (Chapitres 8 et 9)</span></label></li><li><label><input type="checkbox" data-e="6"><span><b>Le test du pirate.</b> Envoie comme message <code>&lt;script&gt;alert(1)&lt;/script&gt;</code> : il doit s'afficher comme du texte, sans fenêtre d'alerte. Essaie aussi <code>index.php?tech=&lt;b&gt;x&lt;/b&gt;</code> : rien ne doit apparaître en gras. (Chapitre 7)</span></label></li></ol>
+    <details><summary>Indice : construire la liste des technologies sans doublon</summary><pre><code>&lt;?php
+$toutes = [];
+foreach (PROJETS as $p) {
+    foreach ($p[&#x27;techs&#x27;] as $t) {
+        if (!in_array($t, $toutes)) {
+            $toutes[] = $t;
+        }
+    }
+}
+sort($toutes);</code></pre></details><details><summary>Indice : garder seulement les projets qui ont la techno choisie</summary><pre><code>&lt;?php
+$tech = $_GET[&#x27;tech&#x27;] ?? &#x27;&#x27;;
+$liste = PROJETS;
+if ($tech !== &#x27;&#x27;) {
+    $liste = array_filter(PROJETS, fn($p) =&gt; in_array($tech, $p[&#x27;techs&#x27;]));
+}
+// foreach ($liste as $id =&gt; $p) : la clé $id sert pour le lien projet.php?id=…</code></pre></details><details><summary>Indice : garder l&#x27;option choisie sélectionnée dans la liste</summary><pre><code>&lt;option value=&quot;&lt;?= e($t) ?&gt;&quot; &lt;?= $t === $tech ? &#x27;selected&#x27; : &#x27;&#x27; ?&gt;&gt;&lt;?= e($t) ?&gt;&lt;/option&gt;</code></pre></details><details><summary>Indice : le livre d&#x27;or est vide et rien ne s&#x27;enregistre</summary><p>Vérifie que le dossier <code>data/</code> existe (<code>file_put_contents</code> ne crée pas de dossier), que <code>header('Location: …')</code> est appelé avant tout <code>echo</code> ou HTML (donc avant <code>require haut.php</code>), et fais un <code>var_dump($_POST); exit;</code> en haut de la page pour voir ce qui arrive.</p></details>
+    <details><summary>Solution complète (ne l'ouvre qu'après avoir vraiment essayé)</summary><p class="fichier">includes/fonctions.php <button class="copier" type="button" data-copier="sol0">Copier</button></p><pre id="sol0"><code>&lt;?php
+function e(?string $texte): string
+{
+    return htmlspecialchars($texte ?? &#x27;&#x27;, ENT_QUOTES, &#x27;UTF-8&#x27;);
+}
+
+function lireMessages(string $fichier): array
+{
+    if (!file_exists($fichier)) {
+        return [];
+    }
+    return json_decode(file_get_contents($fichier), true) ?? [];
+}
+
+function ajouterMessage(string $fichier, string $pseudo, string $message): void
+{
+    $messages = lireMessages($fichier);
+    $messages[] = [&#x27;pseudo&#x27; =&gt; $pseudo, &#x27;message&#x27; =&gt; $message, &#x27;date&#x27; =&gt; date(&#x27;Y-m-d H:i&#x27;)];
+    file_put_contents($fichier, json_encode($messages, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE), LOCK_EX);
+}</code></pre><p class="fichier">includes/haut.php <button class="copier" type="button" data-copier="sol1">Copier</button></p><pre id="sol1"><code>&lt;!DOCTYPE html&gt;
+&lt;html lang=&quot;fr&quot;&gt;
+&lt;head&gt;
+  &lt;meta charset=&quot;UTF-8&quot;&gt;
+  &lt;meta name=&quot;viewport&quot; content=&quot;width=device-width, initial-scale=1&quot;&gt;
+  &lt;title&gt;&lt;?= e($titrePage) ?&gt; — Mes projets&lt;/title&gt;
+&lt;/head&gt;
+&lt;body&gt;
+&lt;nav&gt;
+  &lt;a href=&quot;index.php&quot;&gt;Projets&lt;/a&gt; ·
+  &lt;a href=&quot;livre.php&quot;&gt;Livre d&#x27;or&lt;/a&gt;
+&lt;/nav&gt;
+&lt;main&gt;</code></pre><p class="fichier">includes/bas.php <button class="copier" type="button" data-copier="sol2">Copier</button></p><pre id="sol2"><code>&lt;/main&gt;
+&lt;footer&gt;&lt;p&gt;Mini-site PHP — &lt;?= date(&#x27;Y&#x27;) ?&gt;&lt;/p&gt;&lt;/footer&gt;
+&lt;/body&gt;
+&lt;/html&gt;</code></pre><p class="fichier">data/projets.php <button class="copier" type="button" data-copier="sol3">Copier</button></p><pre id="sol3"><code>&lt;?php
+const PROJETS = [
+    &#x27;latice&#x27; =&gt; [
+        &#x27;titre&#x27;  =&gt; &#x27;Latice&#x27;,
+        &#x27;annee&#x27;  =&gt; 2025,
+        &#x27;techs&#x27;  =&gt; [&#x27;Java&#x27;, &#x27;JavaFX&#x27;, &#x27;Git&#x27;],
+        &#x27;resume&#x27; =&gt; &#x27;Jeu de plateau en équipe, avec une interface JavaFX.&#x27;,
+    ],
+    &#x27;lacosina&#x27; =&gt; [
+        &#x27;titre&#x27;  =&gt; &#x27;La Cosina&#x27;,
+        &#x27;annee&#x27;  =&gt; 2026,
+        &#x27;techs&#x27;  =&gt; [&#x27;PHP&#x27;, &#x27;MySQL&#x27;, &#x27;JavaScript&#x27;],
+        &#x27;resume&#x27; =&gt; &#x27;Site de recettes en MVC avec comptes et modération.&#x27;,
+    ],
+    &#x27;motrilem&#x27; =&gt; [
+        &#x27;titre&#x27;  =&gt; &#x27;Motrilem&#x27;,
+        &#x27;annee&#x27;  =&gt; 2026,
+        &#x27;techs&#x27;  =&gt; [&#x27;Godot&#x27;, &#x27;GDScript&#x27;],
+        &#x27;resume&#x27; =&gt; &#x27;Jeu d\&#x27;action en pixel art.&#x27;,
+    ],
+];</code></pre><p class="fichier">index.php <button class="copier" type="button" data-copier="sol4">Copier</button></p><pre id="sol4"><code>&lt;?php
+require __DIR__ . &#x27;/includes/fonctions.php&#x27;;
+require __DIR__ . &#x27;/data/projets.php&#x27;;
+
+// toutes les technologies, sans doublon, triées
+$toutes = [];
+foreach (PROJETS as $p) {
+    foreach ($p[&#x27;techs&#x27;] as $t) {
+        if (!in_array($t, $toutes)) {
+            $toutes[] = $t;
+        }
+    }
+}
+sort($toutes);
+
+$tech = $_GET[&#x27;tech&#x27;] ?? &#x27;&#x27;;
+$liste = $tech === &#x27;&#x27; ? PROJETS : array_filter(PROJETS, fn($p) =&gt; in_array($tech, $p[&#x27;techs&#x27;]));
+
+$titrePage = &#x27;Projets&#x27;;
+require __DIR__ . &#x27;/includes/haut.php&#x27;;
+?&gt;
+&lt;h1&gt;Mes projets&lt;/h1&gt;
+
+&lt;form method=&quot;get&quot;&gt;
+  &lt;label&gt;Technologie
+    &lt;select name=&quot;tech&quot;&gt;
+      &lt;option value=&quot;&quot;&gt;Toutes&lt;/option&gt;
+      &lt;?php foreach ($toutes as $t): ?&gt;
+        &lt;option value=&quot;&lt;?= e($t) ?&gt;&quot; &lt;?= $t === $tech ? &#x27;selected&#x27; : &#x27;&#x27; ?&gt;&gt;&lt;?= e($t) ?&gt;&lt;/option&gt;
+      &lt;?php endforeach; ?&gt;
+    &lt;/select&gt;
+  &lt;/label&gt;
+  &lt;button&gt;Filtrer&lt;/button&gt;
+&lt;/form&gt;
+
+&lt;?php if (!$liste): ?&gt;
+  &lt;p&gt;Aucun projet avec &lt;?= e($tech) ?&gt;.&lt;/p&gt;
+&lt;?php endif; ?&gt;
+
+&lt;?php foreach ($liste as $id =&gt; $p): ?&gt;
+  &lt;article&gt;
+    &lt;h2&gt;&lt;a href=&quot;projet.php?id=&lt;?= e($id) ?&gt;&quot;&gt;&lt;?= e($p[&#x27;titre&#x27;]) ?&gt;&lt;/a&gt;&lt;/h2&gt;
+    &lt;p&gt;&lt;?= e((string) $p[&#x27;annee&#x27;]) ?&gt; · &lt;?= e(implode(&#x27;, &#x27;, $p[&#x27;techs&#x27;])) ?&gt;&lt;/p&gt;
+  &lt;/article&gt;
+&lt;?php endforeach; ?&gt;
+
+&lt;?php require __DIR__ . &#x27;/includes/bas.php&#x27;; ?&gt;</code></pre><p class="fichier">projet.php <button class="copier" type="button" data-copier="sol5">Copier</button></p><pre id="sol5"><code>&lt;?php
+require __DIR__ . &#x27;/includes/fonctions.php&#x27;;
+require __DIR__ . &#x27;/data/projets.php&#x27;;
+
+$id = $_GET[&#x27;id&#x27;] ?? &#x27;&#x27;;
+if (!isset(PROJETS[$id])) {
+    http_response_code(404);
+    $titrePage = &#x27;Projet introuvable&#x27;;
+    require __DIR__ . &#x27;/includes/haut.php&#x27;;
+    echo &#x27;&lt;h1&gt;Projet introuvable&lt;/h1&gt;&lt;p&gt;&lt;a href=&quot;index.php&quot;&gt;Retour aux projets&lt;/a&gt;&lt;/p&gt;&#x27;;
+    require __DIR__ . &#x27;/includes/bas.php&#x27;;
+    exit;
+}
+
+$p = PROJETS[$id];
+$titrePage = $p[&#x27;titre&#x27;];
+require __DIR__ . &#x27;/includes/haut.php&#x27;;
+?&gt;
+&lt;h1&gt;&lt;?= e($p[&#x27;titre&#x27;]) ?&gt;&lt;/h1&gt;
+&lt;p&gt;&lt;?= e($p[&#x27;resume&#x27;]) ?&gt;&lt;/p&gt;
+&lt;ul&gt;
+  &lt;?php foreach ($p[&#x27;techs&#x27;] as $t): ?&gt;
+    &lt;li&gt;&lt;a href=&quot;index.php?tech=&lt;?= e(urlencode($t)) ?&gt;&quot;&gt;&lt;?= e($t) ?&gt;&lt;/a&gt;&lt;/li&gt;
+  &lt;?php endforeach; ?&gt;
+&lt;/ul&gt;
+&lt;?php require __DIR__ . &#x27;/includes/bas.php&#x27;; ?&gt;</code></pre><p class="fichier">livre.php <button class="copier" type="button" data-copier="sol6">Copier</button></p><pre id="sol6"><code>&lt;?php
+require __DIR__ . &#x27;/includes/fonctions.php&#x27;;
+$fichier = __DIR__ . &#x27;/data/messages.json&#x27;;
+
+$erreurs = [];
+if ($_SERVER[&#x27;REQUEST_METHOD&#x27;] === &#x27;POST&#x27;) {
+    $pseudo  = trim($_POST[&#x27;pseudo&#x27;] ?? &#x27;&#x27;);
+    $message = trim($_POST[&#x27;message&#x27;] ?? &#x27;&#x27;);
+    if ($pseudo === &#x27;&#x27; || mb_strlen($pseudo) &gt; 30) {
+        $erreurs[] = &#x27;Le pseudo doit faire entre 1 et 30 caractères.&#x27;;
+    }
+    if (mb_strlen($message) &lt; 5) {
+        $erreurs[] = &#x27;Le message doit faire au moins 5 caractères.&#x27;;
+    }
+    if (!$erreurs) {
+        ajouterMessage($fichier, $pseudo, $message);
+        header(&#x27;Location: livre.php?ok=1&#x27;);   // avant tout affichage
+        exit;
+    }
+}
+
+$titrePage = &quot;Livre d&#x27;or&quot;;
+require __DIR__ . &#x27;/includes/haut.php&#x27;;
+?&gt;
+&lt;h1&gt;Livre d&#x27;or&lt;/h1&gt;
+
+&lt;?php if (isset($_GET[&#x27;ok&#x27;])): ?&gt;
+  &lt;p&gt;Merci ! Ton message a été enregistré.&lt;/p&gt;
+&lt;?php endif; ?&gt;
+
+&lt;?php foreach ($erreurs as $err): ?&gt;
+  &lt;p style=&quot;color: crimson&quot;&gt;&lt;?= e($err) ?&gt;&lt;/p&gt;
+&lt;?php endforeach; ?&gt;
+
+&lt;form method=&quot;post&quot;&gt;
+  &lt;p&gt;&lt;label&gt;Pseudo &lt;input name=&quot;pseudo&quot; maxlength=&quot;30&quot; value=&quot;&lt;?= e($_POST[&#x27;pseudo&#x27;] ?? &#x27;&#x27;) ?&gt;&quot;&gt;&lt;/label&gt;&lt;/p&gt;
+  &lt;p&gt;&lt;label&gt;Message &lt;textarea name=&quot;message&quot;&gt;&lt;?= e($_POST[&#x27;message&#x27;] ?? &#x27;&#x27;) ?&gt;&lt;/textarea&gt;&lt;/label&gt;&lt;/p&gt;
+  &lt;button&gt;Envoyer&lt;/button&gt;
+&lt;/form&gt;
+
+&lt;?php foreach (array_reverse(lireMessages($fichier)) as $m): ?&gt;
+  &lt;article&gt;
+    &lt;b&gt;&lt;?= e($m[&#x27;pseudo&#x27;]) ?&gt;&lt;/b&gt; · &lt;?= e($m[&#x27;date&#x27;]) ?&gt;
+    &lt;p&gt;&lt;?= nl2br(e($m[&#x27;message&#x27;])) ?&gt;&lt;/p&gt;
+  &lt;/article&gt;
+&lt;?php endforeach; ?&gt;
+
+&lt;?php require __DIR__ . &#x27;/includes/bas.php&#x27;; ?&gt;</code></pre></details>
+    <div class="bonus"><h3>Bonus, pour aller plus loin</h3><ul><li><b>Compteur :</b> affiche le nombre de messages du livre d'or dans le menu, sur toutes les pages (indice : <code>count(lireMessages(…))</code> dans <code>haut.php</code>).</li><li><b>Tri :</b> ajoute un second paramètre GET <code>tri=annee</code> qui trie les projets du plus récent au plus ancien avec <code>uasort</code> (il garde les clés, contrairement à <code>usort</code>).</li><li><b>Anti-spam :</b> avec <code>session_start()</code>, empêche un même visiteur de poster plus d'un message par minute (garde l'heure du dernier message dans <code>$_SESSION</code> et compare avec <code>time()</code>).</li></ul></div>
+  </div>
+</section>
+
+<footer><a href="index.html">← Tous les cours</a> · Ta progression est gardée dans ce navigateur.</footer>
+
+<script>
+{
+const D = {"id": "php", "chap": [{"id": "p1", "titre": "Le web, le serveur et ton premier fichier PHP", "but": "Comprendre où s'exécute PHP et écrire une première page.", "html": "\n<p>Quand tu visites un site, deux programmes se parlent :<\/p>\n<ul>\n<li>le <b>client<\/b> : ton navigateur (Chrome, Firefox…). Il demande une page et affiche ce qu'il reçoit ;<\/li>\n<li>le <b>serveur<\/b> : un ordinateur qui reçoit la demande et renvoie une réponse.<\/li>\n<\/ul>\n<p>Le navigateur ne comprend que le HTML, le CSS et le JavaScript. <b>PHP s'exécute sur le serveur<\/b>, avant l'envoi : il sert à <i>fabriquer<\/i> le HTML. Par exemple, afficher la liste des projets à partir de données, sans recopier le HTML de chaque projet à la main.<\/p>\n\n<h3>Installer et lancer<\/h3>\n<p>Deux façons de faire tourner PHP sur ton ordinateur :<\/p>\n<ul>\n<li><b>WAMP<\/b> (Windows) : mets ton dossier dans <code>C:\\wamp64\\www\\<\/code>, puis ouvre <code>http://localhost/ton-dossier/<\/code>.<\/li>\n<li><b>Le serveur intégré de PHP<\/b> : ouvre un terminal dans ton dossier et tape la commande ci-dessous, puis ouvre <code>http://localhost:8000<\/code>.<\/li>\n<\/ul>\n<pre><code>php -S localhost:8000<\/code><\/pre>\n<p>Ouvrir le fichier en double-cliquant dessus ne marche pas : le navigateur afficherait le code au lieu de l'exécuter. Il faut toujours passer par une adresse <code>http://localhost…<\/code>.<\/p>\n\n<h3>Ton premier fichier : <code>index.php<\/code><\/h3>\n<pre><code>&lt;!DOCTYPE html&gt;\n&lt;html lang=&quot;fr&quot;&gt;\n&lt;body&gt;\n  &lt;h1&gt;Bonjour&lt;/h1&gt;\n  &lt;p&gt;Nous sommes le &lt;?php echo date(&#x27;d/m/Y&#x27;); ?&gt;.&lt;/p&gt;\n&lt;/body&gt;\n&lt;/html&gt;<\/code><\/pre>\n<ul>\n<li>Tout ce qui est <b>hors<\/b> de <code>&lt;?php … ?&gt;<\/code> est envoyé tel quel.<\/li>\n<li>Ce qui est <b>dedans<\/b> est exécuté. <code>echo<\/code> écrit un texte dans la page.<\/li>\n<li>Chaque instruction PHP se termine par un <b>point-virgule<\/b> <code>;<\/code>.<\/li>\n<li><code>date('d/m/Y')<\/code> est une <b>fonction<\/b> fournie par PHP qui renvoie la date du jour.<\/li>\n<\/ul>\n<div class=\"essaie\"><b>Essaie :<\/b> ouvre la page, puis fais clic droit → « Afficher le code source ». Tu ne vois que <code>&lt;p&gt;Nous sommes le 06/12/2026.&lt;/p&gt;<\/code> : le PHP a disparu.<\/div>\n<p>Les <b>commentaires<\/b> sont ignorés par PHP et servent à expliquer ton code :<\/p>\n<pre><code>&lt;?php\n// commentaire sur une ligne\n/* commentaire\n   sur plusieurs lignes */<\/code><\/pre>\n<div class=\"retenir\"><b>À retenir :<\/b> PHP tourne sur le serveur et produit du HTML. On passe toujours par <code>http://localhost<\/code>. Une instruction = un point-virgule.<\/div>\n", "q": {"e": "Un visiteur affiche le code source de ta page index.php dans son navigateur. Que voit-il ?", "c": ["Ton code PHP complet", "Uniquement le HTML produit par PHP", "Rien, la page est vide"], "b": 1, "x": "Le serveur exécute le PHP et n'envoie que le <b>résultat<\/b>. Ton code PHP reste sur le serveur."}}, {"id": "p2", "titre": "Variables et types", "but": "Ranger des valeurs dans des variables et les afficher.", "html": "\n<p>Une <b>variable<\/b> est une boîte avec un nom, dans laquelle on range une valeur. En PHP, son nom commence toujours par <code>$<\/code>.<\/p>\n<pre><code>&lt;?php\n$prenom = &#x27;Evan&#x27;;        // une chaîne de caractères (string)\n$age = 19;               // un nombre entier (int)\n$moyenne = 14.5;         // un nombre à virgule (float) : on écrit un point, pas une virgule\n$enAlternance = false;   // un booléen (bool) : true ou false\n$voiture = null;         // « rien » (null)\n\necho $prenom;            // Evan<\/code><\/pre>\n<p>Le <code>=<\/code> veut dire « ranger la valeur de droite dans la variable de gauche ». Ce n'est pas une égalité de maths : <code>$age = $age + 1;<\/code> ajoute 1 à l'âge.<\/p>\n\n<h3>Coller des textes : le point<\/h3>\n<pre><code>&lt;?php\n$message = &#x27;Bonjour &#x27; . $prenom . &#x27; !&#x27;;   // Bonjour Evan !\n$message .= &#x27; Bienvenue.&#x27;;                // .= ajoute à la fin<\/code><\/pre>\n\n<h3>Guillemets simples ou doubles ?<\/h3>\n<pre><code>&lt;?php\necho &#x27;Salut $prenom&#x27;;    // Salut $prenom       (simples : texte brut)\necho &quot;Salut $prenom&quot;;    // Salut Evan          (doubles : la variable est remplacée)\necho &quot;Tu as {$age} ans&quot;; // Tu as 19 ans        (accolades : plus lisible)<\/code><\/pre>\n<p>Pour mettre une apostrophe dans des guillemets simples, on la précède d'un antislash : <code>'l\\'école'<\/code>.<\/p>\n\n<h3>Calculer<\/h3>\n<pre><code>&lt;?php\n$total = 3 + 4 * 2;   // 11 (la multiplication passe d&#x27;abord)\n$reste = 17 % 5;      // 2  (modulo : le reste de la division)\n$age++;               // ajoute 1, comme $age = $age + 1<\/code><\/pre>\n\n<h3>Voir ce que contient une variable<\/h3>\n<pre><code>&lt;?php\nvar_dump($moyenne);   // float(14.5)\nvar_dump($prenom);    // string(4) &quot;Evan&quot;<\/code><\/pre>\n<p><code>var_dump<\/code> affiche le type et la valeur. C'est ton meilleur outil quand quelque chose ne marche pas.<\/p>\n<div class=\"retenir\"><b>À retenir :<\/b> <code>$nom = valeur;<\/code>. Le point <code>.<\/code> colle les textes. Les guillemets doubles remplacent les variables, les simples non. <code>var_dump<\/code> pour vérifier.<\/div>\n", "q": {"e": "Qu'affiche : $n = 3; echo 'Il y a $n pommes';", "c": ["Il y a 3 pommes", "Il y a $n pommes", "Une erreur"], "b": 1, "x": "Avec des guillemets <b>simples<\/b>, PHP n'interprète pas les variables. Il faudrait des guillemets doubles : <code>\"Il y a $n pommes\"<\/code>."}}, {"id": "p3", "titre": "Les conditions", "but": "Faire des choix : exécuter du code seulement si quelque chose est vrai.", "html": "\n<pre><code>&lt;?php\n$note = 12;\n\nif ($note &gt;= 10) {\n    echo &#x27;Validé&#x27;;\n} elseif ($note &gt;= 8) {\n    echo &#x27;Rattrapage&#x27;;\n} else {\n    echo &#x27;Non validé&#x27;;\n}<\/code><\/pre>\n<p>PHP teste les conditions dans l'ordre et exécute <b>seulement le premier bloc<\/b> dont la condition est vraie.<\/p>\n\n<h3>Les comparaisons<\/h3>\n<div class=\"tab\"><table>\n<thead><tr><th>Écriture<\/th><th>Veut dire<\/th><\/tr><\/thead>\n<tbody>\n<tr><td><code>$a === $b<\/code><\/td><td>égal, et du même type (à utiliser par défaut)<\/td><\/tr>\n<tr><td><code>$a !== $b<\/code><\/td><td>différent<\/td><\/tr>\n<tr><td><code>$a == $b<\/code><\/td><td>égal en convertissant les types (<code>'5' == 5<\/code> est vrai) : à éviter<\/td><\/tr>\n<tr><td><code>&lt;  &gt;  &lt;=  &gt;=<\/code><\/td><td>plus petit, plus grand, ou égal<\/td><\/tr>\n<\/tbody><\/table><\/div>\n\n<h3>Combiner des conditions<\/h3>\n<pre><code>&lt;?php\nif ($age &gt;= 18 &amp;&amp; $inscrit) { … }      // ET : les deux doivent être vraies\nif ($role === &#x27;admin&#x27; || $role === &#x27;prof&#x27;) { … }   // OU : au moins une\nif (!$inscrit) { … }                    // NON : inverse la condition<\/code><\/pre>\n\n<h3>Choisir une valeur selon un cas : <code>match<\/code><\/h3>\n<pre><code>&lt;?php\n$mention = match (true) {\n    $note &gt;= 16 =&gt; &#x27;Très bien&#x27;,\n    $note &gt;= 14 =&gt; &#x27;Bien&#x27;,\n    $note &gt;= 12 =&gt; &#x27;Assez bien&#x27;,\n    default     =&gt; &#x27;Aucune&#x27;,\n};<\/code><\/pre>\n<p>Et la version courte pour une valeur par défaut, très utilisée :<\/p>\n<pre><code>&lt;?php\n$pseudo = $nom ?? &#x27;Anonyme&#x27;;   // $nom s&#x27;il existe et n&#x27;est pas null, sinon &#x27;Anonyme&#x27;\n$statut = $note &gt;= 10 ? &#x27;Validé&#x27; : &#x27;Non validé&#x27;;   // condition ? si vrai : si faux<\/code><\/pre>\n<div class=\"attention\"><b>Piège classique :<\/b> <code>if ($a = 5)<\/code> (un seul égal) <i>range<\/i> 5 dans <code>$a<\/code> au lieu de comparer. La condition est donc toujours vraie. Pour comparer : <code>===<\/code>.<\/div>\n<div class=\"retenir\"><b>À retenir :<\/b> <code>if / elseif / else<\/code>, comparer avec <code>===<\/code>, combiner avec <code>&amp;&amp;<\/code>, <code>||<\/code>, <code>!<\/code>. <code>??<\/code> donne une valeur par défaut.<\/div>\n", "q": {"e": "$x = '10'; (une chaîne). Que vaut $x === 10 ?", "c": ["true", "false", "Une erreur"], "b": 1, "x": "<code>===<\/code> compare aussi le <b>type<\/b> : une chaîne n'est pas un entier, donc <b>false<\/b>. Avec <code>==<\/code>, PHP aurait converti et répondu true."}}, {"id": "p4", "titre": "Les boucles", "but": "Répéter des instructions sans les recopier.", "html": "\n<h3><code>for<\/code> : quand on sait combien de fois<\/h3>\n<pre><code>&lt;?php\nfor ($i = 1; $i &lt;= 5; $i++) {\n    echo &quot;Ligne $i&lt;br&gt;&quot;;\n}<\/code><\/pre>\n<p>Les trois parties : <b>départ<\/b> (<code>$i = 1<\/code>), <b>condition pour continuer<\/b> (<code>$i &lt;= 5<\/code>), <b>ce qu'on fait après chaque tour<\/b> (<code>$i++<\/code>). Résultat : Ligne 1 à Ligne 5.<\/p>\n\n<h3><code>while<\/code> : tant qu'une condition est vraie<\/h3>\n<pre><code>&lt;?php\n$pieces = 10;\nwhile ($pieces &gt; 0) {\n    $pieces -= 3;\n    echo &quot;Il reste $pieces pièces&lt;br&gt;&quot;;\n}<\/code><\/pre>\n<div class=\"attention\"><b>Boucle infinie :<\/b> si la condition ne devient jamais fausse (tu as oublié de changer <code>$pieces<\/code>), la page ne se charge jamais. PHP finit par l'arrêter au bout de 30 secondes.<\/div>\n\n<h3><code>foreach<\/code> : parcourir une liste (le plus utilisé)<\/h3>\n<pre><code>&lt;?php\n$langages = [&#x27;PHP&#x27;, &#x27;Java&#x27;, &#x27;JavaScript&#x27;];\nforeach ($langages as $langage) {\n    echo &quot;&lt;li&gt;$langage&lt;/li&gt;&quot;;\n}<\/code><\/pre>\n<p>À chaque tour, <code>$langage<\/code> prend la valeur suivante de la liste. C'est la boucle que tu utiliseras le plus pour afficher des données. Le chapitre suivant parle des listes (les tableaux).<\/p>\n\n<h3>Sortir ou sauter un tour<\/h3>\n<pre><code>&lt;?php\nforeach ($notes as $note) {\n    if ($note &lt; 0) continue;   // passe au tour suivant\n    if ($note === 20) break;   // arrête complètement la boucle\n    echo $note;\n}<\/code><\/pre>\n<div class=\"retenir\"><b>À retenir :<\/b> <code>for<\/code> pour compter, <code>while<\/code> tant que c'est vrai, <code>foreach<\/code> pour parcourir une liste. <code>continue<\/code> saute un tour, <code>break<\/code> arrête.<\/div>\n", "q": {"e": "Combien de fois s'affiche « Coucou » ? for ($i = 0; $i < 3; $i++) echo 'Coucou';", "c": ["2 fois", "3 fois", "4 fois"], "b": 1, "x": "$i vaut 0, 1 puis 2 : <b>3 tours<\/b>. À 3, la condition <code>$i &lt; 3<\/code> devient fausse."}}, {"id": "p5", "titre": "Les tableaux", "but": "Ranger plusieurs valeurs ensemble : listes, fiches, et listes de fiches.", "html": "\n<h3>Le tableau « liste » (indexé)<\/h3>\n<pre><code>&lt;?php\n$fruits = [&#x27;pomme&#x27;, &#x27;poire&#x27;, &#x27;kiwi&#x27;];\necho $fruits[0];          // pomme  (on compte à partir de 0 !)\n$fruits[] = &#x27;mangue&#x27;;     // ajoute à la fin\necho count($fruits);      // 4<\/code><\/pre>\n\n<h3>Le tableau « fiche » (associatif)<\/h3>\n<p>Au lieu de numéros, chaque valeur a un <b>nom<\/b> (une clé) :<\/p>\n<pre><code>&lt;?php\n$projet = [\n    &#x27;titre&#x27;  =&gt; &#x27;Latice&#x27;,\n    &#x27;annee&#x27;  =&gt; 2025,\n    &#x27;equipe&#x27; =&gt; 3,\n];\necho $projet[&#x27;titre&#x27;];            // Latice\n$projet[&#x27;statut&#x27;] = &#x27;Terminé&#x27;;    // ajoute une clé\n\nforeach ($projet as $cle =&gt; $valeur) {\n    echo &quot;$cle : $valeur&lt;br&gt;&quot;;    // titre : Latice, annee : 2025…\n}<\/code><\/pre>\n\n<h3>La liste de fiches : la structure de tous les sites<\/h3>\n<pre><code>&lt;?php\n$projets = [\n    [&#x27;titre&#x27; =&gt; &#x27;Latice&#x27;,   &#x27;techs&#x27; =&gt; [&#x27;Java&#x27;, &#x27;JavaFX&#x27;], &#x27;annee&#x27; =&gt; 2025],\n    [&#x27;titre&#x27; =&gt; &#x27;Motrilem&#x27;, &#x27;techs&#x27; =&gt; [&#x27;Godot&#x27;],          &#x27;annee&#x27; =&gt; 2026],\n];\n\nforeach ($projets as $p) {\n    echo $p[&#x27;titre&#x27;] . &#x27; (&#x27; . $p[&#x27;annee&#x27;] . &#x27;) : &#x27; . implode(&#x27;, &#x27;, $p[&#x27;techs&#x27;]) . &#x27;&lt;br&gt;&#x27;;\n}\n// Latice (2025) : Java, JavaFX\n// Motrilem (2026) : Godot<\/code><\/pre>\n<p>Un tableau peut contenir des tableaux : <code>$projets[0]['techs'][1]<\/code> vaut <code>'JavaFX'<\/code>. Lis de gauche à droite : le premier projet, sa clé techs, la deuxième techno.<\/p>\n\n<h3>Fonctions utiles<\/h3>\n<div class=\"tab\"><table>\n<thead><tr><th>Fonction<\/th><th>Ce qu'elle fait<\/th><\/tr><\/thead>\n<tbody>\n<tr><td><code>count($t)<\/code><\/td><td>nombre d'éléments<\/td><\/tr>\n<tr><td><code>in_array('Java', $t)<\/code><\/td><td>true si la valeur est dans le tableau<\/td><\/tr>\n<tr><td><code>isset($t['cle'])<\/code><\/td><td>true si la clé existe (et n'est pas null)<\/td><\/tr>\n<tr><td><code>implode(', ', $t)<\/code><\/td><td>colle les éléments en un texte<\/td><\/tr>\n<tr><td><code>explode(',', 'a,b,c')<\/code><\/td><td>découpe un texte en tableau<\/td><\/tr>\n<tr><td><code>array_filter($t, fn($x) =&gt; …)<\/code><\/td><td>garde les éléments pour lesquels la fonction renvoie true<\/td><\/tr>\n<tr><td><code>sort($t)<\/code>, <code>usort($t, fn($a, $b) =&gt; …)<\/code><\/td><td>trie (modifie le tableau)<\/td><\/tr>\n<\/tbody><\/table><\/div>\n<p>Exemple avec <code>array_filter<\/code> : garder les projets qui utilisent Java.<\/p>\n<pre><code>&lt;?php\n$avecJava = array_filter($projets, fn($p) =&gt; in_array(&#x27;Java&#x27;, $p[&#x27;techs&#x27;]));<\/code><\/pre>\n<p><code>fn($p) =&gt; …<\/code> est une petite fonction écrite sur une ligne (une <i>fonction fléchée<\/i>). On verra les fonctions en détail au chapitre suivant.<\/p>\n<div class=\"retenir\"><b>À retenir :<\/b> liste <code>[a, b]<\/code> (indices à partir de 0), fiche <code>['cle' =&gt; valeur]<\/code>, et surtout la liste de fiches qu'on parcourt avec <code>foreach<\/code>.<\/div>\n", "q": {"e": "$t = ['a', 'b', 'c']; Que vaut $t[1] ?", "c": ["'a'", "'b'", "'c'"], "b": 1, "x": "Les indices commencent à <b>0<\/b> : $t[0] = 'a', $t[1] = 'b'."}}, {"id": "p6", "titre": "Les fonctions", "but": "Écrire ses propres fonctions pour ne pas répéter son code.", "html": "\n<p>Une fonction est un bout de code qu'on nomme une fois et qu'on réutilise partout.<\/p>\n<pre><code>&lt;?php\nfunction moyenne(array $notes): float\n{\n    if (count($notes) === 0) {\n        return 0;\n    }\n    return array_sum($notes) / count($notes);\n}\n\necho moyenne([12, 15, 9]);   // 12<\/code><\/pre>\n<ul>\n<li><code>$notes<\/code> est un <b>paramètre<\/b> : la valeur donnée à l'appel arrive dedans.<\/li>\n<li><code>return<\/code> renvoie le résultat <b>et arrête la fonction<\/b> tout de suite.<\/li>\n<li><code>array<\/code> et <code>: float<\/code> sont des <b>types<\/b> (facultatifs mais conseillés) : PHP vérifie qu'on lui donne bien un tableau et qu'on renvoie bien un nombre.<\/li>\n<\/ul>\n\n<h3>Valeurs par défaut<\/h3>\n<pre><code>&lt;?php\nfunction saluer(string $nom, string $formule = &#x27;Bonjour&#x27;): string\n{\n    return &quot;$formule $nom !&quot;;\n}\necho saluer(&#x27;Evan&#x27;);           // Bonjour Evan !\necho saluer(&#x27;Evan&#x27;, &#x27;Salut&#x27;);  // Salut Evan !<\/code><\/pre>\n\n<h3>La portée : chaque fonction a ses propres variables<\/h3>\n<pre><code>&lt;?php\n$total = 100;\nfunction test() {\n    echo $total;   // ERREUR : $total n&#x27;existe pas ici\n}<\/code><\/pre>\n<p>Une fonction ne voit pas les variables de l'extérieur. Si elle en a besoin, on les lui donne en <b>paramètre<\/b>. Seules les <b>constantes<\/b> sont visibles partout :<\/p>\n<pre><code>&lt;?php\nconst SITE = &#x27;Mon portfolio&#x27;;\nfunction titre(string $page): string {\n    return $page . &#x27; — &#x27; . SITE;   // OK : une constante est visible partout\n}<\/code><\/pre>\n\n<h3>Une fonction indispensable pour le web<\/h3>\n<pre><code>&lt;?php\nfunction e(?string $texte): string\n{\n    return htmlspecialchars($texte ?? &#x27;&#x27;, ENT_QUOTES, &#x27;UTF-8&#x27;);\n}<\/code><\/pre>\n<p>Elle transforme <code>&lt;<\/code> en <code>&amp;lt;<\/code>, <code>&amp;<\/code> en <code>&amp;amp;<\/code>, <code>\"<\/code> en <code>&amp;quot;<\/code>… On s'en sert pour afficher n'importe quel texte dans une page (chapitre 7). Le <code>?<\/code> devant <code>string<\/code> autorise aussi <code>null<\/code>.<\/p>\n<div class=\"retenir\"><b>À retenir :<\/b> <code>function nom(type $param): type { return …; }<\/code>. Une fonction ne voit que ses paramètres et les constantes. Une fonction = une tâche, avec un nom qui dit ce qu'elle fait.<\/div>\n", "q": {"e": "function double($x) { $x * 2; } Que renvoie double(4) ?", "c": ["8", "null (rien)", "4"], "b": 1, "x": "Le calcul est fait mais jamais <b>renvoyé<\/b> : il manque <code>return<\/code>. Sans return, une fonction renvoie <b>null<\/b>."}}, {"id": "p7", "titre": "Mélanger PHP et HTML proprement", "but": "Afficher des données dans une page, découper le site en morceaux réutilisables et éviter les failles.", "html": "\n<h3>La balise courte <code>&lt;?= ?&gt;<\/code><\/h3>\n<p><code>&lt;?= $x ?&gt;<\/code> est un raccourci de <code>&lt;?php echo $x; ?&gt;<\/code>. Dans le HTML, on écrit plutôt les boucles et les conditions avec <code>:<\/code> et <code>end…<\/code>, plus lisibles :<\/p>\n<pre><code>&lt;ul&gt;\n&lt;?php foreach ($projets as $p): ?&gt;\n  &lt;li&gt;\n    &lt;h2&gt;&lt;?= e($p[&#x27;titre&#x27;]) ?&gt;&lt;/h2&gt;\n    &lt;?php if ($p[&#x27;annee&#x27;] &gt;= 2026): ?&gt;\n      &lt;span class=&quot;badge&quot;&gt;Nouveau&lt;/span&gt;\n    &lt;?php endif; ?&gt;\n  &lt;/li&gt;\n&lt;?php endforeach; ?&gt;\n&lt;/ul&gt;<\/code><\/pre>\n\n<h3>Toujours échapper ce qu'on affiche<\/h3>\n<p>Imagine qu'un visiteur envoie comme pseudo : <code>&lt;script&gt;alert('piraté')&lt;/script&gt;<\/code>. Si tu l'affiches tel quel, son script s'exécute chez tous les autres visiteurs. C'est une faille <b>XSS<\/b>. Avec <code>e()<\/code> (ou <code>htmlspecialchars<\/code>), il s'affiche comme du simple texte.<\/p>\n<pre><code>&lt;p&gt;Bonjour &lt;?= $pseudo ?&gt;&lt;/p&gt;      &lt;!-- DANGER --&gt;\n&lt;p&gt;Bonjour &lt;?= e($pseudo) ?&gt;&lt;/p&gt;   &lt;!-- sûr --&gt;<\/code><\/pre>\n<div class=\"attention\"><b>Règle d'or :<\/b> tout ce qui vient d'un visiteur, d'un fichier ou d'une base de données passe par <code>e()<\/code> avant d'être affiché.<\/div>\n\n<h3>Découper avec <code>require<\/code><\/h3>\n<p>L'en-tête et le pied de page sont les mêmes sur toutes les pages : on les écrit une fois.<\/p>\n<pre><code>&lt;?php\n// index.php\nrequire __DIR__ . &#x27;/includes/fonctions.php&#x27;;   // les fonctions (e(), …)\n$titrePage = &#x27;Accueil&#x27;;\nrequire __DIR__ . &#x27;/includes/haut.php&#x27;;        // &lt;html&gt;, &lt;head&gt;, menu\n?&gt;\n&lt;h1&gt;Bienvenue&lt;/h1&gt;\n&lt;?php require __DIR__ . &#x27;/includes/bas.php&#x27;; ?&gt;<\/code><\/pre>\n<pre><code>&lt;!-- includes/haut.php --&gt;\n&lt;!DOCTYPE html&gt;\n&lt;html lang=&quot;fr&quot;&gt;\n&lt;head&gt;&lt;meta charset=&quot;UTF-8&quot;&gt;&lt;title&gt;&lt;?= e($titrePage) ?&gt;&lt;/title&gt;&lt;/head&gt;\n&lt;body&gt;\n&lt;nav&gt;&lt;a href=&quot;index.php&quot;&gt;Accueil&lt;/a&gt; &lt;a href=&quot;projets.php&quot;&gt;Projets&lt;/a&gt;&lt;/nav&gt;<\/code><\/pre>\n<ul>\n<li><code>require<\/code> insère et exécute le fichier à cet endroit. Les variables définies avant (<code>$titrePage<\/code>) y sont disponibles.<\/li>\n<li><code>__DIR__<\/code> = le dossier du fichier actuel. Ça évite les problèmes de chemin quand une page est dans un sous-dossier.<\/li>\n<li><code>require<\/code> arrête tout si le fichier manque, <code>include<\/code> continue avec un avertissement. <code>require_once<\/code> n'inclut jamais deux fois le même fichier (utile pour les fonctions).<\/li>\n<\/ul>\n<div class=\"retenir\"><b>À retenir :<\/b> <code>&lt;?= e($x) ?&gt;<\/code> pour afficher, <code>foreach (…): … endforeach;<\/code> dans le HTML, <code>require __DIR__ . '/…'<\/code> pour découper le site.<\/div>\n", "q": {"e": "Un commentaire de visiteur contient <b>Salut<\/b>. Avec <?= e($commentaire) ?>, que voit-on sur la page ?", "c": ["Salut en gras", "Le texte <b>Salut<\/b> avec les balises visibles", "Rien du tout"], "b": 1, "x": "e() transforme &lt; et &gt; en entités : le navigateur affiche les balises comme du <b>texte<\/b> au lieu de les interpréter. C'est exactement ce qui empêche les injections."}}, {"id": "p8", "titre": "Les formulaires : GET et POST", "but": "Recevoir et vérifier ce qu'un visiteur envoie.", "html": "\n<h3>GET : les paramètres dans l'adresse<\/h3>\n<p>Dans <code>projets.php?tech=Java&amp;annee=2025<\/code>, tout ce qui suit <code>?<\/code> arrive dans le tableau <code>$_GET<\/code> :<\/p>\n<pre><code>&lt;?php\n$tech = $_GET[&#x27;tech&#x27;] ?? &#x27;&#x27;;        // &#x27;Java&#x27;, ou &#x27;&#x27; si absent\n$annee = (int) ($_GET[&#x27;annee&#x27;] ?? 0); // (int) convertit en nombre<\/code><\/pre>\n<p>On utilise GET pour <b>lire<\/b> : filtres, recherche, identifiant d'une page (<code>projet.php?id=latice<\/code>). On peut mettre l'adresse en favori.<\/p>\n<pre><code>&lt;form method=&quot;get&quot; action=&quot;projets.php&quot;&gt;\n  &lt;select name=&quot;tech&quot;&gt;\n    &lt;option value=&quot;&quot;&gt;Toutes&lt;/option&gt;\n    &lt;option value=&quot;Java&quot;&gt;Java&lt;/option&gt;\n  &lt;/select&gt;\n  &lt;button&gt;Filtrer&lt;/button&gt;\n&lt;/form&gt;<\/code><\/pre>\n\n<h3>POST : les données dans le corps de la requête<\/h3>\n<p>On utilise POST pour <b>envoyer<\/b> ou <b>modifier<\/b> quelque chose : message, inscription, commentaire. Les données n'apparaissent pas dans l'adresse, et le formulaire n'est pas renvoyé si on met la page en favori.<\/p>\n<pre><code>&lt;form method=&quot;post&quot;&gt;\n  &lt;input name=&quot;pseudo&quot; required&gt;\n  &lt;textarea name=&quot;message&quot; required&gt;&lt;/textarea&gt;\n  &lt;button&gt;Envoyer&lt;/button&gt;\n&lt;/form&gt;<\/code><\/pre>\n<pre><code>&lt;?php\n$erreurs = [];\nif ($_SERVER[&#x27;REQUEST_METHOD&#x27;] === &#x27;POST&#x27;) {          // le formulaire vient d&#x27;être envoyé\n    $pseudo  = trim($_POST[&#x27;pseudo&#x27;] ?? &#x27;&#x27;);          // trim retire les espaces au début et à la fin\n    $message = trim($_POST[&#x27;message&#x27;] ?? &#x27;&#x27;);\n\n    if ($pseudo === &#x27;&#x27; || mb_strlen($pseudo) &gt; 30) {\n        $erreurs[] = &#x27;Le pseudo doit faire entre 1 et 30 caractères.&#x27;;\n    }\n    if (mb_strlen($message) &lt; 5) {\n        $erreurs[] = &#x27;Le message est trop court.&#x27;;\n    }\n    if (!$erreurs) {\n        // tout est bon : on enregistre (chapitre 9), puis on redirige\n        header(&#x27;Location: livre.php?ok=1&#x27;);\n        exit;\n    }\n}<\/code><\/pre>\n<ul>\n<li>Le <b>nom<\/b> de chaque champ (<code>name=\"pseudo\"<\/code>) devient la clé dans <code>$_POST<\/code>.<\/li>\n<li><code>mb_strlen<\/code> compte les caractères (accents compris), <code>strlen<\/code> compte les octets (un « é » en vaut 2).<\/li>\n<li>Pour un e-mail : <code>filter_var($email, FILTER_VALIDATE_EMAIL)<\/code> renvoie false s'il est invalide.<\/li>\n<li><b>Rediriger après un POST<\/b> (<code>header('Location: …')<\/code> puis <code>exit<\/code>) évite que F5 renvoie le formulaire une deuxième fois. <code>header<\/code> doit être appelé <b>avant<\/b> tout affichage.<\/li>\n<\/ul>\n<div class=\"attention\"><b>Ne jamais faire confiance au visiteur.<\/b> L'attribut <code>required<\/code> du HTML se contourne en deux secondes : on vérifie toujours côté PHP.<\/div>\n\n<h3>Réafficher les erreurs et les valeurs déjà tapées<\/h3>\n<pre><code>&lt;?php foreach ($erreurs as $err): ?&gt;\n  &lt;p class=&quot;erreur&quot;&gt;&lt;?= e($err) ?&gt;&lt;/p&gt;\n&lt;?php endforeach; ?&gt;\n&lt;input name=&quot;pseudo&quot; value=&quot;&lt;?= e($_POST[&#x27;pseudo&#x27;] ?? &#x27;&#x27;) ?&gt;&quot;&gt;<\/code><\/pre>\n<div class=\"retenir\"><b>À retenir :<\/b> GET pour lire (dans l'adresse), POST pour envoyer. <code>$_GET['x'] ?? ''<\/code>, <code>trim<\/code>, vérifier côté serveur, rediriger après un POST réussi.<\/div>\n", "q": {"e": "Un formulaire de recherche doit permettre de partager le lien des résultats. Quelle méthode choisir ?", "c": ["GET", "POST", "Les deux marchent pareil"], "b": 0, "x": "Avec <b>GET<\/b>, la recherche est dans l'adresse (<code>?q=…<\/code>) : on peut copier le lien ou le mettre en favori. POST est fait pour envoyer ou modifier des données."}}, {"id": "p9", "titre": "Garder des données dans un fichier JSON", "but": "Enregistrer et relire des informations sans base de données.", "html": "\n<p>Une variable PHP disparaît à la fin de la requête. Pour garder un commentaire ou un message, il faut l'écrire quelque part : une base de données (cours de BDD), ou plus simplement un <b>fichier JSON<\/b>.<\/p>\n<p>JSON est un format texte qui ressemble aux tableaux :<\/p>\n<pre><code>[\n  {&quot;pseudo&quot;: &quot;Evan&quot;, &quot;message&quot;: &quot;Super site&quot;, &quot;date&quot;: &quot;2026-12-06 14:02&quot;},\n  {&quot;pseudo&quot;: &quot;Lina&quot;, &quot;message&quot;: &quot;Bravo !&quot;,    &quot;date&quot;: &quot;2026-12-06 15:40&quot;}\n]<\/code><\/pre>\n\n<h3>Lire<\/h3>\n<pre><code>&lt;?php\nfunction lireMessages(string $fichier): array\n{\n    if (!file_exists($fichier)) {\n        return [];                                   // pas encore de fichier : liste vide\n    }\n    $json = file_get_contents($fichier);             // tout le fichier en texte\n    return json_decode($json, true) ?? [];           // true = en tableaux associatifs\n}<\/code><\/pre>\n\n<h3>Écrire<\/h3>\n<pre><code>&lt;?php\nfunction ajouterMessage(string $fichier, string $pseudo, string $message): void\n{\n    $messages = lireMessages($fichier);\n    $messages[] = [\n        &#x27;pseudo&#x27;  =&gt; $pseudo,\n        &#x27;message&#x27; =&gt; $message,\n        &#x27;date&#x27;    =&gt; date(&#x27;Y-m-d H:i&#x27;),\n    ];\n    file_put_contents(\n        $fichier,\n        json_encode($messages, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE),\n        LOCK_EX                                       // évite que deux écritures se mélangent\n    );\n}<\/code><\/pre>\n<ul>\n<li><code>json_encode<\/code> transforme un tableau PHP en texte JSON, <code>json_decode<\/code> fait l'inverse.<\/li>\n<li><code>JSON_PRETTY_PRINT<\/code> met des retours à la ligne (fichier lisible), <code>JSON_UNESCAPED_UNICODE<\/code> garde les accents tels quels.<\/li>\n<li>Le dossier doit être accessible en écriture. Avec WAMP ou <code>php -S<\/code>, c'est le cas par défaut.<\/li>\n<\/ul>\n<p>On enregistre les données <b>brutes<\/b> (sans <code>e()<\/code>), et on échappe au moment de l'<b>affichage<\/b>. Comme ça, les données restent propres, quel que soit l'endroit où on les affiche ensuite.<\/p>\n<pre><code>&lt;?php foreach (array_reverse(lireMessages(__DIR__ . &#x27;/data/messages.json&#x27;)) as $m): ?&gt;\n  &lt;article&gt;\n    &lt;b&gt;&lt;?= e($m[&#x27;pseudo&#x27;]) ?&gt;&lt;/b&gt; · &lt;?= e($m[&#x27;date&#x27;]) ?&gt;\n    &lt;p&gt;&lt;?= nl2br(e($m[&#x27;message&#x27;])) ?&gt;&lt;/p&gt;\n  &lt;/article&gt;\n&lt;?php endforeach; ?&gt;<\/code><\/pre>\n<p><code>array_reverse<\/code> met les plus récents en premier. <code>nl2br<\/code> transforme les retours à la ligne en <code>&lt;br&gt;<\/code> (après <code>e()<\/code>, jamais avant).<\/p>\n<div class=\"retenir\"><b>À retenir :<\/b> <code>file_get_contents<\/code> + <code>json_decode(…, true)<\/code> pour lire, <code>json_encode<\/code> + <code>file_put_contents<\/code> pour écrire. On stocke brut, on échappe à l'affichage.<\/div>\n", "q": {"e": "Que renvoie json_decode('{\"a\": 1}', true) ?", "c": ["Le texte {\"a\": 1}", "Le tableau ['a' => 1]", "true"], "b": 1, "x": "json_decode transforme le texte JSON en données PHP. Avec <b>true<\/b>, on obtient des <b>tableaux associatifs<\/b> (sans, ce seraient des objets)."}}, {"id": "p10", "titre": "Organiser, déboguer, sécuriser", "but": "Les habitudes qui rendent un projet PHP solide.", "html": "\n<h3>Une page projet avec un identifiant dans l'adresse<\/h3>\n<p>C'est le schéma de <i>projet.php?id=latice<\/i> : une seule page PHP pour tous les projets.<\/p>\n<pre><code>&lt;?php\nrequire __DIR__ . &#x27;/includes/fonctions.php&#x27;;\nrequire __DIR__ . &#x27;/data/projets.php&#x27;;     // const PROJETS = [&#x27;latice&#x27; =&gt; [...], ...]\n\n$id = $_GET[&#x27;id&#x27;] ?? &#x27;&#x27;;\nif (!isset(PROJETS[$id])) {\n    http_response_code(404);                // dit au navigateur « page introuvable »\n    $titrePage = &#x27;Projet introuvable&#x27;;\n    require __DIR__ . &#x27;/includes/haut.php&#x27;;\n    echo &#x27;&lt;p&gt;Ce projet n\\&#x27;existe pas.&lt;/p&gt;&#x27;;\n    require __DIR__ . &#x27;/includes/bas.php&#x27;;\n    exit;\n}\n$p = PROJETS[$id];<\/code><\/pre>\n<p>Avec des clés textes (<code>'latice'<\/code>) dans un tableau, <code>isset(PROJETS[$id])<\/code> vérifie à la fois que l'identifiant est valide et qu'il existe. Un visiteur qui tape n'importe quoi tombe sur une page 404 propre.<\/p>\n\n<h3>Déboguer<\/h3>\n<ul>\n<li>Pendant le développement, affiche les erreurs en haut du fichier : <code>ini_set('display_errors', '1'); error_reporting(E_ALL);<\/code>. (En ligne, on les cache.)<\/li>\n<li>Lis le message d'erreur en entier : il donne le <b>fichier<\/b> et la <b>ligne<\/b>. « Undefined variable $x » = variable jamais définie (faute de frappe ?). « Undefined array key \"id\" » = la clé n'existe pas (utilise <code>??<\/code>).<\/li>\n<li><code>var_dump($x); exit;<\/code> pour voir une valeur et arrêter la page à cet endroit.<\/li>\n<li>Une page blanche = souvent une erreur fatale avec l'affichage des erreurs désactivé : regarde le journal d'erreurs de WAMP (icône WAMP → PHP → error log).<\/li>\n<\/ul>\n\n<h3>Les sessions : se souvenir d'un visiteur entre deux pages<\/h3>\n<pre><code>&lt;?php\nsession_start();                          // en haut de chaque page qui utilise la session\n$_SESSION[&#x27;visites&#x27;] = ($_SESSION[&#x27;visites&#x27;] ?? 0) + 1;\necho &quot;Pages vues : {$_SESSION[&#x27;visites&#x27;]}&quot;;<\/code><\/pre>\n<p>PHP donne au navigateur un petit cookie d'identifiant et garde les données <b>sur le serveur<\/b>. C'est la base des comptes et des paniers. <code>session_start()<\/code> doit être appelé avant tout affichage.<\/p>\n\n<h3>La liste de sécurité<\/h3>\n<div class=\"tab\"><table>\n<thead><tr><th>Règle<\/th><th>Contre quoi<\/th><\/tr><\/thead>\n<tbody>\n<tr><td>Échapper tout affichage avec <code>e()<\/code><\/td><td>injection de HTML/JS (XSS)<\/td><\/tr>\n<tr><td>Vérifier chaque entrée côté serveur (<code>trim<\/code>, longueur, type, liste de valeurs permises)<\/td><td>données absurdes, contournement du HTML<\/td><\/tr>\n<tr><td>Ne jamais utiliser une entrée dans un chemin de fichier (<code>require $_GET['page']<\/code>)<\/td><td>lecture de fichiers du serveur<\/td><\/tr>\n<tr><td>Mots de passe : <code>password_hash()<\/code> / <code>password_verify()<\/code>, jamais en clair<\/td><td>vol de la base de comptes<\/td><\/tr>\n<tr><td>Avec une base de données : requêtes préparées (PDO)<\/td><td>injection SQL<\/td><\/tr>\n<\/tbody><\/table><\/div>\n<div class=\"retenir\"><b>À retenir :<\/b> un identifiant dans l'adresse + <code>isset<\/code> + 404 propre. Lire les erreurs (fichier + ligne). <code>session_start()<\/code> pour se souvenir d'un visiteur. Échapper, vérifier, ne jamais faire confiance.<\/div>\n", "q": {"e": "Pourquoi écrire require 'pages/' . $_GET['page'] . '.php'; est-il dangereux ?", "c": ["Parce que require est lent", "Parce qu'un visiteur choisit quel fichier du serveur est exécuté", "Ce n'est pas dangereux"], "b": 1, "x": "Le visiteur contrôle le chemin (avec <code>../<\/code> il peut remonter dans les dossiers). Il faut comparer la valeur à une <b>liste de pages autorisées<\/b> avant de l'utiliser."}}], "quiz": [{"e": "Où s'exécute le code PHP ?", "c": ["Dans le navigateur du visiteur", "Sur le serveur, avant l'envoi de la page", "Dans la base de données"], "b": 1, "x": "Le navigateur ne reçoit que le HTML produit."}, {"e": "Pourquoi ta page affiche-t-elle le code PHP au lieu de l'exécuter ?", "c": ["Il manque un point-virgule", "Tu as ouvert le fichier directement (file://) au lieu de passer par http://localhost", "Le fichier est trop long"], "b": 1, "x": "Sans serveur, personne n'exécute le PHP : le navigateur montre le texte brut."}, {"e": "Qu'affiche : $a = 'Ev'; $b = 'an'; echo $a . $b;", "c": ["Ev an", "Evan", "Ev.an"], "b": 1, "x": "Le point colle les deux textes sans espace."}, {"e": "Que vaut 17 % 5 ?", "c": ["3,4", "2", "3"], "b": 1, "x": "% est le modulo : le reste de la division entière (17 = 3 × 5 + 2)."}, {"e": "Quelle condition est vraie si $age vaut 20 ET $inscrit vaut true ?", "c": ["$age >= 18 || $inscrit", "$age >= 18 && $inscrit", "Les deux"], "b": 2, "x": "Avec les deux vraies, ET comme OU sont vrais. La différence se voit quand une seule est vraie."}, {"e": "Que vaut $nom ?? 'Invité' si $nom n'a jamais été défini ?", "c": ["null", "'Invité'", "Une erreur"], "b": 1, "x": "?? renvoie la valeur de droite si celle de gauche n'existe pas ou vaut null, sans erreur."}, {"e": "Quelle boucle est faite pour parcourir un tableau ?", "c": ["foreach", "while", "if"], "b": 0, "x": "foreach ($tableau as $element) donne chaque élément à tour de rôle."}, {"e": "$p = ['titre' => 'Latice', 'techs' => ['Java', 'JavaFX']]; Que vaut $p['techs'][0] ?", "c": ["'Latice'", "'Java'", "'JavaFX'"], "b": 1, "x": "On prend la clé techs, puis l'élément d'indice 0 de cette liste."}, {"e": "Une fonction n'arrive pas à lire une variable $config définie en dehors d'elle. Quelle est la bonne solution ?", "c": ["La recopier dans la fonction", "La passer en paramètre de la fonction", "Ce n'est pas possible en PHP"], "b": 1, "x": "Une fonction ne voit que ses paramètres (et les constantes). Passer la valeur en paramètre rend la fonction claire et réutilisable."}, {"e": "Pourquoi afficher un pseudo avec <?= e($pseudo) ?> et pas <?= $pseudo ?> ?", "c": ["Pour mettre une majuscule", "Pour qu'un pseudo contenant du HTML ou du JavaScript s'affiche comme du texte et ne s'exécute pas", "Pour que ce soit plus rapide"], "b": 1, "x": "C'est la protection contre la faille XSS."}, {"e": "Que fait require __DIR__ . '/includes/haut.php'; ?", "c": ["Insère et exécute ce fichier à cet endroit, et arrête tout s'il manque", "Télécharge le fichier", "Crée le fichier s'il n'existe pas"], "b": 0, "x": "C'est comme si le contenu du fichier était écrit à cet endroit."}, {"e": "Un formulaire d'inscription envoie un mot de passe. Quelle méthode ?", "c": ["GET", "POST", "Peu importe"], "b": 1, "x": "En GET, le mot de passe serait dans l'adresse, l'historique et les journaux du serveur."}, {"e": "Pourquoi rediriger avec header('Location: …') après un POST réussi ?", "c": ["Pour aller plus vite", "Pour éviter qu'un rechargement (F5) renvoie le formulaire une deuxième fois", "C'est obligatoire en PHP"], "b": 1, "x": "Après la redirection, F5 recharge une simple page en GET."}, {"e": "Le formulaire a l'attribut required sur le champ pseudo. Faut-il quand même vérifier en PHP ?", "c": ["Non, le navigateur bloque déjà", "Oui, toujours : le HTML se contourne facilement", "Seulement pour les e-mails"], "b": 1, "x": "N'importe qui peut envoyer une requête sans passer par ton formulaire."}, {"e": "Pour enregistrer une liste de messages dans un fichier, que fait-on ?", "c": ["file_put_contents($f, json_encode($messages))", "echo $messages dans le fichier", "require $f"], "b": 0, "x": "json_encode transforme le tableau en texte JSON, file_put_contents l'écrit."}, {"e": "Un visiteur ouvre projet.php?id=nimporte. Quelle réaction est la bonne ?", "c": ["Afficher une page vide", "Vérifier avec isset(PROJETS[$id]) et afficher une page 404 propre", "Afficher le premier projet"], "b": 1, "x": "On vérifie que l'identifiant existe, sinon code 404 et message clair."}], "nbEtapes": 7};
+const $ = (s) => document.querySelector(s);
+const cle = "cours-" + D.id;
+const garde = (() => { try { return JSON.parse(localStorage.getItem(cle)) || {}; } catch (e) { return {}; } })();
+garde.chap = garde.chap || {}; garde.quiz = garde.quiz || {}; garde.etapes = garde.etapes || {};
+const sauver = () => { try { localStorage.setItem(cle, JSON.stringify(garde)); } catch (e) { /* sans mémoire : le cours marche quand même */ } };
+const esc = (t) => String(t).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+const choix = (q) => `<div class="choix">${q.c.map((c, i) => `<button type="button" data-i="${i}">${esc(c)}</button>`).join("")}</div><p class="explic" hidden></p>`;
+function marquer(el, q, i) {
+  el.querySelectorAll(".choix button").forEach((b, j) => { b.disabled = true; if (j === q.b) b.classList.add("bon"); else if (j === i) b.classList.add("faux"); });
+  const ex = el.querySelector(".explic");
+  ex.hidden = false;
+  ex.innerHTML = `<b>${i === q.b ? "Bonne réponse." : "Pas tout à fait."}</b> ${q.x}`;
+}
+$("#chapitres").innerHTML = D.chap.map((c, n) => `
+<section class="band chap" id="${c.id}"><div class="col">
+  <span class="num">Chapitre ${n + 1} sur ${D.chap.length}</span>
+  <h2>${esc(c.titre)}</h2>
+  <p class="but"><b>Objectif :</b> ${esc(c.but)}</p>
+  ${c.html}
+  <div class="check" data-chap="${c.id}"><p>Vérification : ${esc(c.q.e)}</p>${choix(c.q)}</div>
+</div></section>`).join("");
+$("#questions").innerHTML = D.quiz.map((q, n) => `<div class="q" data-q="${n}"><p class="enonce">${n + 1}. ${esc(q.e)}</p>${choix(q)}</div>`).join("");
+function maj() {
+  const faits = D.chap.filter((c) => c.id in garde.chap).length;
+  const rep = Object.keys(garde.quiz).length;
+  const bons = Object.entries(garde.quiz).filter(([n, i]) => D.quiz[n].b === i).length;
+  const etapes = Object.values(garde.etapes).filter(Boolean).length;
+  $("#sommaire").innerHTML = D.chap.map((c, n) => `<li><a href="#${c.id}" class="${c.id in garde.chap ? "fait" : ""}">${n + 1}. ${esc(c.titre)}</a></li>`).join("")
+    + `<li><a href="#quiz" class="${rep === D.quiz.length ? "fait" : ""}">Quiz</a></li><li><a href="#challenge" class="${etapes === D.nbEtapes ? "fait" : ""}">Challenge</a></li>`;
+  const total = D.chap.length + D.quiz.length + D.nbEtapes;
+  $("#barre").style.width = ((faits + rep + etapes) / total * 100) + "%";
+  $("#barre-txt").textContent = `${faits}/${D.chap.length} chapitres · quiz ${rep}/${D.quiz.length} · challenge ${etapes}/${D.nbEtapes} étapes`;
+  $("#score").textContent = `${bons} / ${D.quiz.length}`;
+  const seuil = Math.round(D.quiz.length * 0.75), reste = D.quiz.length - rep;
+  $("#verdict").textContent = reste ? `Encore ${reste} question${reste > 1 ? "s" : ""}.` : bons >= seuil ? "Bravo : tu peux attaquer le challenge." : "Relis les chapitres des questions ratées, puis recommence le quiz.";
+}
+document.querySelectorAll(".check").forEach((el) => {
+  const c = D.chap.find((x) => x.id === el.dataset.chap);
+  if (c.id in garde.chap) marquer(el, c.q, garde.chap[c.id]);
+  el.querySelector(".choix").addEventListener("click", (e) => {
+    const b = e.target.closest("button"); if (!b || b.disabled) return;
+    garde.chap[c.id] = +b.dataset.i; sauver(); marquer(el, c.q, +b.dataset.i); maj();
+  });
+});
+document.querySelectorAll(".q").forEach((el) => {
+  const n = el.dataset.q, q = D.quiz[n];
+  if (n in garde.quiz) marquer(el, q, garde.quiz[n]);
+  el.querySelector(".choix").addEventListener("click", (e) => {
+    const b = e.target.closest("button"); if (!b || b.disabled) return;
+    garde.quiz[n] = +b.dataset.i; sauver(); marquer(el, q, +b.dataset.i); maj();
+  });
+});
+$("#refaire").addEventListener("click", () => {
+  garde.quiz = {}; sauver();
+  document.querySelectorAll(".q").forEach((el) => {
+    el.querySelectorAll(".choix button").forEach((b) => { b.disabled = false; b.className = ""; });
+    el.querySelector(".explic").hidden = true;
+  });
+  maj(); $("#quiz").scrollIntoView();
+});
+document.querySelectorAll("#etapes input").forEach((cb) => {
+  cb.checked = !!garde.etapes[cb.dataset.e];
+  cb.addEventListener("change", () => { garde.etapes[cb.dataset.e] = cb.checked; sauver(); maj(); });
+});
+document.querySelectorAll("[data-copier]").forEach((b) => b.addEventListener("click", () => {
+  navigator.clipboard.writeText(document.getElementById(b.dataset.copier).textContent)
+    .then(() => { b.textContent = "Copié"; }, () => { b.textContent = "Sélectionne et copie à la main"; });
+}));
+maj();
+}
+</script>
+<script>
+{
+
+}
+</script>
+</body>
+</html>

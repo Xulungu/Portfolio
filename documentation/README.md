@@ -16,6 +16,8 @@ chaque fichier part de « à quoi ça sert », puis montre comment c'est fait, a
 
 **Pour apprendre pas à pas** : ouvre [`cours.html`](cours.html) dans ton navigateur (double-clic). C'est un cours en 9 chapitres avec des démonstrations, une vérification à la fin de chaque chapitre, un quiz de 14 questions et un challenge (créer ton propre sort).
 
+**Pour apprendre les langages eux-mêmes** : ouvre [`cours/index.html`](cours/index.html). Quatre cours complets partant de zéro (PHP, JavaScript, Astro, et les mathématiques de l'animation), chacun avec une vérification par chapitre, un quiz de 16 questions et un challenge corrigé. Ta progression est gardée dans le navigateur.
+
 Ordre de lecture conseillé : ce fichier, puis 1, 2, 3, et seulement ensuite 4 et 5 (ils s'appuient sur les précédents).
 Le fichier 7 sert de mémo quand on veut changer quelque chose.
 

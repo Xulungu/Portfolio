@@ -1,0 +1,848 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cours d&#x27;animation en JavaScript : les mathématiques du mouvement</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@600;800&family=Source+Sans+3:wght@400;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday : un cours qu'on suit seul, à son rythme, sans rien savoir au départ
+   IDEA un cahier de cours d'école d'ingé : chapitres numérotés, encadrés « à retenir », exercices corrigés
+   PICTURE la figure en tête de chaque cours montre le mécanisme du sujet (requête, DOM, build, mouvement)
+   COLOUR fond papier ou nuit, encre presque noire, une couleur par cours (celle du langage), vert/rouge pour les réponses
+   TYPE Outfit (titres) + Source Sans 3 (lecture longue) + JetBrains Mono (code)
+   LAYOUT sommaire en haut, figure pleine largeur, une colonne de lecture de 860px, quiz puis challenge */
+:root{color-scheme:light dark;--bg:light-dark(#f7f6f2,#0b0d14);--bg2:light-dark(color-mix(in srgb,#0b6fb3 7%,#f7f6f2),color-mix(in srgb,#4fd8ff 7%,#0b0d14));--ink:light-dark(#16181f,#e6e9f2);--doux:light-dark(#575d6e,#9aa3b8);--acc:light-dark(#0b6fb3,#4fd8ff);--or:light-dark(#8a5a00,#ffcc4d);--rouge:light-dark(#c0263a,#ff6b78);--vert:light-dark(#18794e,#4ade80);--bord:light-dark(#d9d6cc,#262b3b);--code:#11141d;--codeink:#e3e8f4}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:20px}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 17px/1.65 "Source Sans 3","Segoe UI",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Outfit,"Segoe UI",sans-serif;font-weight:800;line-height:1.08;letter-spacing:-.02em;text-wrap:balance;margin:0 0 .5em}
+h3{font-size:21px;margin-top:1.4em}
+a{color:var(--acc)}
+code{font:400 .86em/1.5 "JetBrains Mono",Consolas,monospace;overflow-wrap:anywhere;background:color-mix(in srgb,var(--acc) 13%,transparent);padding:.05em .3em;border-radius:4px}
+pre{overflow-x:auto;background:var(--code);color:var(--codeink);padding:16px 18px;border-radius:8px;font:400 14px/1.6 "JetBrains Mono",Consolas,monospace;margin:14px 0;tab-size:2}
+pre code{background:none;padding:0;font-size:inherit;overflow-wrap:normal}
+.band{padding:clamp(28px,4vw,56px) max(5vw,16px)}
+.col{max-width:860px;margin:0 auto}
+button,select,input,textarea{font:inherit}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.tete{background:var(--bg2);border-bottom:1px solid var(--bord)}
+.tete .col{max-width:1180px}
+.retour{display:inline-flex;align-items:center;min-height:44px;font-weight:600;text-decoration:none;margin-bottom:6px}
+.tete h1{font-size:clamp(34px,5.4vw,54px)}
+.tete h1 span{color:var(--acc)}
+.tete .intro{max-width:70ch;margin:0 0 10px}
+.prereq{color:var(--doux);font-size:16px;margin:0 0 18px;max-width:70ch}
+.sommaire{display:flex;flex-wrap:wrap;gap:8px;margin:0;padding:0;list-style:none}
+.sommaire a{display:inline-flex;align-items:center;gap:8px;min-height:40px;padding:6px 12px;border:1px solid var(--bord);border-radius:20px;color:var(--ink);text-decoration:none;font-weight:600;background:var(--bg);font-size:16px}
+.sommaire a:hover{border-color:var(--acc)}
+.sommaire a.fait::before{content:"✓";color:var(--vert);font-weight:700}
+.barre{height:6px;background:color-mix(in srgb,var(--acc) 18%,transparent);border-radius:3px;margin:18px 0 0;overflow:hidden}
+.barre i{display:block;height:100%;width:0;background:var(--acc);transition:width .4s}
+.barre-txt{font-size:15px;color:var(--doux);margin-top:6px}
+@media(max-width:600px){.sommaire{flex-wrap:nowrap;overflow-x:auto;padding-bottom:6px}.sommaire li{flex:none}}
+</style>
+<header class="band tete">
+  <div class="col">
+    <a class="retour" href="index.html">← Tous les cours</a>
+    <h1>Les <span>mathématiques</span> de l'animation</h1>
+    <p class="intro">Une animation, c'est un dessin qui change un peu, soixante fois par seconde. Tout l'art consiste à calculer ce petit changement : où sera la balle dans 1/60 de seconde ? Ce cours part de zéro (repère, vitesse, vecteurs, sinus, interpolation, ressorts, hasard, courbes) et chaque chapitre a une démo que tu peux manipuler. Le challenge final : un feu d'artifice interactif, entièrement calculé par toi.</p>
+    <p class="prereq">Ce qu'il faut avant de commencer : les bases de JavaScript (variables, fonctions, tableaux, objets, événements : le cours de JavaScript suffit). Côté maths, rien de plus que les quatre opérations : tout le reste est expliqué.</p>
+    <ul class="sommaire" id="sommaire"></ul>
+    <div class="barre"><i id="barre"></i></div>
+    <div class="barre-txt" id="barre-txt"></div>
+  </div>
+</header>
+
+
+<style>
+.ciel{background:#05060d;color:#e6e9f2}
+.ciel .col{max-width:1180px}
+.ciel h2{color:#fff;font-size:clamp(24px,3vw,32px)}
+.ciel p{color:#aeb6cc;max-width:72ch}
+.ciel .fig{background:#05060d;border-color:#262b3b;min-height:360px;cursor:crosshair}
+.formule{font:600 18px/1.6 "JetBrains Mono",Consolas,monospace;text-align:center;padding:12px 14px;margin:14px 0;border-radius:8px;background:color-mix(in srgb,var(--acc) 10%,transparent);overflow-wrap:anywhere}
+</style>
+<section class="band ciel" aria-label="Démonstration">
+  <div class="col">
+    <h2>Ce que tu sauras calculer à la fin</h2>
+    <p>Chaque fusée suit une trajectoire de gravité, explose au sommet en un cercle de particules calculé avec cosinus et sinus, puis chaque particule ralentit, retombe et s'éteint. Clique dans le ciel pour envoyer une fusée vers ce point : c'est le challenge de fin de cours.</p>
+    <div class="fig"><canvas id="d-feu" aria-label="Feu d'artifice : clique pour lancer une fusée"></canvas></div>
+  </div>
+</section>
+
+
+<style>
+.chap{border-bottom:1px solid var(--bord)}
+.chap:nth-of-type(even){background:var(--bg2)}
+.chap h2{font-size:clamp(27px,3.6vw,40px)}
+.num{display:block;font:700 15px "Source Sans 3",sans-serif;color:var(--acc);margin-bottom:4px}
+.but{color:var(--doux);font-size:17px;margin:0 0 18px}
+.retenir{border-left:4px solid var(--or);padding:10px 16px;margin:20px 0;background:color-mix(in srgb,var(--or) 9%,transparent);border-radius:0 8px 8px 0}
+.retenir b:first-child{color:var(--or)}
+.attention{border-left:4px solid var(--rouge);padding:10px 16px;margin:20px 0;background:color-mix(in srgb,var(--rouge) 8%,transparent);border-radius:0 8px 8px 0}
+.essaie{border:1px dashed var(--acc);padding:10px 16px;margin:20px 0;border-radius:8px}
+.essaie b:first-child{color:var(--acc)}
+.check{margin-top:24px;padding:16px 18px;border:1px solid var(--bord);border-radius:10px;background:var(--bg)}
+.check>p{margin:0 0 10px;font-weight:700}
+.choix{display:grid;gap:8px}
+.choix button{display:block;width:100%;text-align:left;min-height:44px;padding:10px 14px;border:1px solid var(--bord);border-radius:8px;background:transparent;color:var(--ink);cursor:pointer;line-height:1.35}
+.choix button:hover:not(:disabled){border-color:var(--acc)}
+.choix button.bon{border-color:var(--vert);background:color-mix(in srgb,var(--vert) 14%,transparent)}
+.choix button.faux{border-color:var(--rouge);background:color-mix(in srgb,var(--rouge) 12%,transparent)}
+.explic{margin:10px 0 0;font-size:16px;color:var(--doux)}
+.explic b{color:var(--ink)}
+.tab{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:16px;margin:12px 0}
+th,td{padding:8px 10px;border-bottom:1px solid var(--bord);text-align:left;vertical-align:top}
+th{font-size:14px;color:var(--doux);font-weight:700}
+.fig{position:relative;min-height:300px;border:1px solid var(--bord);border-radius:10px;background:var(--bg);margin:14px 0;overflow:hidden}
+.fig>canvas,.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.ctrl{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;margin:6px 0 4px;font-size:16px}
+.ctrl label{display:flex;align-items:center;gap:8px;min-height:44px}
+.ctrl input[type=range]{width:150px;accent-color:var(--acc)}
+.ctrl input[type=checkbox]{width:20px;height:20px;accent-color:var(--acc)}
+.ctrl output{font:600 15px "JetBrains Mono",monospace;min-width:4ch}
+.legende{font-size:15px;color:var(--doux);margin:4px 0 0}
+@media(max-width:600px){table{font-size:14px}th,td{padding:6px 5px}}
+</style>
+<main id="chapitres"></main>
+
+<style>
+.quiz{background:var(--bg2)}
+.quiz h2,.defi h2{font-size:clamp(30px,4.4vw,44px)}
+.q{margin:18px 0;padding:18px;border:1px solid var(--bord);border-radius:10px;background:var(--bg)}
+.q .enonce{font-weight:700;margin:0 0 10px}
+.score{display:flex;flex-wrap:wrap;align-items:center;gap:14px;margin:20px 0 0;padding:16px 18px;border-radius:10px;border:1px solid var(--bord);background:var(--bg)}
+.score strong{font:800 clamp(30px,5vw,44px) Outfit,sans-serif;color:var(--acc)}
+.btn{min-height:44px;padding:8px 18px;border-radius:8px;border:1px solid var(--acc);background:transparent;color:var(--ink);font-weight:700;cursor:pointer}
+</style>
+<section class="band quiz" id="quiz">
+  <div class="col">
+    <span class="num">Épreuve finale</span>
+    <h2>Le quiz</h2>
+    <p class="but">16 questions sur tout le cours. Une seule tentative par question, l'explication s'affiche tout de suite. Vise 12 bonnes réponses ou plus avant d'attaquer le challenge.</p>
+    <div id="questions"></div>
+    <div class="score"><span>Score</span><strong id="score">0 / 16</strong><span id="verdict" style="flex:1 1 220px;color:var(--doux)"></span><button class="btn" id="refaire" type="button">Recommencer le quiz</button></div>
+  </div>
+</section>
+
+<style>
+.etapes{counter-reset:e;list-style:none;padding:0;margin:16px 0}
+.etapes>li{counter-increment:e;position:relative;padding:14px 16px 14px 58px;margin:10px 0;border:1px solid var(--bord);border-radius:10px;background:var(--bg2)}
+.etapes>li::before{content:counter(e);position:absolute;left:16px;top:14px;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:var(--acc);color:#06121f;font-weight:700}
+.etapes label{display:flex;gap:10px;align-items:flex-start;cursor:pointer}
+.etapes input{width:20px;height:20px;margin-top:4px;flex:none;accent-color:var(--vert)}
+details{margin:10px 0;border:1px solid var(--bord);border-radius:8px;padding:0 14px;background:var(--bg)}
+summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:700;color:var(--acc)}
+details[open]{padding-bottom:12px}
+.fichier{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:16px 0 -6px;font:600 15px "JetBrains Mono",monospace}
+.copier{min-height:36px;padding:4px 12px;border-radius:6px;border:1px solid var(--bord);background:var(--bg);color:var(--ink);cursor:pointer;font:600 14px "Source Sans 3",sans-serif}
+.bonus{border:1px dashed var(--or);border-radius:10px;padding:14px 18px;margin-top:22px}
+.bonus h3{color:var(--or);margin-top:0}
+footer{padding:28px max(5vw,16px);color:var(--doux);font-size:15px;text-align:center}
+</style>
+<section class="band defi" id="challenge">
+  <div class="col">
+    <span class="num">Challenge</span>
+    <h2>Un feu d&#x27;artifice interactif</h2>
+    <div class="but"><p>Avec uniquement ce cours (et les bases de JavaScript), crée un fichier <code>feu.html</code> : un ciel étoilé où des fusées partent toutes seules, montent, explosent au sommet en cercle de particules colorées qui retombent et s'éteignent. Un clic envoie une fusée droit vers le point cliqué. Tout tient dans un seul fichier avec une balise <code>&lt;script&gt;</code>. Coche chaque étape quand elle marche.</p></div>
+    <ol class="etapes" id="etapes"><li><label><input type="checkbox" data-e="0"><span><b>Le ciel.</b> Un <code>&lt;canvas&gt;</code> qui remplit toute la fenêtre, net sur tous les écrans (<code>devicePixelRatio</code>), redimensionné quand la fenêtre change de taille, sur un fond très sombre. (Chapitre 1)</span></label></li><li><label><input type="checkbox" data-e="1"><span><b>La boucle.</b> Une boucle <code>requestAnimationFrame</code> qui calcule dt (en secondes, limité à 0,05) et le temps total. Au lieu d'effacer, chaque image recouvre le ciel d'un voile sombre semi-transparent dont l'opacité vaut <code>1 − Math.exp(−k·dt)</code>, pour des traînées. (Chapitres 2, 7, 10)</span></label></li><li><label><input type="checkbox" data-e="2"><span><b>Les étoiles.</b> Environ 150 étoiles placées au hasard dans le haut du ciel, chacune avec sa taille, sa phase et sa vitesse de scintillement ; leur opacité oscille avec un sinus. (Chapitres 6 et 10)</span></label></li><li><label><input type="checkbox" data-e="3"><span><b>Les fusées.</b> Toutes les 0,4 à 1,2 s (au hasard), une fusée part du bas, à un x au hasard. Sa vitesse de départ est calculée pour monter d'une hauteur h tirée au hasard : <code>vy = −√(2·g·h)</code>. La gravité la ralentit. (Chapitres 3 et 10)</span></label></li><li><label><input type="checkbox" data-e="4"><span><b>L'explosion.</b> Quand la fusée atteint son sommet (<code>vy ≥ 0</code>), elle disparaît et crée 60 à 80 particules réparties régulièrement en cercle : angle <code>i / n · 2π</code>, vitesse <code>(cos a · v, sin a · v)</code>, d'une couleur proche de celle de la fusée. (Chapitres 3 et 5)</span></label></li><li><label><input type="checkbox" data-e="5"><span><b>Les particules.</b> Elles subissent une gravité plus faible et un frottement de l'air (<code>Math.exp(−f·dt)</code>), leur vie passe de 1 à 0 en 1 à 2 s, leur opacité vaut leur vie, et elles sont supprimées en fin de vie (boucle à l'envers). Dessin en mode <code>"lighter"</code>. (Chapitres 7 et 10)</span></label></li><li><label><input type="checkbox" data-e="6"><span><b>Le clic.</b> Un clic lance une fusée depuis le milieu du bas de l'écran, en ligne droite vers le point cliqué (direction normalisée × 700 px/s, sans gravité). Elle explose quand elle atteint la hauteur du clic. (Chapitre 4)</span></label></li><li><label><input type="checkbox" data-e="7"><span><b>La vérification.</b> Affiche en haut à gauche le nombre de fusées et de particules avec <code>fillText</code>. Arrête les lancers automatiques (mets-les en commentaire) : après quelques secondes, le compteur doit redescendre à 0, preuve que rien ne s'accumule. (Chapitre 10)</span></label></li></ol>
+    <details><summary>Indice : les fusées montent trop haut ou pas assez</summary><p>Tire d'abord une hauteur dans une fraction de l'écran, par exemple <code>const h = hasard(H * 0.4, H * 0.75);</code>, puis <code>vy = -Math.sqrt(2 * GRAVITE * h)</code>. Avec la même gravité dans le calcul et dans la mise à jour, la fusée s'arrêtera exactement à cette hauteur.</p></details><details><summary>Indice : toutes mes particules partent dans la même direction</summary><pre><code>for (let i = 0; i &lt; n; i++) {
+  const angle = (i / n) * Math.PI * 2;     // un angle différent pour chacune
+  const v = base * hasard(0.9, 1.1);       // un peu de variété
+  particules.push({ x: f.x, y: f.y, vx: Math.cos(angle) * v, vy: Math.sin(angle) * v, … });
+}</code></pre><p>Vérifie que <code>vx</code> utilise <b>cos</b> et <code>vy</code> utilise <b>sin</b>, du même angle.</p></details><details><summary>Indice : le ciel devient tout blanc, ou les traînées ne partent jamais</summary><p>Le voile sombre doit être dessiné en mode normal : remets <code>ctx.globalCompositeOperation = "source-over"</code> <b>avant</b> le <code>fillRect</code>, et ne passe en <code>"lighter"</code> que pour dessiner les fusées et les particules. Vérifie aussi que l'opacité du voile n'est pas 0 (dt bien en secondes, pas en millisecondes).</p></details><details><summary>Indice : le nombre de particules augmente sans fin</summary><pre><code>for (let i = particules.length - 1; i &gt;= 0; i--) {
+  const p = particules[i];
+  // … mise à jour …
+  p.vie -= dt / p.duree;
+  if (p.vie &lt;= 0) particules.splice(i, 1);
+}</code></pre></details>
+    <details><summary>Solution complète (ne l'ouvre qu'après avoir vraiment essayé)</summary><p class="fichier">feu.html <button class="copier" type="button" data-copier="sol0">Copier</button></p><pre id="sol0"><code>&lt;!DOCTYPE html&gt;
+&lt;html lang=&quot;fr&quot;&gt;
+&lt;head&gt;
+&lt;meta charset=&quot;UTF-8&quot;&gt;
+&lt;meta name=&quot;viewport&quot; content=&quot;width=device-width, initial-scale=1&quot;&gt;
+&lt;title&gt;Feu d&#x27;artifice&lt;/title&gt;
+&lt;style&gt;
+  html, body { margin: 0; height: 100%; background: #05060d; overflow: hidden; }
+  canvas { display: block; width: 100vw; height: 100vh; cursor: crosshair; }
+&lt;/style&gt;
+&lt;/head&gt;
+&lt;body&gt;
+&lt;canvas id=&quot;ciel&quot;&gt;&lt;/canvas&gt;
+&lt;script&gt;
+const cv = document.querySelector(&quot;#ciel&quot;);
+const ctx = cv.getContext(&quot;2d&quot;);
+let W = 0, H = 0;
+
+const GRAVITE = 400;          // px/s² pour les fusées
+const fusees = [];
+const particules = [];
+let etoiles = [];
+
+// ---- outils (chapitres 7 et 10)
+const hasard = (min, max) =&gt; min + Math.random() * (max - min);
+const clamp = (x, min, max) =&gt; Math.min(max, Math.max(min, x));
+
+// ---- étape 1 : le ciel
+function redimensionner() {
+  const dpr = window.devicePixelRatio || 1;
+  W = window.innerWidth;
+  H = window.innerHeight;
+  cv.width = Math.round(W * dpr);
+  cv.height = Math.round(H * dpr);
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  creerEtoiles();
+}
+
+// ---- étape 3 : les étoiles
+function creerEtoiles() {
+  etoiles = [];
+  for (let i = 0; i &lt; 150; i++) {
+    etoiles.push({
+      x: hasard(0, W), y: hasard(0, H * 0.8),
+      r: hasard(0.4, 1.6),
+      phase: hasard(0, Math.PI * 2),
+      vitesse: hasard(1, 3),
+    });
+  }
+}
+
+// ---- étape 4 : une fusée automatique
+function lancerFusee() {
+  const h = hasard(H * 0.4, H * 0.75);              // hauteur à atteindre
+  fusees.push({
+    x: hasard(W * 0.15, W * 0.85), y: H,
+    vx: hasard(-40, 40),
+    vy: -Math.sqrt(2 * GRAVITE * h),                // chapitre 3 : v = √(2gh)
+    cible: null,
+    teinte: hasard(0, 360),
+  });
+}
+
+// ---- étape 7 : une fusée vers le clic
+function lancerVers(cx, cy) {
+  const x = W / 2, y = H;
+  const dx = cx - x, dy = cy - y;
+  const d = Math.hypot(dx, dy);
+  if (d &lt; 1) return;
+  fusees.push({
+    x, y,
+    vx: (dx / d) * 700, vy: (dy / d) * 700,          // direction × vitesse
+    cible: { x: cx, y: cy },
+    teinte: hasard(0, 360),
+  });
+}
+
+// ---- étape 5 : l&#x27;explosion en cercle
+function exploser(f) {
+  const n = Math.round(hasard(60, 80));
+  const base = hasard(110, 180);
+  for (let i = 0; i &lt; n; i++) {
+    const angle = (i / n) * Math.PI * 2;
+    const v = base * hasard(0.9, 1.1);
+    particules.push({
+      x: f.x, y: f.y,
+      vx: Math.cos(angle) * v, vy: Math.sin(angle) * v,
+      vie: 1,
+      duree: hasard(1, 2),
+      teinte: f.teinte + hasard(-20, 20),
+    });
+  }
+}
+
+function maj(dt) {
+  for (let i = fusees.length - 1; i &gt;= 0; i--) {
+    const f = fusees[i];
+    if (!f.cible) f.vy += GRAVITE * dt;              // les fusées du clic vont tout droit
+    f.x += f.vx * dt;
+    f.y += f.vy * dt;
+    const arrivee = f.cible ? f.y &lt;= f.cible.y : f.vy &gt;= 0;   // hauteur du clic, ou sommet
+    if (arrivee) {
+      exploser(f);
+      fusees.splice(i, 1);
+    }
+  }
+  // ---- étape 6 : les particules
+  const frein = Math.exp(-1.2 * dt);                // frottement de l&#x27;air (chapitre 7)
+  for (let i = particules.length - 1; i &gt;= 0; i--) {
+    const p = particules[i];
+    p.vx *= frein;
+    p.vy *= frein;
+    p.vy += GRAVITE * 0.35 * dt;
+    p.x += p.vx * dt;
+    p.y += p.vy * dt;
+    p.vie -= dt / p.duree;
+    if (p.vie &lt;= 0) particules.splice(i, 1);
+  }
+}
+
+function dessiner(dt, t) {
+  // ---- étape 2 : un voile au lieu d&#x27;effacer, pour les traînées
+  ctx.globalCompositeOperation = &quot;source-over&quot;;
+  ctx.fillStyle = `rgba(5, 6, 13, ${1 - Math.exp(-14 * dt)})`;
+  ctx.fillRect(0, 0, W, H);
+
+  for (const e of etoiles) {
+    const lumiere = 0.5 + 0.5 * Math.sin(t * e.vitesse + e.phase);   // chapitre 6
+    ctx.fillStyle = `rgba(255, 255, 255, ${0.15 + 0.6 * lumiere})`;
+    ctx.beginPath();
+    ctx.arc(e.x, e.y, e.r, 0, Math.PI * 2);
+    ctx.fill();
+  }
+
+  ctx.globalCompositeOperation = &quot;lighter&quot;;
+  for (const f of fusees) {
+    ctx.fillStyle = `hsl(${f.teinte}, 100%, 75%)`;
+    ctx.beginPath();
+    ctx.arc(f.x, f.y, 2.5, 0, Math.PI * 2);
+    ctx.fill();
+  }
+  for (const p of particules) {
+    ctx.fillStyle = `hsla(${p.teinte}, 100%, 62%, ${p.vie})`;
+    ctx.beginPath();
+    ctx.arc(p.x, p.y, 1 + 1.5 * p.vie, 0, Math.PI * 2);
+    ctx.fill();
+  }
+
+  // ---- étape 8 : le compteur
+  ctx.globalCompositeOperation = &quot;source-over&quot;;
+  ctx.fillStyle = &quot;#05060d&quot;;
+  ctx.fillRect(8, 8, 230, 24);
+  ctx.fillStyle = &quot;#9aa3b8&quot;;
+  ctx.font = &quot;14px monospace&quot;;
+  ctx.fillText(`${fusees.length} fusées · ${particules.length} particules`, 14, 25);
+}
+
+// ---- étape 2 : la boucle
+let avant = performance.now();
+let temps = 0;
+let prochaine = 0;
+
+function boucle(maintenant) {
+  const dt = clamp((maintenant - avant) / 1000, 0, 0.05);
+  avant = maintenant;
+  temps += dt;
+
+  prochaine -= dt;
+  if (prochaine &lt;= 0) {
+    lancerFusee();
+    prochaine = hasard(0.4, 1.2);
+  }
+
+  maj(dt);
+  dessiner(dt, temps);
+  requestAnimationFrame(boucle);
+}
+
+cv.addEventListener(&quot;pointerdown&quot;, (e) =&gt; lancerVers(e.clientX, e.clientY));
+window.addEventListener(&quot;resize&quot;, redimensionner);
+redimensionner();
+requestAnimationFrame(boucle);
+&lt;/script&gt;
+&lt;/body&gt;
+&lt;/html&gt;</code></pre></details>
+    <div class="bonus"><h3>Bonus, pour aller plus loin</h3><ul><li><b>En forme de cœur :</b> une explosion sur cinq place ses particules avec la formule du cœur du chapitre 11 : pour <code>a = i / n · 2π</code>, la vitesse vaut <code>(16·sin³a, −(13·cos a − 5·cos 2a − 2·cos 3a − cos 4a)) × 8</code>.</li><li><b>Bouquet final :</b> la touche Espace lance 12 fusées d'un coup, à des x régulièrement espacés.</li><li><b>Particules qui scintillent :</b> multiplie leur opacité par <code>0,6 + 0,4 · sin(30·t + phase)</code> pendant leur dernière demi-seconde de vie (chapitre 6).</li></ul></div>
+  </div>
+</section>
+
+<footer><a href="index.html">← Tous les cours</a> · Ta progression est gardée dans ce navigateur.</footer>
+
+<script>
+{
+const D = {"id": "anim", "chap": [{"id": "m1", "titre": "Le repère de l'écran et le canvas", "but": "Savoir repérer un point à l'écran et dessiner dans un canvas.", "html": "\n<p>Animer, c'est redessiner une scène plusieurs dizaines de fois par seconde en déplaçant un peu les objets à chaque fois. Pour savoir <b>où<\/b> dessiner, il faut des nombres : c'est là qu'arrivent les maths.<\/p>\n<h3>Le repère de l'écran<\/h3>\n<p>Un point de l'écran se repère avec deux nombres, <b>(x, y)<\/b>, en pixels :<\/p>\n<ul>\n<li><b>x<\/b> : la distance depuis le bord <b>gauche<\/b> (x augmente vers la droite) ;<\/li>\n<li><b>y<\/b> : la distance depuis le bord <b>haut<\/b> (y augmente <b>vers le bas<\/b>).<\/li>\n<\/ul>\n<p>Le point (0, 0) est donc en haut à gauche. C'est l'inverse des graphiques du collège, où y monte : retiens-le, presque toutes les erreurs de débutant viennent de là. Pour faire <b>monter<\/b> un objet, on <b>diminue<\/b> son y.<\/p>\n<div class=\"fig\"><canvas id=\"d-coord\" aria-label=\"Repère de l'écran : passe la souris pour voir ses coordonnées\"><\/canvas><\/div>\n<p class=\"legende\">Passe la souris : x et y sont mesurés depuis le coin en haut à gauche.<\/p>\n<h3>Dessiner dans un canvas<\/h3>\n<p>La balise <code>&lt;canvas&gt;<\/code> est une surface de dessin. On y dessine en JavaScript avec son « contexte 2D » :<\/p>\n<pre><code>&lt;canvas id=&quot;scene&quot; width=&quot;400&quot; height=&quot;200&quot;&gt;&lt;/canvas&gt;<\/code><\/pre>\n<pre><code>const canvas = document.querySelector(&quot;#scene&quot;);\nconst ctx = canvas.getContext(&quot;2d&quot;);\n\nctx.fillStyle = &quot;crimson&quot;;\nctx.fillRect(20, 30, 100, 50);          // rectangle : x, y, largeur, hauteur\n\nctx.fillStyle = &quot;gold&quot;;\nctx.beginPath();\nctx.arc(200, 80, 25, 0, Math.PI * 2);   // cercle : centre (200, 80), rayon 25\nctx.fill();\n\nctx.strokeStyle = &quot;white&quot;;\nctx.lineWidth = 3;\nctx.beginPath();\nctx.moveTo(0, 0);                       // ligne : on pose le crayon…\nctx.lineTo(300, 150);                   // …on trace jusqu&#x27;ici\nctx.stroke();\n\nctx.clearRect(0, 0, canvas.width, canvas.height);   // tout effacer<\/code><\/pre>\n<p><code>beginPath()<\/code> commence une nouvelle forme, <code>fill()<\/code> la remplit, <code>stroke()<\/code> trace son contour. Le <code>Math.PI * 2<\/code> de <code>arc<\/code> est un tour complet : le chapitre 5 explique pourquoi.<\/p>\n<h3>Un canvas net sur tous les écrans<\/h3>\n<p>Un canvas a deux tailles : sa taille <b>affichée<\/b> (en CSS) et sa taille <b>interne<\/b> (le nombre de vrais pixels qu'il contient). Sur un écran haute densité, un pixel CSS correspond à 2 ou 3 pixels physiques (<code>window.devicePixelRatio<\/code>) : si on ne le prend pas en compte, le dessin est flou. La recette, à reprendre telle quelle :<\/p>\n<pre><code>let W = 0, H = 0;   // taille en pixels CSS, celle dans laquelle on raisonne\n\nfunction redimensionner() {\n  const dpr = window.devicePixelRatio || 1;\n  W = window.innerWidth;\n  H = window.innerHeight;\n  canvas.width = Math.round(W * dpr);       // vrais pixels\n  canvas.height = Math.round(H * dpr);\n  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);   // on continue à dessiner en pixels CSS\n}\nwindow.addEventListener(&quot;resize&quot;, redimensionner);\nredimensionner();<\/code><\/pre>\n<pre><code>canvas { display: block; width: 100vw; height: 100vh; }<\/code><\/pre>\n<p>Ensuite, tout le dessin se fait entre (0, 0) et (W, H), quel que soit l'écran.<\/p>\n<div class=\"retenir\"><b>À retenir :<\/b> (0, 0) en haut à gauche, x vers la droite, <b>y vers le bas<\/b>. <code>fillRect<\/code>, <code>arc<\/code> + <code>fill<\/code>, <code>moveTo<\/code> / <code>lineTo<\/code> + <code>stroke<\/code>. Multiplier la taille interne par <code>devicePixelRatio<\/code> pour un dessin net.<\/div>\n", "q": {"e": "Un objet passe de la position (100, 50) à (100, 80). Dans quel sens a-t-il bougé ?", "c": ["Il est monté", "Il est descendu", "Il est allé à droite"], "b": 1, "x": "À l'écran, y augmente <b>vers le bas<\/b> : passer de 50 à 80, c'est descendre de 30 pixels."}}, {"id": "m2", "titre": "La boucle d'animation et le temps", "but": "Faire bouger un objet à la même vitesse sur tous les écrans.", "html": "\n<p>Une animation, c'est une boucle qui, à chaque image, fait trois choses : <b>effacer<\/b>, <b>calculer<\/b> les nouvelles positions, <b>dessiner<\/b>.<\/p>\n<h3>requestAnimationFrame<\/h3>\n<p><code>requestAnimationFrame(fonction)<\/code> demande au navigateur d'appeler la fonction juste avant d'afficher la prochaine image. Si la fonction se redemande elle-même, on obtient une boucle synchronisée avec l'écran. Le navigateur la met en pause quand l'onglet est caché.<\/p>\n<pre><code>let x = 0;\nfunction boucle() {\n  x += 2;                                  // 2 pixels par image\n  ctx.clearRect(0, 0, W, H);\n  ctx.fillRect(x, 100, 30, 30);\n  requestAnimationFrame(boucle);           // et on recommence à l&#x27;image suivante\n}\nrequestAnimationFrame(boucle);<\/code><\/pre>\n<h3>Le problème : tous les écrans ne vont pas à la même vitesse<\/h3>\n<p>Un écran classique affiche 60 images par seconde, d'autres 120 ou 144, et un ordinateur chargé peut descendre à 30. Avec « 2 pixels par image », le carré va <b>deux fois plus vite<\/b> sur un écran à 120 Hz. Change le réglage ci-dessous et compare les deux carrés :<\/p>\n<div class=\"fig\"><canvas id=\"d-dt\" aria-label=\"Comparaison : vitesse par image contre vitesse par seconde\"><\/canvas><\/div>\n<div class=\"ctrl\"><label>Images par seconde simulées <input type=\"range\" id=\"dt-fps\" min=\"10\" max=\"144\" value=\"30\"><output id=\"dt-fps-o\"><\/output><\/label><\/div>\n<p class=\"legende\">Le carré rouge avance de 2 px par image : sa vitesse dépend de l'écran. Le vert avance de 120 px par seconde : il va toujours à la même vitesse, seule sa fluidité change.<\/p>\n<h3>La solution : raisonner en secondes avec dt<\/h3>\n<p>On exprime les vitesses <b>en pixels par seconde<\/b>, et à chaque image on mesure le temps écoulé depuis l'image précédente : <b>dt<\/b> (« delta temps », en secondes). Le déplacement de cette image est alors <code>vitesse × dt<\/code>.<\/p>\n<div class=\"formule\">déplacement = vitesse × dt<\/div>\n<pre><code>let x = 0;\nconst vitesse = 120;                       // pixels par seconde\nlet avant = performance.now();             // l&#x27;heure en millisecondes\n\nfunction boucle(maintenant) {              // le navigateur donne l&#x27;heure de l&#x27;image\n  let dt = (maintenant - avant) / 1000;    // en secondes (≈ 0,0167 à 60 images/s)\n  avant = maintenant;\n  dt = Math.min(Math.max(dt, 0), 0.05);    // entre 0 et 0,05 s : voir plus bas\n\n  x += vitesse * dt;\n  if (x &gt; W) x -= W;                       // sorti à droite : on revient à gauche\n\n  ctx.clearRect(0, 0, W, H);\n  ctx.fillRect(x, 100, 30, 30);\n  requestAnimationFrame(boucle);\n}\nrequestAnimationFrame(boucle);<\/code><\/pre>\n<p>À 60 images/s, dt vaut environ 1/60 : 120 × 1/60 = 2 pixels. À 30 images/s, dt vaut 1/30 et le carré avance de 4 pixels par image : il parcourt bien 120 pixels en une seconde dans les deux cas.<\/p>\n<p>Pourquoi limiter dt à 0,05 s ? Si l'onglet a été caché 10 secondes, le premier dt vaudrait 10 et les objets se téléporteraient (ou traverseraient les murs). Et le tout premier appel peut donner un dt très légèrement négatif.<\/p>\n<h3>Les unités du mouvement<\/h3>\n<div class=\"tab\"><table>\n<thead><tr><th>Grandeur<\/th><th>Unité<\/th><th>Exemple<\/th><\/tr><\/thead>\n<tbody>\n<tr><td>temps<\/td><td>s (secondes)<\/td><td><code>dt<\/code>, le temps total <code>t<\/code><\/td><\/tr>\n<tr><td>position<\/td><td>px<\/td><td><code>x = 200<\/code><\/td><\/tr>\n<tr><td>vitesse<\/td><td>px/s<\/td><td><code>vx = 120<\/code><\/td><\/tr>\n<tr><td>accélération<\/td><td>px/s²<\/td><td><code>gravite = 900<\/code> (chapitre 3)<\/td><\/tr>\n<\/tbody><\/table><\/div>\n<p>On garde souvent aussi le <b>temps total<\/b> écoulé : <code>t += dt<\/code> à chaque image. Il servira pour les oscillations (chapitre 6).<\/p>\n<div class=\"retenir\"><b>À retenir :<\/b> effacer, calculer, dessiner, <code>requestAnimationFrame<\/code>. Les vitesses en px/s, et <code>position += vitesse * dt<\/code> avec dt en secondes, limité à 0,05.<\/div>\n", "q": {"e": "Un objet a une vitesse de 300 px/s. Une image dure dt = 0,02 s. De combien avance-t-il pendant cette image ?", "c": ["300 px", "6 px", "15 px"], "b": 1, "x": "déplacement = vitesse × dt = 300 × 0,02 = <b>6 px<\/b>."}}, {"id": "m3", "titre": "Position, vitesse, accélération", "but": "Simuler la gravité, les rebonds et les frottements.", "html": "\n<p>Trois grandeurs décrivent un mouvement, chacune étant « le changement par seconde » de la précédente :<\/p>\n<ul>\n<li>la <b>position<\/b> (x, y) : où est l'objet ;<\/li>\n<li>la <b>vitesse<\/b> (vx, vy) : de combien la position change par seconde ;<\/li>\n<li>l'<b>accélération<\/b> (ax, ay) : de combien la vitesse change par seconde.<\/li>\n<\/ul>\n<p>Comme y va vers le bas, <code>vy &lt; 0<\/code> veut dire « monte » et <code>vy &gt; 0<\/code> « descend ».<\/p>\n<div class=\"formule\">vitesse += accélération × dt<br>position += vitesse × dt<\/div>\n<h3>La gravité<\/h3>\n<p>La gravité est une accélération <b>constante vers le bas<\/b> : à chaque seconde, la vitesse vers le bas augmente de la même quantité. Dans la réalité, c'est 9,81 m/s² ; à l'écran, on choisit une valeur qui « fait vrai », souvent entre 500 et 1500 px/s².<\/p>\n<pre><code>const gravite = 900;                         // px/s²\nconst balle = { x: 50, y: 50, vx: 200, vy: -400, r: 15 };\n\nfunction maj(dt) {\n  balle.vy += gravite * dt;                  // 1. la vitesse change\n  balle.x += balle.vx * dt;                  // 2. puis la position\n  balle.y += balle.vy * dt;\n}<\/code><\/pre>\n<p>Lancée vers le haut (<code>vy = -400<\/code>), la balle ralentit, s'arrête un instant au sommet (<code>vy = 0<\/code>), puis retombe de plus en plus vite. Sa trajectoire est une <b>parabole<\/b>, sans qu'on ait jamais écrit l'équation d'une parabole : elle sort toute seule de ces deux lignes. L'ordre compte : changer la vitesse <b>avant<\/b> la position rend la simulation plus stable.<\/p>\n<h3>Le rebond<\/h3>\n<p>Quand la balle touche le sol, on la replace sur le sol et on inverse sa vitesse verticale, en lui faisant perdre un peu d'énergie :<\/p>\n<pre><code>const rebond = 0.75;                         // 1 = rebond parfait, 0 = s&#x27;écrase\nif (balle.y &gt; H - balle.r) {                 // le bas de la balle dépasse le sol\n  balle.y = H - balle.r;                     // on la remet pile sur le sol\n  balle.vy = -balle.vy * rebond;             // elle repart vers le haut, moins vite\n}<\/code><\/pre>\n<div class=\"fig\"><canvas id=\"d-chute\" aria-label=\"Balle soumise à la gravité : clique pour la relancer\"><\/canvas><\/div>\n<div class=\"ctrl\">\n<label>Gravité <input type=\"range\" id=\"ch-g\" min=\"0\" max=\"2000\" step=\"50\" value=\"900\"><output id=\"ch-g-o\"><\/output><\/label>\n<label>Rebond <input type=\"range\" id=\"ch-r\" min=\"0\" max=\"1\" step=\"0.05\" value=\"0.75\"><output id=\"ch-r-o\"><\/output><\/label>\n<\/div>\n<p class=\"legende\">La flèche rouge est la vitesse. Mets la gravité à 0 : la balle va tout droit. Clique pour la relancer depuis un autre point.<\/p>\n<h3>Le frottement<\/h3>\n<p>Pour qu'un objet ralentisse tout seul (air, glisse sur le sol), on multiplie sa vitesse par un nombre un peu inférieur à 1. Pour que ce frottement soit le même quel que soit le nombre d'images par seconde, on utilise <code>Math.exp<\/code> :<\/p>\n<pre><code>const frottement = 2;                         // plus c&#x27;est grand, plus ça freine\nballe.vx *= Math.exp(-frottement * dt);\nballe.vy *= Math.exp(-frottement * dt);<\/code><\/pre>\n<p>Le chapitre 7 explique d'où vient ce <code>Math.exp<\/code>. Pour l'instant, retiens qu'il donne un freinage régulier, indépendant de l'écran.<\/p>\n<h3>Deux formules bien pratiques<\/h3>\n<p>La physique donne la vitesse de départ nécessaire pour monter d'une hauteur <b>h<\/b> avec une gravité <b>g<\/b>, et le temps mis pour atteindre le sommet :<\/p>\n<div class=\"formule\">v = √(2 × g × h) &nbsp;&nbsp;&nbsp;&nbsp; temps jusqu'au sommet = v / g<\/div>\n<pre><code>const h = 300;                                // je veux monter de 300 px\nballe.vy = -Math.sqrt(2 * gravite * h);      // négatif : vers le haut<\/code><\/pre>\n<p>Et le <b>sommet<\/b> est atteint au moment où la vitesse verticale cesse d'être négative : <code>if (balle.vy &gt;= 0)<\/code>. C'est ainsi qu'on fera exploser les fusées du challenge au plus haut de leur course.<\/p>\n<div class=\"retenir\"><b>À retenir :<\/b> <code>v += a * dt<\/code> puis <code>x += v * dt<\/code>. Gravité = accélération constante vers le bas. Rebond : replacer puis <code>vy = -vy * rebond<\/code>. Frottement : <code>v *= Math.exp(-f * dt)<\/code>. Sommet : <code>vy &gt;= 0<\/code>.<\/div>\n", "q": {"e": "Une balle est lancée vers le haut avec vy = -600 px/s, la gravité vaut 1200 px/s². Au bout de combien de temps atteint-elle son point le plus haut ?", "c": ["0,5 s", "2 s", "1 800 s"], "b": 0, "x": "La vitesse diminue de 1200 par seconde : elle passe de 600 à 0 en 600 / 1200 = <b>0,5 s<\/b> (temps jusqu'au sommet = v / g)."}}, {"id": "m4", "titre": "Les vecteurs", "but": "Calculer une distance, une direction, et aller vers une cible.", "html": "\n<p>Un <b>vecteur<\/b> est une flèche décrite par deux nombres (x, y) : de combien on va vers la droite, et de combien vers le bas. Une vitesse (vx, vy) est un vecteur, une force aussi. On en a déjà utilisé sans le dire.<\/p>\n<h3>D'un point à un autre<\/h3>\n<p>Le vecteur qui va d'un point A à un point B se calcule en soustrayant les coordonnées :<\/p>\n<div class=\"formule\">dx = B.x − A.x &nbsp;&nbsp;&nbsp; dy = B.y − A.y<\/div>\n<h3>La longueur : le théorème de Pythagore<\/h3>\n<p>dx et dy forment les deux côtés d'un triangle rectangle ; la flèche en est le grand côté (l'hypoténuse). Pythagore donne sa longueur, c'est-à-dire la <b>distance<\/b> entre A et B :<\/p>\n<div class=\"formule\">longueur = √(dx² + dy²)<\/div>\n<pre><code>const dx = b.x - a.x, dy = b.y - a.y;\nconst distance = Math.sqrt(dx * dx + dy * dy);\nconst memeChose = Math.hypot(dx, dy);        // la même chose, en plus court<\/code><\/pre>\n<p>Exemple : de (0, 0) à (3, 4), la distance est √(9 + 16) = √25 = 5.<\/p>\n<div class=\"fig\"><canvas id=\"d-vec\" aria-label=\"Vecteur entre un point fixe et la souris, avec sa longueur et sa direction\"><\/canvas><\/div>\n<p class=\"legende\">Bouge la souris : dx en rouge, dy en vert, la flèche bleue est le vecteur. Le point jaune avance vers la cible à vitesse constante.<\/p>\n<h3>Additionner et multiplier<\/h3>\n<pre><code>// additionner deux vecteurs : composante par composante\nconst total = { x: v1.x + v2.x, y: v1.y + v2.y };   // ex. : vitesse propre + vent\n\n// multiplier par un nombre : même direction, autre longueur\nconst double = { x: v.x * 2, y: v.y * 2 };<\/code><\/pre>\n<h3>Normaliser : garder seulement la direction<\/h3>\n<p>Diviser un vecteur par sa longueur donne un vecteur de <b>longueur 1<\/b> qui pointe dans la même direction. On l'appelle la <b>direction<\/b> (ou vecteur unitaire). Multiplié ensuite par une vitesse, il donne « aller dans cette direction à cette vitesse » :<\/p>\n<pre><code>const d = Math.hypot(dx, dy);\nif (d &gt; 0) {                                 // attention : diviser par 0 donnerait NaN\n  const dirX = dx / d, dirY = dy / d;        // longueur 1\n  vx = dirX * 500;                           // 500 px/s vers B\n  vy = dirY * 500;\n}<\/code><\/pre>\n<h3>Aller vers une cible sans la dépasser<\/h3>\n<pre><code>const vitesse = 160;                         // px/s\nconst dx = cible.x - x, dy = cible.y - y;\nconst d = Math.hypot(dx, dy);\nconst pas = vitesse * dt;                    // distance parcourue pendant cette image\nif (d &gt; pas) {\n  x += (dx / d) * pas;\n  y += (dy / d) * pas;\n} else {\n  x = cible.x;                               // arrivé : on se pose pile dessus\n  y = cible.y;\n}<\/code><\/pre>\n<h3>Les collisions entre cercles<\/h3>\n<p>Deux cercles se touchent si la distance entre leurs centres est plus petite que la somme de leurs rayons :<\/p>\n<pre><code>if (Math.hypot(a.x - b.x, a.y - b.y) &lt; a.r + b.r) {\n  // collision !\n}<\/code><\/pre>\n<div class=\"retenir\"><b>À retenir :<\/b> vecteur de A vers B = (B.x − A.x, B.y − A.y). Longueur = <code>Math.hypot(dx, dy)<\/code>. Direction = vecteur ÷ longueur. Vitesse vers une cible = direction × vitesse.<\/div>\n", "q": {"e": "Quelle est la longueur du vecteur (6, 8) ?", "c": ["14", "10", "48"], "b": 1, "x": "√(6² + 8²) = √(36 + 64) = √100 = <b>10<\/b>."}}, {"id": "m5", "titre": "Les angles et la trigonométrie", "but": "Tourner, placer des objets en cercle, et viser avec atan2.", "html": "\n<h3>Degrés et radians<\/h3>\n<p>On mesure d'habitude les angles en degrés : un tour complet fait 360°. JavaScript utilise une autre unité, le <b>radian<\/b>, où un tour complet fait <b>2π<\/b> (environ 6,283). π vaut environ 3,14159 et s'écrit <code>Math.PI<\/code>.<\/p>\n<div class=\"tab\"><table>\n<thead><tr><th>Degrés<\/th><th>0°<\/th><th>90°<\/th><th>180°<\/th><th>270°<\/th><th>360°<\/th><\/tr><\/thead>\n<tbody><tr><td>Radians<\/td><td>0<\/td><td>π/2<\/td><td>π<\/td><td>3π/2<\/td><td>2π<\/td><\/tr><\/tbody>\n<\/table><\/div>\n<pre><code>const enRadians = (degres) =&gt; degres * Math.PI / 180;\nconst enDegres = (radians) =&gt; radians * 180 / Math.PI;<\/code><\/pre>\n<h3>Cosinus et sinus : le cercle de rayon 1<\/h3>\n<p>Imagine un cercle de rayon 1 centré sur (0, 0), et un point qui part de la droite du cercle puis tourne d'un angle <b>a<\/b>. Les coordonnées de ce point ont un nom :<\/p>\n<div class=\"formule\">x = cos(a) &nbsp;&nbsp;&nbsp; y = sin(a)<\/div>\n<p>Autrement dit, <b>cos<\/b> dit « de combien je suis à droite du centre » et <b>sin<\/b> « de combien je suis en dessous » (sur l'écran, où y descend). Les deux restent toujours entre −1 et 1.<\/p>\n<div class=\"fig\" style=\"min-height:360px\"><canvas id=\"d-trig\" aria-label=\"Cercle trigonométrique avec cosinus et sinus, et une flèche qui vise la souris\"><\/canvas><\/div>\n<div class=\"ctrl\">\n<label>Angle <input type=\"range\" id=\"tr-a\" min=\"0\" max=\"359\" value=\"30\"><output id=\"tr-a-o\"><\/output><\/label>\n<label><input type=\"checkbox\" id=\"tr-auto\" checked> Faire tourner<\/label>\n<\/div>\n<p class=\"legende\">Le segment rouge mesure cos(a), le vert sin(a). Comme y va vers le bas, un angle positif tourne dans le sens des aiguilles d'une montre. À droite, la flèche vise la souris grâce à atan2.<\/p>\n<h3>Placer un point sur un cercle<\/h3>\n<p>Pour un cercle de rayon <b>r<\/b> centré en (cx, cy), il suffit d'agrandir et de décaler :<\/p>\n<div class=\"formule\">x = cx + cos(a) × r &nbsp;&nbsp;&nbsp; y = cy + sin(a) × r<\/div>\n<pre><code>// faire tourner un satellite autour d&#x27;un point\nlet angle = 0;\nconst vitesseAngulaire = Math.PI;            // en radians par seconde : un demi-tour/s\nfunction maj(dt) {\n  angle += vitesseAngulaire * dt;\n  sat.x = centre.x + Math.cos(angle) * 120;\n  sat.y = centre.y + Math.sin(angle) * 120;\n}<\/code><\/pre>\n<h3>Répartir n objets en cercle<\/h3>\n<p>Pour n objets bien répartis, on découpe le tour (2π) en n parts égales : l'objet numéro i a l'angle <code>i / n × 2π<\/code>.<\/p>\n<pre><code>for (let i = 0; i &lt; 12; i++) {\n  const a = (i / 12) * Math.PI * 2;\n  ctx.beginPath();\n  ctx.arc(cx + Math.cos(a) * 100, cy + Math.sin(a) * 100, 6, 0, Math.PI * 2);\n  ctx.fill();\n}<\/code><\/pre>\n<h3>D'un angle à une vitesse<\/h3>\n<p>Un objet qui part dans la direction de l'angle a, à la vitesse v : sa direction est (cos a, sin a), un vecteur de longueur 1 (chapitre 4). On le multiplie par la vitesse :<\/p>\n<div class=\"formule\">vx = cos(a) × v &nbsp;&nbsp;&nbsp; vy = sin(a) × v<\/div>\n<p>Attention, « tout droit vers le haut » correspond à l'angle <b>−π/2<\/b> (ou 3π/2), car y descend.<\/p>\n<h3>Dans l'autre sens : atan2 pour viser<\/h3>\n<p><code>Math.atan2(dy, dx)<\/code> fait l'inverse : à partir d'un vecteur, il donne son angle (entre −π et π). Attention à l'ordre : <b>dy d'abord<\/b>.<\/p>\n<pre><code>const angle = Math.atan2(souris.y - canon.y, souris.x - canon.x);\n\nctx.save();\nctx.translate(canon.x, canon.y);             // l&#x27;origine du dessin passe sur le canon\nctx.rotate(angle);                           // et le dessin tourne\nctx.fillRect(0, -5, 60, 10);                 // un canon dessiné « vers la droite »\nctx.restore();                               // on revient au repère normal<\/code><\/pre>\n<div class=\"retenir\"><b>À retenir :<\/b> un tour = <code>Math.PI * 2<\/code>. Point sur un cercle : <code>(cx + cos(a)·r, cy + sin(a)·r)<\/code>. n objets en cercle : <code>a = i / n · 2π<\/code>. Viser : <code>Math.atan2(dy, dx)<\/code>.<\/div>\n", "q": {"e": "Combien vaut Math.cos(Math.PI) ?", "c": ["0", "1", "-1"], "b": 2, "x": "π radians = 180° : le point est à gauche du cercle, donc x = cos(π) = <b>−1<\/b>."}}, {"id": "m6", "titre": "Les ondes : faire osciller", "but": "Faire flotter, pulser, clignoter et onduler avec sinus.", "html": "\n<p>Quand l'angle augmente sans arrêt, sin(angle) fait un va-et-vient très doux entre −1 et 1, et recommence tous les 2π. Si on remplace l'angle par le <b>temps<\/b>, on obtient une oscillation : la base de tout ce qui flotte, respire ou se balance.<\/p>\n<div class=\"formule\">valeur = centre + A × sin(2π × f × t + φ)<\/div>\n<ul>\n<li><b>A<\/b>, l'amplitude : jusqu'où ça va de chaque côté ;<\/li>\n<li><b>f<\/b>, la fréquence : combien d'allers-retours par seconde (la période, durée d'un aller-retour, vaut 1/f) ;<\/li>\n<li><b>t<\/b>, le temps total en secondes (chapitre 2) ;<\/li>\n<li><b>φ<\/b> (phi), la phase : un décalage, pour que deux objets n'oscillent pas en même temps.<\/li>\n<\/ul>\n<div class=\"fig\"><canvas id=\"d-onde\" aria-label=\"Oscillation sinusoïdale et sa trace dans le temps\"><\/canvas><\/div>\n<div class=\"ctrl\">\n<label>Amplitude A <input type=\"range\" id=\"on-a\" min=\"0\" max=\"120\" value=\"60\"><output id=\"on-a-o\"><\/output><\/label>\n<label>Fréquence f <input type=\"range\" id=\"on-f\" min=\"0.2\" max=\"3\" step=\"0.1\" value=\"1\"><output id=\"on-f-o\"><\/output><\/label>\n<\/div>\n<p class=\"legende\">Le point rouge monte et descend ; la courbe est sa trace au fil du temps, qui défile vers la droite.<\/p>\n<h3>Quatre usages<\/h3>\n<pre><code>const t = tempsTotal;\n\n// flotter\nbateau.y = 200 + 8 * Math.sin(2 * Math.PI * 0.5 * t);\n\n// pulser (taille entre 0,92 et 1,08)\nconst echelle = 1 + 0.08 * Math.sin(2 * Math.PI * 1.2 * t);\n\n// clignoter : (sin + 1) / 2 va de 0 à 1, parfait pour une opacité\nctx.globalAlpha = (Math.sin(2 * Math.PI * 2 * t) + 1) / 2;\n\n// se balancer (angle entre -0,4 et 0,4 radian)\nconst angle = 0.4 * Math.sin(2 * Math.PI * 0.8 * t);<\/code><\/pre>\n<h3>Une vague : décaler la phase<\/h3>\n<p>Si chaque objet a une phase un peu différente, ils oscillent les uns après les autres : on obtient une vague (une « ola »).<\/p>\n<pre><code>for (let i = 0; i &lt; 20; i++) {\n  const y = 150 + 30 * Math.sin(2 * Math.PI * t - i * 0.4);   // phase décalée de 0,4 par objet\n  ctx.fillRect(20 + i * 25, y, 15, 15);\n}<\/code><\/pre>\n<h3>Des scintillements naturels<\/h3>\n<p>Pour des étoiles qui scintillent, chaque étoile reçoit au départ sa propre phase et sa propre vitesse, tirées au hasard (chapitre 10). Elles ne clignotent alors jamais en même temps :<\/p>\n<pre><code>const lumiere = 0.5 + 0.5 * Math.sin(t * etoile.vitesse + etoile.phase);   // entre 0 et 1<\/code><\/pre>\n<h3>Deux sinus ensemble<\/h3>\n<p>Avec un cosinus pour x et un sinus pour y à la même fréquence, on tourne en rond (chapitre 5). Avec des fréquences différentes, on dessine une courbe de Lissajous, très utile pour des mouvements « vivants » qui ne se répètent pas trop vite :<\/p>\n<pre><code>x = cx + 120 * Math.cos(3 * t);\ny = cy + 80 * Math.sin(2 * t);<\/code><\/pre>\n<div class=\"retenir\"><b>À retenir :<\/b> <code>centre + A * Math.sin(2 * Math.PI * f * t + phase)<\/code>. <code>(Math.sin(…) + 1) / 2<\/code> va de 0 à 1. Décaler la phase par objet pour une vague.<\/div>\n", "q": {"e": "Entre quelles valeurs varie (Math.sin(t) + 1) / 2 ?", "c": ["Entre -1 et 1", "Entre 0 et 1", "Entre 0 et 2"], "b": 1, "x": "sin va de −1 à 1 ; +1 donne 0 à 2 ; ÷2 donne <b>0 à 1<\/b>."}}, {"id": "m7", "titre": "Interpoler : lerp, clamp et remap", "but": "Passer en douceur d'une valeur à une autre, et suivre une cible sans à-coups.", "html": "\n<h3>lerp : aller de a à b<\/h3>\n<p><b>lerp<\/b> (interpolation linéaire) donne la valeur située à un certain pourcentage <b>t<\/b> du chemin entre a et b :<\/p>\n<div class=\"formule\">lerp(a, b, t) = a + (b − a) × t<\/div>\n<p>t = 0 donne a, t = 1 donne b, t = 0,5 le milieu, t = 0,25 le quart du chemin. Ça marche pour une position, une taille, une opacité, et pour une couleur composante par composante.<\/p>\n<pre><code>const lerp = (a, b, t) =&gt; a + (b - a) * t;\nlerp(100, 300, 0.5);    // 200\nlerp(100, 300, 0.25);   // 150<\/code><\/pre>\n<h3>clamp : rester dans les limites<\/h3>\n<pre><code>const clamp = (x, min, max) =&gt; Math.min(max, Math.max(min, x));\nclamp(1.3, 0, 1);       // 1\nclamp(-5, 0, 100);      // 0<\/code><\/pre>\n<h3>inverseLerp et remap : changer d'échelle<\/h3>\n<p><b>inverseLerp<\/b> fait l'inverse de lerp : « à quel pourcentage x est-il entre a et b ? ». En les combinant, <b>remap<\/b> transforme une valeur d'une échelle vers une autre :<\/p>\n<pre><code>const inverseLerp = (a, b, x) =&gt; (x - a) / (b - a);\nconst remap = (x, a1, b1, a2, b2) =&gt; lerp(a2, b2, inverseLerp(a1, b1, x));\n\n// plus la souris est loin (0 à 300 px), plus l&#x27;objet est transparent (1 à 0)\nconst opacite = clamp(remap(distance, 0, 300, 1, 0), 0, 1);\n\n// une particule qui vit de 1 à 0 rétrécit de 4 px à 0 px\nconst taille = remap(vie, 1, 0, 4, 0);<\/code><\/pre>\n<h3>Le suivi doux… et son piège<\/h3>\n<p>Pour qu'un objet rejoigne une cible en ralentissant à l'arrivée, on le rapproche à chaque image d'une fraction de la distance restante :<\/p>\n<pre><code>x += (cible - x) * 0.1;   // 10 % du chemin restant à chaque image<\/code><\/pre>\n<p>Problème : c'est « par image ». À 144 images/s, on fait plus d'étapes par seconde qu'à 60, et l'objet arrive bien plus vite. Le chapitre 2 a montré pourquoi il faut raisonner en secondes.<\/p>\n<h3>La bonne formule : 1 − e<sup>−k·dt<\/sup><\/h3>\n<p>Avec un facteur fixe de 0,1, il reste 90 % de la distance après chaque image. Après n images, il reste 0,9 × 0,9 × … (n fois) : ce qui compte, c'est le nombre d'images, pas le temps. Il faut un facteur qui dépend de dt de façon que <b>multiplier les restes de plusieurs images revienne à additionner leurs durées<\/b>.<\/p>\n<p>C'est exactement la propriété de la fonction exponentielle, <code>Math.exp(x)<\/code> (e<sup>x<\/sup>, avec e ≈ 2,718) : e<sup>−k·dt₁<\/sup> × e<sup>−k·dt₂<\/sup> = e<sup>−k·(dt₁ + dt₂)<\/sup>. Si à chaque image il reste la fraction e<sup>−k·dt<\/sup> de la distance, alors après une seconde il en reste e<sup>−k<\/sup>, que la seconde ait été découpée en 30, 60 ou 144 images.<\/p>\n<div class=\"formule\">x += (cible − x) × (1 − Math.exp(−k × dt))<\/div>\n<pre><code>const k = 6;                                 // vitesse de rapprochement (plus grand = plus rapide)\nconst f = 1 - Math.exp(-k * dt);             // ≈ 0,095 à 60 images/s, ≈ 0,18 à 30 images/s\nx += (cible.x - x) * f;\ny += (cible.y - y) * f;<\/code><\/pre>\n<p>C'est aussi la raison du <code>Math.exp(-frottement * dt)<\/code> du chapitre 3 : un frottement, c'est une vitesse qui « suit » doucement la valeur 0.<\/p>\n<div class=\"fig\"><canvas id=\"d-suivi\" aria-label=\"Un point suit la souris avec un lissage exponentiel\"><\/canvas><\/div>\n<div class=\"ctrl\"><label>k <input type=\"range\" id=\"su-k\" min=\"1\" max=\"30\" value=\"5\"><output id=\"su-k-o\"><\/output><\/label><\/div>\n<p class=\"legende\">Bouge la souris dans le cadre (sinon la cible se promène seule). Petit k : suivi paresseux ; grand k : presque collé.<\/p>\n<div class=\"retenir\"><b>À retenir :<\/b> <code>lerp(a, b, t) = a + (b − a)·t<\/code>. <code>clamp<\/code> pour borner, <code>remap<\/code> pour changer d'échelle. Suivi doux indépendant de l'écran : facteur <code>1 − Math.exp(−k·dt)<\/code>.<\/div>\n", "q": {"e": "Combien vaut lerp(10, 20, 0.25) ?", "c": ["12,5", "15", "2,5"], "b": 0, "x": "10 + (20 − 10) × 0,25 = 10 + 2,5 = <b>12,5<\/b>."}}, {"id": "m8", "titre": "L'easing : des mouvements naturels", "but": "Animer de A à B en une durée donnée, avec un départ et une arrivée en douceur.", "html": "\n<p>Pour animer un objet de A à B en, disons, 0,8 seconde, on calcule où on en est : la <b>progression<\/b> p, de 0 (début) à 1 (fin). Puis on fait un lerp.<\/p>\n<pre><code>const anim = { de: 0, a: 300, debut: t, duree: 0.8 };    // t = temps total (chapitre 2)\n\nfunction maj() {\n  const p = clamp((t - anim.debut) / anim.duree, 0, 1);   // 0 → 1 en 0,8 s\n  objet.x = lerp(anim.de, anim.a, p);\n}<\/code><\/pre>\n<p>Le résultat est correct mais robotique : l'objet démarre d'un coup à pleine vitesse et s'arrête net. Dans la réalité, rien ne bouge comme ça.<\/p>\n<h3>Une fonction d'easing<\/h3>\n<p>Une fonction d'easing prend la progression p (entre 0 et 1) et renvoie une progression « déformée », avec ease(0) = 0 et ease(1) = 1. On l'applique avant le lerp :<\/p>\n<div class=\"formule\">x = lerp(A, B, ease(p))<\/div>\n<pre><code>const easeIn = (p) =&gt; p * p;                       // démarre doucement\nconst easeOut = (p) =&gt; 1 - (1 - p) * (1 - p);       // arrive doucement\nconst easeInOut = (p) =&gt; p &lt; 0.5 ? 2 * p * p : 1 - 2 * (1 - p) * (1 - p);\n\nobjet.x = lerp(anim.de, anim.a, easeOut(p));<\/code><\/pre>\n<p>Pourquoi <code>p * p<\/code> démarre doucement ? À mi-parcours du temps (p = 0,5), il donne 0,25 : l'objet n'a fait qu'un quart du chemin, il a pris son temps au début. <code>easeOut<\/code> est le miroir : il fait 75 % du chemin dans la première moitié du temps, puis ralentit. C'est le plus naturel pour un élément qui <b>arrive<\/b> (un menu, une carte).<\/p>\n<div class=\"fig\" style=\"min-height:320px\"><canvas id=\"d-ease\" aria-label=\"Courbe de la fonction d'easing choisie et point animé\"><\/canvas><\/div>\n<div class=\"ctrl\"><label>Fonction <select id=\"ea-f\" style=\"min-height:44px;padding:6px 10px;border:1px solid var(--bord);border-radius:8px;background:var(--bg);color:var(--ink)\"><\/select><\/label><\/div>\n<p class=\"legende\">À gauche, la courbe ease(p) : p en horizontal, le résultat en vertical. À droite, le point coloré utilise l'easing, le point gris est linéaire.<\/p>\n<h3>Dépasser et rebondir<\/h3>\n<p>Certaines fonctions sortent volontairement de l'intervalle [0, 1] pendant le trajet : <b>back<\/b> dépasse un peu la cible puis revient, <b>elastic<\/b> oscille comme un élastique, <b>bounce<\/b> rebondit comme une balle. Leurs formules sont un peu longues ; le site easings.net les donne toutes, prêtes à copier en JavaScript.<\/p>\n<pre><code>const easeOutBack = (p) =&gt; {\n  const c1 = 1.70158, c3 = c1 + 1;\n  return 1 + c3 * Math.pow(p - 1, 3) + c1 * Math.pow(p - 1, 2);\n};<\/code><\/pre>\n<p>Tu as déjà utilisé de l'easing sans le savoir : en CSS, <code>transition: transform .3s ease-out<\/code> applique exactement ce principe.<\/p>\n<div class=\"retenir\"><b>À retenir :<\/b> progression <code>p = clamp(écoulé / durée, 0, 1)<\/code>, puis <code>lerp(A, B, ease(p))<\/code>. easeIn = <code>p²<\/code>, easeOut = <code>1 − (1 − p)²<\/code> (le plus naturel pour une arrivée).<\/div>\n", "q": {"e": "Un menu doit glisser à l'écran et s'arrêter en douceur. Quel easing choisir ?", "c": ["easeIn (p²)", "easeOut", "linéaire"], "b": 1, "x": "easeOut va vite au début et <b>ralentit à l'arrivée<\/b>, comme un objet qui freine."}}, {"id": "m9", "titre": "Les ressorts et les forces", "but": "Simuler un ressort pour des mouvements qui rebondissent avec de l'élan.", "html": "\n<p>Le suivi doux du chapitre 7 n'a pas d'élan : il ralentit toujours, sans jamais dépasser. Un <b>ressort<\/b> a de l'inertie : il accélère, dépasse la cible, revient, et finit par se poser. C'est ce qui donne aux interfaces modernes leur côté vivant.<\/p>\n<h3>Une force fait accélérer<\/h3>\n<p>En physique, une force fait varier la vitesse : accélération = force ÷ masse. Avec une masse de 1, l'accélération est simplement la somme des forces. Et comme ce sont des vecteurs (chapitre 4), plusieurs forces s'additionnent composante par composante.<\/p>\n<h3>La force du ressort<\/h3>\n<p>Un ressort tire d'autant plus fort qu'on l'éloigne de sa position de repos (c'est la loi de Hooke) :<\/p>\n<div class=\"formule\">force = k × (repos − position)<\/div>\n<p><b>k<\/b> est la raideur : un grand k fait un ressort dur et rapide. Seul, un ressort oscille sans fin. On ajoute donc un <b>amortissement<\/b>, une force qui freine proportionnellement à la vitesse :<\/p>\n<div class=\"formule\">force = k × (repos − position) − c × vitesse<\/div>\n<pre><code>const k = 150;          // raideur\nconst c = 8;            // amortissement\nlet x = 0, v = 0;\n\nfunction maj(dt) {\n  const a = k * (cible - x) - c * v;   // accélération (masse = 1)\n  v += a * dt;                         // comme au chapitre 3 : vitesse d&#x27;abord…\n  x += v * dt;                         // …puis position\n}<\/code><\/pre>\n<div class=\"fig\"><canvas id=\"d-ressort\" aria-label=\"Masse attachée à un ressort qui suit la souris\"><\/canvas><\/div>\n<div class=\"ctrl\">\n<label>Raideur k <input type=\"range\" id=\"re-k\" min=\"10\" max=\"400\" value=\"150\"><output id=\"re-k-o\"><\/output><\/label>\n<label>Amortissement c <input type=\"range\" id=\"re-c\" min=\"0\" max=\"30\" value=\"6\"><output id=\"re-c-o\"><\/output><\/label>\n<button type=\"button\" id=\"re-p\" class=\"btn\">Pichenette<\/button>\n<\/div>\n<p class=\"legende\">La masse veut rester sous le point d'accroche (la souris). Mets c à 0 : elle n'arrête plus d'osciller. Monte c : elle arrive lentement, sans dépasser.<\/p>\n<h3>Régler un ressort<\/h3>\n<ul>\n<li><b>c petit<\/b> : ça rebondit beaucoup (effet « gelée ») ;<\/li>\n<li><b>c grand<\/b> : ça arrive lentement, sans dépasser ;<\/li>\n<li><b>c = 2 × √k<\/b> : l'amortissement « critique », le plus rapide sans dépasser. Par exemple, k = 100 donne c = 20.<\/li>\n<\/ul>\n<p>Pour un ressort en 2D, on fait exactement le même calcul sur x et sur y.<\/p>\n<h3>Attention à la stabilité<\/h3>\n<p>Avec un ressort très raide et un dt trop grand, la simulation peut « exploser » (la masse part à l'infini) : chaque correction dépasse plus que la précédente. Deux protections : limiter dt (déjà fait au chapitre 2), et pour les ressorts très raides, découper l'image en plusieurs petits pas :<\/p>\n<pre><code>const pas = 4;\nfor (let i = 0; i &lt; pas; i++) maj(dt / pas);<\/code><\/pre>\n<div class=\"retenir\"><b>À retenir :<\/b> <code>a = k·(cible − x) − c·v<\/code>, puis <code>v += a·dt<\/code>, <code>x += v·dt<\/code>. k = raideur, c = amortissement ; c = 2√k pour arriver vite sans dépasser.<\/div>\n", "q": {"e": "Que fait un ressort sans amortissement (c = 0) ?", "c": ["Il s'arrête tout de suite sur la cible", "Il oscille sans jamais s'arrêter", "Il ne bouge pas"], "b": 1, "x": "Rien ne lui fait perdre d'énergie : il dépasse la cible, revient, et recommence <b>indéfiniment<\/b>."}}, {"id": "m10", "titre": "Le hasard et les particules", "but": "Créer des systèmes de particules : étincelles, fumée, explosions.", "html": "\n<h3>Tirer des nombres au hasard<\/h3>\n<p><code>Math.random()<\/code> renvoie un nombre au hasard entre 0 (compris) et 1 (non compris). Avec un lerp (chapitre 7), on l'étire dans l'intervalle voulu :<\/p>\n<pre><code>const hasard = (min, max) =&gt; min + Math.random() * (max - min);\nhasard(100, 200);                       // un nombre entre 100 et 200\nMath.floor(hasard(0, 6)) + 1;           // un dé : un entier de 1 à 6\n\n// une direction au hasard (chapitre 5)\nconst a = hasard(0, Math.PI * 2);\nconst v = hasard(50, 200);\nconst vx = Math.cos(a) * v, vy = Math.sin(a) * v;\n\n// dans un cône vers le haut (jet d&#x27;eau)\nconst a2 = -Math.PI / 2 + hasard(-0.3, 0.3);<\/code><\/pre>\n<h3>Une particule<\/h3>\n<p>Une particule est un petit objet très simple, qui vit quelques instants. Sa <b>vie<\/b> va de 1 (naissance) à 0 (disparition), ce qui permet de s'en servir directement comme opacité :<\/p>\n<pre><code>const particules = [];\n\nfunction emettre(x, y) {\n  particules.push({\n    x, y,\n    vx: hasard(-100, 100), vy: hasard(-250, -100),\n    vie: 1,\n    duree: hasard(0.8, 1.5),                 // en secondes\n    teinte: hasard(0, 360),\n  });\n}<\/code><\/pre>\n<h3>Mettre à jour et supprimer<\/h3>\n<pre><code>function maj(dt) {\n  for (let i = particules.length - 1; i &gt;= 0; i--) {   // à l&#x27;envers !\n    const p = particules[i];\n    p.vy += 400 * dt;                                  // gravité (chapitre 3)\n    p.x += p.vx * dt;\n    p.y += p.vy * dt;\n    p.vie -= dt / p.duree;                             // de 1 à 0 en « duree » secondes\n    if (p.vie &lt;= 0) particules.splice(i, 1);           // morte : on la retire\n  }\n}<\/code><\/pre>\n<p>Pourquoi parcourir le tableau à l'envers ? Quand on retire l'élément i avec <code>splice<\/code>, tous les suivants reculent d'une case. En avançant, on sauterait la particule suivante ; en reculant, celles qui bougent ont déjà été traitées. Sans suppression, le tableau grossirait sans fin et l'animation finirait par ramer.<\/p>\n<h3>Dessiner : couleur, transparence, lumière<\/h3>\n<pre><code>ctx.globalCompositeOperation = &quot;lighter&quot;;            // les couleurs s&#x27;additionnent : effet lumineux\nfor (const p of particules) {\n  ctx.fillStyle = `hsla(${p.teinte}, 100%, 60%, ${p.vie})`;   // opacité = vie\n  ctx.beginPath();\n  ctx.arc(p.x, p.y, 3 * p.vie, 0, Math.PI * 2);              // rétrécit en mourant\n  ctx.fill();\n}\nctx.globalCompositeOperation = &quot;source-over&quot;;        // retour au mode normal<\/code><\/pre>\n<p><code>hsl(teinte, saturation, luminosité)<\/code> décrit une couleur par sa position sur le cercle des couleurs (0 = rouge, 120 = vert, 240 = bleu, 360 = rouge à nouveau) : une teinte au hasard entre 0 et 360 donne une couleur vive au hasard. <code>hsla<\/code> ajoute l'opacité.<\/p>\n<h3>Des traînées lumineuses<\/h3>\n<p>Au lieu d'effacer complètement le canvas à chaque image, on le recouvre d'un rectangle de la couleur du fond, <b>un peu transparent<\/b> : les images précédentes s'estompent progressivement et chaque objet laisse une traînée. Pour que la traînée ait la même longueur sur tous les écrans, l'opacité de ce voile utilise la formule du chapitre 7 :<\/p>\n<pre><code>ctx.fillStyle = `rgba(5, 6, 13, ${1 - Math.exp(-14 * dt)})`;   // ≈ 0,2 à 60 images/s\nctx.fillRect(0, 0, W, H);<\/code><\/pre>\n<h3>Émettre un nombre régulier de particules par seconde<\/h3>\n<pre><code>let reste = 0;\nconst parSeconde = 90;\nfunction emettreEnContinu(dt) {\n  reste += parSeconde * dt;              // ex. : 1,5 particule « due » pendant cette image\n  while (reste &gt;= 1) {\n    emettre(W / 2, H);\n    reste -= 1;                          // on garde la fraction pour l&#x27;image suivante\n  }\n}<\/code><\/pre>\n<div class=\"fig\"><canvas id=\"d-part\" aria-label=\"Système de particules : clique pour une explosion\"><\/canvas><\/div>\n<div class=\"ctrl\"><label><input type=\"checkbox\" id=\"pa-f\" checked> Fontaine<\/label><\/div>\n<p class=\"legende\">Clique pour créer une explosion de 80 particules. Le compteur montre que les particules mortes sont bien supprimées.<\/p>\n<div class=\"retenir\"><b>À retenir :<\/b> <code>min + Math.random() * (max − min)<\/code>. Particule = objet avec position, vitesse, vie de 1 à 0. Parcourir à l'envers et <code>splice<\/code> les mortes. Opacité = vie, <code>\"lighter\"<\/code> pour la lumière, voile semi-transparent pour les traînées.<\/div>\n", "q": {"e": "Pourquoi parcourt-on le tableau de particules à l'envers quand on en supprime ?", "c": ["C'est plus rapide", "Pour ne pas sauter de particule quand les suivantes reculent d'une case", "Pour les dessiner dans l'ordre"], "b": 1, "x": "splice décale tous les éléments suivants. En partant de la fin, ceux qui se décalent ont <b>déjà été traités<\/b>."}}, {"id": "m11", "titre": "Les courbes : Bézier et coordonnées polaires", "but": "Tracer des courbes élégantes et déplacer un objet le long d'elles.", "html": "\n<h3>Les courbes de Bézier : des lerp de lerp<\/h3>\n<p>Une courbe de Bézier se construit entièrement avec lerp (chapitre 7). Pour une valeur t entre 0 et 1 :<\/p>\n<ul>\n<li>avec <b>2 points<\/b> P0 et P1 : <code>lerp(P0, P1, t)<\/code> parcourt un segment ;<\/li>\n<li>avec <b>3 points<\/b> : on fait un lerp sur chacun des deux segments, puis un lerp entre les deux résultats : c'est une courbe <b>quadratique<\/b> ;<\/li>\n<li>avec <b>4 points<\/b> : trois lerp, puis deux, puis un : c'est une courbe <b>cubique<\/b>, la plus utilisée.<\/li>\n<\/ul>\n<p>Cette construction s'appelle l'algorithme de de Casteljau. La courbe passe par le premier et le dernier point ; les points du milieu ne sont pas sur la courbe, ils l'<b>attirent<\/b>, comme des aimants.<\/p>\n<div class=\"fig\" style=\"min-height:320px\"><canvas id=\"d-bez\" style=\"touch-action:none\" aria-label=\"Courbe de Bézier cubique : déplace les quatre points de contrôle\"><\/canvas><\/div>\n<div class=\"ctrl\">\n<label>t <input type=\"range\" id=\"be-t\" min=\"0\" max=\"1\" step=\"0.01\" value=\"0.5\"><output id=\"be-t-o\"><\/output><\/label>\n<label><input type=\"checkbox\" id=\"be-auto\" checked> Animer t<\/label>\n<\/div>\n<p class=\"legende\">Déplace les points P0 à P3 en les faisant glisser. Les segments verts sont le premier niveau de lerp, le rouge le deuxième ; le point noir est sur la courbe.<\/p>\n<pre><code>const lerpPoint = (a, b, t) =&gt; ({ x: a.x + (b.x - a.x) * t, y: a.y + (b.y - a.y) * t });\n\nfunction bezier(p0, p1, p2, p3, t) {\n  const a = lerpPoint(p0, p1, t), b = lerpPoint(p1, p2, t), c = lerpPoint(p2, p3, t);\n  const d = lerpPoint(a, b, t), e = lerpPoint(b, c, t);\n  return lerpPoint(d, e, t);\n}\n\n// déplacer un objet le long de la courbe, avec un easing (chapitre 8)\nconst pos = bezier(p0, p1, p2, p3, easeInOut(progression));<\/code><\/pre>\n<p>Le canvas sait tracer ces courbes directement :<\/p>\n<pre><code>ctx.beginPath();\nctx.moveTo(p0.x, p0.y);\nctx.bezierCurveTo(p1.x, p1.y, p2.x, p2.y, p3.x, p3.y);    // cubique\n// ctx.quadraticCurveTo(p1.x, p1.y, p2.x, p2.y);         // quadratique\nctx.stroke();<\/code><\/pre>\n<p>En développant tous les lerp, on obtient la formule directe d'une Bézier cubique (même résultat, en une ligne) :<\/p>\n<div class=\"formule\">B(t) = (1−t)³·P0 + 3(1−t)²t·P1 + 3(1−t)t²·P2 + t³·P3<\/div>\n<p>Le <code>cubic-bezier(x1, y1, x2, y2)<\/code> du CSS est une de ces courbes, avec P0 = (0, 0) et P3 = (1, 1) : c'est une fonction d'easing (chapitre 8) que tu dessines toi-même.<\/p>\n<h3>Les coordonnées polaires<\/h3>\n<p>Au lieu de décrire un point par (x, y), on peut le décrire par un <b>angle θ<\/b> (thêta) et une <b>distance r<\/b> au centre. On repasse en (x, y) avec le chapitre 5 :<\/p>\n<div class=\"formule\">x = cx + r × cos(θ) &nbsp;&nbsp;&nbsp; y = cy + r × sin(θ)<\/div>\n<p>Une courbe polaire, c'est une distance r qui dépend de l'angle θ. En faisant varier θ de 0 à 2π, on dessine des formes impossibles à décrire simplement en (x, y) :<\/p>\n<div class=\"tab\"><table>\n<thead><tr><th>Forme<\/th><th>r en fonction de θ<\/th><\/tr><\/thead>\n<tbody>\n<tr><td>cercle<\/td><td><code>r = R<\/code><\/td><\/tr>\n<tr><td>spirale<\/td><td><code>r = 4 × θ<\/code> (avec θ qui fait plusieurs tours)<\/td><\/tr>\n<tr><td>fleur à 3 pétales<\/td><td><code>r = R × cos(3θ)<\/code><\/td><\/tr>\n<tr><td>fleur ondulée<\/td><td><code>r = R × (1 + 0,2 × sin(6θ))<\/code><\/td><\/tr>\n<\/tbody><\/table><\/div>\n<pre><code>ctx.beginPath();\nfor (let i = 0; i &lt;= 200; i++) {\n  const theta = (i / 200) * Math.PI * 2;\n  const r = 100 * Math.cos(3 * theta);         // fleur à 3 pétales\n  const x = cx + r * Math.cos(theta);\n  const y = cy + r * Math.sin(theta);\n  if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);\n}\nctx.stroke();<\/code><\/pre>\n<p>Une courbe peut aussi donner x et y séparément en fonction d'un paramètre. La plus célèbre pour un feu d'artifice est le <b>cœur<\/b> (pour t de 0 à 2π, puis on multiplie par une taille) :<\/p>\n<div class=\"formule\">x = 16·sin³(t) &nbsp;&nbsp;&nbsp; y = −(13·cos t − 5·cos 2t − 2·cos 3t − cos 4t)<\/div>\n<div class=\"retenir\"><b>À retenir :<\/b> Bézier = lerp de lerp ; elle passe par P0 et P3, attirée par P1 et P2. <code>bezierCurveTo<\/code> pour la tracer. Polaire : <code>x = cx + r·cos θ<\/code>, <code>y = cy + r·sin θ<\/code> avec r qui dépend de θ.<\/div>\n", "q": {"e": "Par quels points passe une courbe de Bézier cubique P0, P1, P2, P3 ?", "c": ["Par les quatre", "Seulement par P0 et P3", "Seulement par P1 et P2"], "b": 1, "x": "Elle part de P0 et arrive en P3 ; P1 et P2 <b>attirent<\/b> la courbe sans qu'elle passe forcément par eux."}}], "quiz": [{"e": "Dans un canvas, où se trouve le point (0, 0) ?", "c": ["Au centre", "En haut à gauche", "En bas à gauche"], "b": 1, "x": "Et y augmente vers le bas."}, {"e": "Pourquoi multiplier la taille interne du canvas par devicePixelRatio ?", "c": ["Pour qu'il soit plus rapide", "Pour qu'il soit net sur les écrans haute densité", "Pour qu'il prenne toute la page"], "b": 1, "x": "Sinon un pixel du canvas est étiré sur 2 ou 3 pixels physiques : flou."}, {"e": "Pourquoi écrire x += vitesse * dt plutôt que x += 2 ?", "c": ["C'est plus court", "Pour que la vitesse soit la même quel que soit le nombre d'images par seconde", "Pour que l'objet aille plus vite"], "b": 1, "x": "dt mesure le temps réel écoulé entre deux images."}, {"e": "Dans quel ordre mettre à jour un objet soumis à la gravité ?", "c": ["La position puis la vitesse", "La vitesse puis la position", "Peu importe"], "b": 1, "x": "v += a·dt puis x += v·dt : c'est la version la plus stable."}, {"e": "Une fusée monte avec vy négatif sous l'effet de la gravité. Comment savoir qu'elle a atteint son sommet ?", "c": ["Quand y vaut 0", "Quand vy devient positif ou nul", "Quand vx vaut 0"], "b": 1, "x": "Au sommet, la vitesse verticale passe de « monte » à « descend »."}, {"e": "Quelle vitesse de départ faut-il pour monter de h = 200 px avec g = 900 px/s² ?", "c": ["√(2 × 900 × 200) = 600 px/s", "900 × 200 px/s", "200 / 900 px/s"], "b": 0, "x": "v = √(2gh) = √360 000 = 600."}, {"e": "Comment calculer la distance entre (x1, y1) et (x2, y2) ?", "c": ["(x2 − x1) + (y2 − y1)", "Math.hypot(x2 − x1, y2 − y1)", "Math.atan2(y2 − y1, x2 − x1)"], "b": 1, "x": "Pythagore : √(dx² + dy²)."}, {"e": "Que fait-on pour « normaliser » un vecteur ?", "c": ["On le divise par sa longueur", "On le multiplie par 2", "On inverse x et y"], "b": 0, "x": "On obtient la direction, de longueur 1."}, {"e": "Combien de radians fait un tour complet ?", "c": ["360", "π", "2π"], "b": 2, "x": "Math.PI * 2 ≈ 6,283."}, {"e": "12 particules doivent partir régulièrement en cercle. Quel angle pour la particule i ?", "c": ["i × 12", "(i / 12) × 2π", "Math.random() × 2π"], "b": 1, "x": "On découpe le tour en 12 parts égales."}, {"e": "Quelle expression donne l'angle qui pointe d'un objet vers la souris ?", "c": ["Math.atan2(souris.y − y, souris.x − x)", "Math.atan2(souris.x − x, souris.y − y)", "Math.sin(souris.y − y)"], "b": 0, "x": "atan2 prend dy en premier."}, {"e": "Que fait 200 + 10 * Math.sin(2 * Math.PI * 0.5 * t) au cours du temps ?", "c": ["Va de 190 à 210, un aller-retour toutes les 2 secondes", "Va de 0 à 200", "Augmente sans arrêt"], "b": 0, "x": "Amplitude 10 autour de 200, fréquence 0,5 donc période 2 s."}, {"e": "Pourquoi x += (cible − x) * 0.1 pose-t-il problème ?", "c": ["La vitesse de suivi dépend du nombre d'images par seconde", "L'objet dépasse la cible", "Ça ne marche qu'en 1D"], "b": 0, "x": "On utilise plutôt 1 − Math.exp(−k·dt)."}, {"e": "Pour une animation de durée 0,5 s, quelle progression utiliser avant l'easing ?", "c": ["p = écoulé × 0,5", "p = clamp(écoulé / 0,5, 0, 1)", "p = Math.sin(écoulé)"], "b": 1, "x": "p va de 0 à 1 pendant la durée, puis reste à 1."}, {"e": "Dans un ressort, à quoi sert le terme − c × v ?", "c": ["À accélérer", "À freiner pour que l'oscillation s'éteigne", "À changer la position de repos"], "b": 1, "x": "C'est l'amortissement."}, {"e": "Comment obtenir des traînées derrière des objets qui bougent ?", "c": ["Ne plus jamais effacer le canvas", "Recouvrir chaque image d'un rectangle de fond semi-transparent", "Dessiner chaque objet deux fois"], "b": 1, "x": "Les anciennes images s'estompent progressivement au lieu de disparaître."}], "nbEtapes": 8};
+const $ = (s) => document.querySelector(s);
+const cle = "cours-" + D.id;
+const garde = (() => { try { return JSON.parse(localStorage.getItem(cle)) || {}; } catch (e) { return {}; } })();
+garde.chap = garde.chap || {}; garde.quiz = garde.quiz || {}; garde.etapes = garde.etapes || {};
+const sauver = () => { try { localStorage.setItem(cle, JSON.stringify(garde)); } catch (e) { /* sans mémoire : le cours marche quand même */ } };
+const esc = (t) => String(t).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+const choix = (q) => `<div class="choix">${q.c.map((c, i) => `<button type="button" data-i="${i}">${esc(c)}</button>`).join("")}</div><p class="explic" hidden></p>`;
+function marquer(el, q, i) {
+  el.querySelectorAll(".choix button").forEach((b, j) => { b.disabled = true; if (j === q.b) b.classList.add("bon"); else if (j === i) b.classList.add("faux"); });
+  const ex = el.querySelector(".explic");
+  ex.hidden = false;
+  ex.innerHTML = `<b>${i === q.b ? "Bonne réponse." : "Pas tout à fait."}</b> ${q.x}`;
+}
+$("#chapitres").innerHTML = D.chap.map((c, n) => `
+<section class="band chap" id="${c.id}"><div class="col">
+  <span class="num">Chapitre ${n + 1} sur ${D.chap.length}</span>
+  <h2>${esc(c.titre)}</h2>
+  <p class="but"><b>Objectif :</b> ${esc(c.but)}</p>
+  ${c.html}
+  <div class="check" data-chap="${c.id}"><p>Vérification : ${esc(c.q.e)}</p>${choix(c.q)}</div>
+</div></section>`).join("");
+$("#questions").innerHTML = D.quiz.map((q, n) => `<div class="q" data-q="${n}"><p class="enonce">${n + 1}. ${esc(q.e)}</p>${choix(q)}</div>`).join("");
+function maj() {
+  const faits = D.chap.filter((c) => c.id in garde.chap).length;
+  const rep = Object.keys(garde.quiz).length;
+  const bons = Object.entries(garde.quiz).filter(([n, i]) => D.quiz[n].b === i).length;
+  const etapes = Object.values(garde.etapes).filter(Boolean).length;
+  $("#sommaire").innerHTML = D.chap.map((c, n) => `<li><a href="#${c.id}" class="${c.id in garde.chap ? "fait" : ""}">${n + 1}. ${esc(c.titre)}</a></li>`).join("")
+    + `<li><a href="#quiz" class="${rep === D.quiz.length ? "fait" : ""}">Quiz</a></li><li><a href="#challenge" class="${etapes === D.nbEtapes ? "fait" : ""}">Challenge</a></li>`;
+  const total = D.chap.length + D.quiz.length + D.nbEtapes;
+  $("#barre").style.width = ((faits + rep + etapes) / total * 100) + "%";
+  $("#barre-txt").textContent = `${faits}/${D.chap.length} chapitres · quiz ${rep}/${D.quiz.length} · challenge ${etapes}/${D.nbEtapes} étapes`;
+  $("#score").textContent = `${bons} / ${D.quiz.length}`;
+  const seuil = Math.round(D.quiz.length * 0.75), reste = D.quiz.length - rep;
+  $("#verdict").textContent = reste ? `Encore ${reste} question${reste > 1 ? "s" : ""}.` : bons >= seuil ? "Bravo : tu peux attaquer le challenge." : "Relis les chapitres des questions ratées, puis recommence le quiz.";
+}
+document.querySelectorAll(".check").forEach((el) => {
+  const c = D.chap.find((x) => x.id === el.dataset.chap);
+  if (c.id in garde.chap) marquer(el, c.q, garde.chap[c.id]);
+  el.querySelector(".choix").addEventListener("click", (e) => {
+    const b = e.target.closest("button"); if (!b || b.disabled) return;
+    garde.chap[c.id] = +b.dataset.i; sauver(); marquer(el, c.q, +b.dataset.i); maj();
+  });
+});
+document.querySelectorAll(".q").forEach((el) => {
+  const n = el.dataset.q, q = D.quiz[n];
+  if (n in garde.quiz) marquer(el, q, garde.quiz[n]);
+  el.querySelector(".choix").addEventListener("click", (e) => {
+    const b = e.target.closest("button"); if (!b || b.disabled) return;
+    garde.quiz[n] = +b.dataset.i; sauver(); marquer(el, q, +b.dataset.i); maj();
+  });
+});
+$("#refaire").addEventListener("click", () => {
+  garde.quiz = {}; sauver();
+  document.querySelectorAll(".q").forEach((el) => {
+    el.querySelectorAll(".choix button").forEach((b) => { b.disabled = false; b.className = ""; });
+    el.querySelector(".explic").hidden = true;
+  });
+  maj(); $("#quiz").scrollIntoView();
+});
+document.querySelectorAll("#etapes input").forEach((cb) => {
+  cb.checked = !!garde.etapes[cb.dataset.e];
+  cb.addEventListener("change", () => { garde.etapes[cb.dataset.e] = cb.checked; sauver(); maj(); });
+});
+document.querySelectorAll("[data-copier]").forEach((b) => b.addEventListener("click", () => {
+  navigator.clipboard.writeText(document.getElementById(b.dataset.copier).textContent)
+    .then(() => { b.textContent = "Copié"; }, () => { b.textContent = "Sélectionne et copie à la main"; });
+}));
+maj();
+}
+</script>
+<script>
+{
+
+const TAU = Math.PI * 2;
+const reduit = matchMedia("(prefers-reduced-motion: reduce)").matches;
+const hasard = (min, max) => min + Math.random() * (max - min);
+
+// couleurs du thème (light-dark() résolu par le navigateur)
+const sonde = document.createElement("span");
+sonde.hidden = true;
+document.body.append(sonde);
+const K = {};
+function lireCouleurs() {
+  for (const v of ["acc", "ink", "doux", "bord", "rouge", "vert", "or"]) {
+    sonde.style.color = `var(--${v})`;
+    K[v] = getComputedStyle(sonde).color;
+  }
+}
+lireCouleurs();
+matchMedia("(prefers-color-scheme: dark)").addEventListener("change", lireCouleurs);
+new MutationObserver(lireCouleurs).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
+
+function rond(c, x, y, r, coul) { c.fillStyle = coul; c.beginPath(); c.arc(x, y, Math.max(r, 0), 0, TAU); c.fill(); }
+function trait(c, x1, y1, x2, y2, coul, ep = 2, tirets = []) {
+  c.strokeStyle = coul; c.lineWidth = ep; c.setLineDash(tirets);
+  c.beginPath(); c.moveTo(x1, y1); c.lineTo(x2, y2); c.stroke(); c.setLineDash([]);
+}
+function fleche(c, x1, y1, x2, y2, coul, ep = 2) {
+  trait(c, x1, y1, x2, y2, coul, ep);
+  if (Math.hypot(x2 - x1, y2 - y1) < 4) return;
+  const a = Math.atan2(y2 - y1, x2 - x1), t = 11;
+  c.fillStyle = coul; c.beginPath(); c.moveTo(x2, y2);
+  c.lineTo(x2 - t * Math.cos(a - 0.4), y2 - t * Math.sin(a - 0.4));
+  c.lineTo(x2 - t * Math.cos(a + 0.4), y2 - t * Math.sin(a + 0.4)); c.fill();
+}
+function ecrire(c, txt, x, y, coul = K.ink, align = "left") {
+  c.fillStyle = coul; c.font = '600 13px "JetBrains Mono", Consolas, monospace'; c.textAlign = align; c.fillText(txt, x, y);
+}
+// un curseur et son <output id="…-o">
+function R(id) {
+  const el = document.getElementById(id), o = document.getElementById(id + "-o");
+  const montrer = () => { if (o) o.textContent = el.value; };
+  el.addEventListener("input", montrer); montrer();
+  return () => +el.value;
+}
+// un canvas net, la souris, une boucle qui ne tourne que si le canvas est visible
+function scene(id, creer) {
+  const cv = document.getElementById(id);
+  const c = cv.getContext("2d");
+  const s = { cv, c, W: 1, H: 1, t: 0, souris: { x: 0, y: 0, dedans: false }, trace: false, clic: null };
+  const taille = () => {
+    const r = cv.getBoundingClientRect(), dpr = devicePixelRatio || 1;
+    s.W = r.width || 1; s.H = r.height || 1;
+    cv.width = Math.round(s.W * dpr); cv.height = Math.round(s.H * dpr);
+    c.setTransform(dpr, 0, 0, dpr, 0, 0);
+  };
+  taille();
+  new ResizeObserver(taille).observe(cv);
+  const pos = (e) => { const r = cv.getBoundingClientRect(); s.souris.x = e.clientX - r.left; s.souris.y = e.clientY - r.top; };
+  cv.addEventListener("pointermove", (e) => { pos(e); s.souris.dedans = true; });
+  cv.addEventListener("pointerdown", (e) => { pos(e); s.souris.dedans = true; if (s.clic) s.clic(s.souris.x, s.souris.y, e); });
+  cv.addEventListener("pointerleave", () => { s.souris.dedans = false; });
+  const dessiner = creer(s);
+  let visible = false, enCours = false, avant = 0;
+  const boucle = (m) => {
+    if (!visible) { enCours = false; return; }
+    const dt = Math.min(Math.max((m - avant) / 1000, 0), 0.05);
+    avant = m; s.t += dt;
+    if (!s.trace) c.clearRect(0, 0, s.W, s.H);
+    dessiner(dt);
+    requestAnimationFrame(boucle);
+  };
+  new IntersectionObserver(([e]) => {
+    visible = e.isIntersecting;
+    if (visible && !enCours) { enCours = true; avant = performance.now(); requestAnimationFrame(boucle); }
+  }).observe(cv);
+}
+
+// ---- en-tête : le feu d'artifice
+scene("d-feu", (s) => {
+  s.trace = true;
+  const G = 380, fusees = [], parts = [];
+  const etoiles = Array.from({ length: 110 }, () => ({ x: Math.random(), y: Math.random() * 0.8, r: hasard(0.4, 1.5), ph: hasard(0, TAU), v: hasard(1, 3) }));
+  const exploser = (f) => {
+    const n = Math.round(hasard(55, 75)), base = hasard(90, 150);
+    for (let i = 0; i < n; i++) {
+      const a = (i / n) * TAU, v = base * hasard(0.9, 1.1);
+      parts.push({ x: f.x, y: f.y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, vie: 1, duree: hasard(1, 1.8), teinte: f.teinte + hasard(-20, 20) });
+    }
+  };
+  const lancer = () => {
+    const h = hasard(s.H * 0.4, s.H * 0.75);
+    fusees.push({ x: hasard(s.W * 0.15, s.W * 0.85), y: s.H, vx: hasard(-30, 30), vy: -Math.sqrt(2 * G * h), teinte: hasard(0, 360) });
+  };
+  s.clic = (x, y) => {
+    const x0 = s.W / 2, dx = x - x0, dy = y - s.H, d = Math.hypot(dx, dy);
+    if (d > 1) fusees.push({ x: x0, y: s.H, vx: (dx / d) * 650, vy: (dy / d) * 650, cible: { x, y }, teinte: hasard(0, 360) });
+  };
+  let prochaine = 0.2;
+  return (dt) => {
+    const { c, W, H } = s;
+    c.globalCompositeOperation = "source-over";
+    c.fillStyle = `rgba(5, 6, 13, ${1 - Math.exp(-14 * dt)})`;
+    c.fillRect(0, 0, W, H);
+    for (const e of etoiles) { c.globalAlpha = 0.15 + 0.6 * (0.5 + 0.5 * Math.sin(s.t * e.v + e.ph)); rond(c, e.x * W, e.y * H, e.r, "#fff"); }
+    c.globalAlpha = 1;
+    if (!reduit) { prochaine -= dt; if (prochaine <= 0) { lancer(); prochaine = hasard(0.5, 1.3); } }
+    for (let i = fusees.length - 1; i >= 0; i--) {
+      const f = fusees[i];
+      if (!f.cible) f.vy += G * dt;
+      f.x += f.vx * dt; f.y += f.vy * dt;
+      if (f.cible ? f.y <= f.cible.y : f.vy >= 0) { exploser(f); fusees.splice(i, 1); }
+    }
+    const frein = Math.exp(-1.2 * dt);
+    for (let i = parts.length - 1; i >= 0; i--) {
+      const p = parts[i];
+      p.vx *= frein; p.vy *= frein; p.vy += G * 0.35 * dt;
+      p.x += p.vx * dt; p.y += p.vy * dt; p.vie -= dt / p.duree;
+      if (p.vie <= 0) parts.splice(i, 1);
+    }
+    c.globalCompositeOperation = "lighter";
+    for (const f of fusees) rond(c, f.x, f.y, 2.5, `hsl(${f.teinte}, 100%, 75%)`);
+    for (const p of parts) rond(c, p.x, p.y, 1 + 1.5 * p.vie, `hsla(${p.teinte}, 100%, 62%, ${p.vie})`);
+    c.globalCompositeOperation = "source-over";
+  };
+});
+
+// ---- chapitre 1 : le repère
+scene("d-coord", (s) => () => {
+  const { c, W, H } = s, m = s.souris;
+  c.globalAlpha = 0.6;
+  for (let x = 50; x < W; x += 50) trait(c, x, 0, x, H, K.bord, 1);
+  for (let y = 50; y < H; y += 50) trait(c, 0, y, W, y, K.bord, 1);
+  c.globalAlpha = 1;
+  fleche(c, 3, 3, 110, 3, K.acc, 3); ecrire(c, "x", 118, 16, K.acc);
+  fleche(c, 3, 3, 3, 110, K.acc, 3); ecrire(c, "y", 10, 128, K.acc);
+  ecrire(c, "(0, 0)", 14, 34, K.doux);
+  ecrire(c, `(${Math.round(W)}, ${Math.round(H)})`, W - 8, H - 10, K.doux, "right");
+  if (m.dedans) {
+    trait(c, m.x, 0, m.x, H, K.acc, 1, [4, 4]); trait(c, 0, m.y, W, m.y, K.acc, 1, [4, 4]);
+    rond(c, m.x, m.y, 6, K.rouge);
+    const droite = m.x > W - 190;
+    ecrire(c, `x = ${Math.round(m.x)}   y = ${Math.round(m.y)}`, droite ? m.x - 12 : m.x + 12, m.y > 40 ? m.y - 12 : m.y + 24, K.ink, droite ? "right" : "left");
+  } else ecrire(c, "Passe la souris (ou le doigt) ici", W / 2, H / 2, K.doux, "center");
+});
+
+// ---- chapitre 2 : par image ou par seconde
+scene("d-dt", (s) => {
+  const fps = R("dt-fps");
+  let reste = 0, xa = 0, xb = 0;
+  return (dt) => {
+    const { c, W, H } = s, pas = 1 / fps();
+    reste += dt;
+    while (reste >= pas) { reste -= pas; xa = (xa + 2) % W; xb = (xb + 120 * pas) % W; }
+    const y1 = H * 0.36, y2 = H * 0.78;
+    trait(c, 0, y1, W, y1, K.bord, 1); trait(c, 0, y2, W, y2, K.bord, 1);
+    c.fillStyle = K.rouge; c.fillRect(xa - 14, y1 - 14, 28, 28);
+    c.fillStyle = K.vert; c.fillRect(xb - 14, y2 - 14, 28, 28);
+    ecrire(c, `x += 2 par image  →  ${2 * fps()} px/s`, 12, y1 - 28, K.rouge);
+    ecrire(c, "x += 120 * dt  →  120 px/s", 12, y2 - 28, K.vert);
+  };
+});
+
+// ---- chapitre 3 : gravité et rebond
+scene("d-chute", (s) => {
+  const g = R("ch-g"), reb = R("ch-r");
+  const b = { x: 60, y: 60, vx: 180, vy: 0, r: 14 }, traces = [];
+  s.clic = (x, y) => { b.x = x; b.y = y; b.vx = hasard(-250, 250); b.vy = -350; traces.length = 0; };
+  return (dt) => {
+    const { c, W, H } = s;
+    b.vy += g() * dt;
+    b.x += b.vx * dt; b.y += b.vy * dt;
+    if (b.y > H - b.r) { b.y = H - b.r; b.vy = -b.vy * reb(); b.vx *= Math.exp(-3 * dt); if (Math.abs(b.vy) < 20) b.vy = 0; }
+    if (b.x < b.r) { b.x = b.r; b.vx = -b.vx; }
+    if (b.x > W - b.r) { b.x = W - b.r; b.vx = -b.vx; }
+    traces.push(b.x, b.y); if (traces.length > 120) traces.splice(0, 2);
+    for (let i = 0; i < traces.length; i += 2) { c.globalAlpha = (i / traces.length) * 0.5; rond(c, traces[i], traces[i + 1], 3, K.acc); }
+    c.globalAlpha = 1;
+    rond(c, b.x, b.y, b.r, K.acc);
+    fleche(c, b.x, b.y, b.x + b.vx * 0.15, b.y + b.vy * 0.15, K.rouge, 2.5);
+    ecrire(c, `vx = ${Math.round(b.vx)}   vy = ${Math.round(b.vy)} px/s`, 12, 22);
+    ecrire(c, "Clique pour relancer la balle", 12, 42, K.doux);
+  };
+});
+
+// ---- chapitre 4 : vecteurs
+scene("d-vec", (s) => {
+  const ch = { x: -1, y: -1 };
+  return (dt) => {
+    const { c, W, H } = s, a = { x: W * 0.18, y: H * 0.78 };
+    const m = s.souris.dedans ? s.souris : { x: W * 0.72, y: H * 0.32 + Math.sin(s.t) * H * 0.15 };
+    if (ch.x < 0) { ch.x = a.x; ch.y = a.y; }
+    const dx = m.x - a.x, dy = m.y - a.y, L = Math.hypot(dx, dy);
+    trait(c, a.x, a.y, m.x, a.y, K.rouge, 2, [5, 4]);
+    trait(c, m.x, a.y, m.x, m.y, K.vert, 2, [5, 4]);
+    fleche(c, a.x, a.y, m.x, m.y, K.acc, 3);
+    rond(c, a.x, a.y, 5, K.ink);
+    ecrire(c, `dx = ${Math.round(dx)}`, (a.x + m.x) / 2, a.y + 20, K.rouge, "center");
+    ecrire(c, `dy = ${Math.round(dy)}`, Math.min(m.x + 8, W - 90), (a.y + m.y) / 2, K.vert);
+    ecrire(c, `longueur = √(dx² + dy²) = ${Math.round(L)}`, 12, 22);
+    if (L > 0) ecrire(c, `direction = (${(dx / L).toFixed(2)}, ${(dy / L).toFixed(2)})`, 12, 42);
+    const ex = m.x - ch.x, ey = m.y - ch.y, d = Math.hypot(ex, ey), pas = 160 * dt;
+    if (d > pas) { ch.x += (ex / d) * pas; ch.y += (ey / d) * pas; } else { ch.x = m.x; ch.y = m.y; }
+    rond(c, ch.x, ch.y, 8, K.or);
+  };
+});
+
+// ---- chapitre 5 : cercle trigonométrique et atan2
+scene("d-trig", (s) => {
+  const sl = document.getElementById("tr-a"), out = document.getElementById("tr-a-o"), auto = document.getElementById("tr-auto");
+  let deg = 30;
+  if (reduit) auto.checked = false;
+  sl.addEventListener("input", () => { deg = +sl.value; auto.checked = false; });
+  return (dt) => {
+    if (auto.checked) { deg = (deg + 40 * dt) % 360; sl.value = Math.round(deg) % 360; }
+    out.textContent = Math.round(deg) + "°";
+    const { c, W, H } = s;
+    const r = Math.min((H - 95) / 2, W * 0.28), cx = r + 24, cy = 78 + r;
+    const a = (deg * Math.PI) / 180, px = cx + Math.cos(a) * r, py = cy + Math.sin(a) * r;
+    trait(c, cx - r - 12, cy, cx + r + 12, cy, K.bord, 1); trait(c, cx, cy - r - 12, cx, cy + r + 12, K.bord, 1);
+    c.strokeStyle = K.doux; c.lineWidth = 1.5; c.beginPath(); c.arc(cx, cy, r, 0, TAU); c.stroke();
+    c.strokeStyle = K.acc; c.lineWidth = 3; c.beginPath(); c.arc(cx, cy, 22, 0, a); c.stroke();
+    trait(c, cx, cy, px, py, K.ink, 2);
+    trait(c, cx, cy, px, cy, K.rouge, 4);
+    trait(c, px, cy, px, py, K.vert, 4);
+    rond(c, px, py, 7, K.acc);
+    ecrire(c, `a = ${Math.round(deg)}° = ${a.toFixed(2)} rad`, 12, 20);
+    ecrire(c, `cos(a) = ${Math.cos(a).toFixed(2)}`, 12, 40, K.rouge);
+    ecrire(c, `sin(a) = ${Math.sin(a).toFixed(2)}`, 12, 60, K.vert);
+    const ax = cx + r + (W - cx - r) / 2, ay = cy;
+    const cible = s.souris.dedans ? s.souris : { x: ax + Math.cos(s.t * 0.7) * 80, y: ay + Math.sin(s.t * 1.1) * 80 };
+    const b = Math.atan2(cible.y - ay, cible.x - ax);
+    rond(c, ax, ay, 6, K.ink);
+    fleche(c, ax, ay, ax + Math.cos(b) * 50, ay + Math.sin(b) * 50, K.or, 4);
+    rond(c, cible.x, cible.y, 4, K.or);
+    ecrire(c, `atan2 = ${Math.round((b * 180) / Math.PI)}°`, ax, ay + 76, K.or, "center");
+  };
+});
+
+// ---- chapitre 6 : onde
+scene("d-onde", (s) => {
+  const A = R("on-a"), F = R("on-f");
+  return () => {
+    const { c, W, H } = s, cy = H / 2 + 8, x0 = 46, defile = 110, a = A(), f = F();
+    trait(c, 0, cy, W, cy, K.bord, 1);
+    trait(c, x0, cy - a, W, cy - a, K.bord, 1, [3, 5]); trait(c, x0, cy + a, W, cy + a, K.bord, 1, [3, 5]);
+    c.strokeStyle = K.acc; c.lineWidth = 2.5; c.beginPath();
+    for (let x = x0; x <= W; x += 3) {
+      const y = cy + a * Math.sin(TAU * f * (s.t - (x - x0) / defile));
+      if (x === x0) c.moveTo(x, y); else c.lineTo(x, y);
+    }
+    c.stroke();
+    rond(c, x0, cy + a * Math.sin(TAU * f * s.t), 10, K.rouge);
+    ecrire(c, `y = centre + ${a} × sin(2π × ${f} × t)`, 12, 20);
+    ecrire(c, `un aller-retour toutes les ${(1 / f).toFixed(2)} s`, 12, H - 10, K.doux);
+  };
+});
+
+// ---- chapitre 7 : suivi exponentiel
+scene("d-suivi", (s) => {
+  const k = R("su-k");
+  const p = { x: 80, y: 80 }, traces = [];
+  return (dt) => {
+    const { c, W, H } = s;
+    const cible = s.souris.dedans ? s.souris : { x: W / 2 + Math.cos(s.t * 1.3) * W * 0.32, y: H / 2 + Math.sin(s.t * 2.1) * H * 0.3 };
+    const f = 1 - Math.exp(-k() * dt);
+    p.x += (cible.x - p.x) * f; p.y += (cible.y - p.y) * f;
+    traces.push(p.x, p.y); if (traces.length > 90) traces.splice(0, 2);
+    for (let i = 0; i < traces.length; i += 2) { c.globalAlpha = (i / traces.length) * 0.4; rond(c, traces[i], traces[i + 1], 4, K.acc); }
+    c.globalAlpha = 1;
+    trait(c, cible.x - 10, cible.y, cible.x + 10, cible.y, K.rouge, 2); trait(c, cible.x, cible.y - 10, cible.x, cible.y + 10, K.rouge, 2);
+    rond(c, p.x, p.y, 12, K.acc);
+    ecrire(c, `facteur = 1 − e^(−${k()} × dt) ≈ ${f.toFixed(3)}`, 12, 22);
+  };
+});
+
+// ---- chapitre 8 : easing
+const EASE = {
+  "linéaire": (t) => t,
+  "easeIn (p²)": (t) => t * t,
+  "easeOut": (t) => 1 - (1 - t) * (1 - t),
+  "easeInOut": (t) => (t < 0.5 ? 2 * t * t : 1 - 2 * (1 - t) * (1 - t)),
+  "easeOutBack": (t) => { const c1 = 1.70158, c3 = c1 + 1; return 1 + c3 * Math.pow(t - 1, 3) + c1 * Math.pow(t - 1, 2); },
+  "easeOutElastic": (t) => (t === 0 || t === 1 ? t : Math.pow(2, -10 * t) * Math.sin((t * 10 - 0.75) * (TAU / 3)) + 1),
+  "easeOutBounce": (t) => {
+    const n = 7.5625, d = 2.75;
+    if (t < 1 / d) return n * t * t;
+    if (t < 2 / d) return n * (t -= 1.5 / d) * t + 0.75;
+    if (t < 2.5 / d) return n * (t -= 2.25 / d) * t + 0.9375;
+    return n * (t -= 2.625 / d) * t + 0.984375;
+  },
+};
+scene("d-ease", (s) => {
+  const sel = document.getElementById("ea-f");
+  sel.innerHTML = Object.keys(EASE).map((k) => `<option>${k}</option>`).join("");
+  sel.value = "easeOut";
+  return () => {
+    const { c, W, H } = s, ease = EASE[sel.value];
+    const p = Math.min((s.t % 2.4) / 1.5, 1), e = ease(p);
+    const etroit = W < 520;
+    const g = etroit ? Math.min(H * 0.42, W - 80) : Math.min(H - 80, W * 0.38);
+    const gx = 40, gy = etroit ? 24 : (H - g) / 2;
+    c.strokeStyle = K.bord; c.lineWidth = 1; c.strokeRect(gx, gy, g, g);
+    c.strokeStyle = K.acc; c.lineWidth = 2.5; c.beginPath();
+    for (let i = 0; i <= 80; i++) { const t = i / 80, x = gx + t * g, y = gy + g - ease(t) * g; if (i === 0) c.moveTo(x, y); else c.lineTo(x, y); }
+    c.stroke();
+    rond(c, gx + p * g, gy + g - e * g, 6, K.rouge);
+    ecrire(c, "p", gx + g, gy + g + 16, K.doux, "right");
+    ecrire(c, "ease(p)", gx, gy - 8, K.doux);
+    const x0 = etroit ? 30 : gx + g + 50, x1 = W - 30;
+    const y1 = etroit ? gy + g + 52 : H / 2 - 22, y2 = y1 + 44;
+    trait(c, x0, y1, x1, y1, K.bord, 1); trait(c, x0, y2, x1, y2, K.bord, 1);
+    rond(c, x0 + (x1 - x0) * e, y1, 13, K.acc);
+    c.globalAlpha = 0.5; rond(c, x0 + (x1 - x0) * p, y2, 10, K.doux); c.globalAlpha = 1;
+  };
+});
+
+// ---- chapitre 9 : ressort
+function ressort(c, x1, y1, x2, y2) {
+  const dx = x2 - x1, dy = y2 - y1, L = Math.hypot(dx, dy) || 1, nx = -dy / L, ny = dx / L, n = 14;
+  c.strokeStyle = K.doux; c.lineWidth = 2; c.beginPath(); c.moveTo(x1, y1);
+  for (let i = 1; i < n; i++) { const t = i / n, o = (i % 2 ? 1 : -1) * 9; c.lineTo(x1 + dx * t + nx * o, y1 + dy * t + ny * o); }
+  c.lineTo(x2, y2); c.stroke();
+}
+scene("d-ressort", (s) => {
+  const k = R("re-k"), amort = R("re-c");
+  const m = { x: -1, y: -1, vx: 0, vy: 0 };
+  document.getElementById("re-p").addEventListener("click", () => { m.vx += hasard(-800, 800); m.vy -= hasard(600, 1200); });
+  return (dt) => {
+    const { c, W, H } = s;
+    const ancre = s.souris.dedans ? s.souris : { x: W / 2, y: H * 0.3 };
+    const ex = ancre.x, ey = ancre.y + 80;
+    if (m.x < 0) { m.x = ex; m.y = ey; }
+    const ax = k() * (ex - m.x) - amort() * m.vx, ay = k() * (ey - m.y) - amort() * m.vy;
+    m.vx += ax * dt; m.vy += ay * dt;
+    m.x += m.vx * dt; m.y += m.vy * dt;
+    ressort(c, ancre.x, ancre.y, m.x, m.y);
+    rond(c, ancre.x, ancre.y, 5, K.ink);
+    rond(c, m.x, m.y, 16, K.acc);
+    ecrire(c, `a = ${k()} × (repos − x) − ${amort()} × v`, 12, 22);
+    ecrire(c, `amortissement critique : c = 2√k ≈ ${(2 * Math.sqrt(k())).toFixed(1)}`, 12, 42, K.doux);
+  };
+});
+
+// ---- chapitre 10 : particules
+scene("d-part", (s) => {
+  const fontaine = document.getElementById("pa-f");
+  if (reduit) fontaine.checked = false;
+  const parts = [];
+  const emettre = (x, y, n, jet) => {
+    for (let i = 0; i < n; i++) {
+      const a = jet ? -Math.PI / 2 + hasard(-0.3, 0.3) : hasard(0, TAU), v = jet ? hasard(240, 360) : hasard(60, 260);
+      parts.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, vie: 1, duree: hasard(0.8, 1.6), teinte: hasard(0, 360) });
+    }
+  };
+  s.clic = (x, y) => emettre(x, y, 80, false);
+  let reste = 0;
+  return (dt) => {
+    const { c, W, H } = s;
+    if (fontaine.checked) { reste += 90 * dt; while (reste >= 1) { reste -= 1; emettre(W / 2, H - 8, 1, true); } }
+    for (let i = parts.length - 1; i >= 0; i--) {
+      const p = parts[i];
+      p.vy += 420 * dt; p.x += p.vx * dt; p.y += p.vy * dt; p.vie -= dt / p.duree;
+      if (p.vie <= 0) { parts.splice(i, 1); continue; }
+      c.globalAlpha = p.vie; rond(c, p.x, p.y, 1 + 2.5 * p.vie, `hsl(${p.teinte}, 85%, 55%)`);
+    }
+    c.globalAlpha = 1;
+    ecrire(c, `${parts.length} particules`, 12, 22);
+    ecrire(c, "Clique pour une explosion", 12, 42, K.doux);
+  };
+});
+
+// ---- chapitre 11 : Bézier
+scene("d-bez", (s) => {
+  const P = [{ x: 0.08, y: 0.82 }, { x: 0.25, y: 0.12 }, { x: 0.72, y: 0.1 }, { x: 0.92, y: 0.78 }];
+  const sl = document.getElementById("be-t"), out = document.getElementById("be-t-o"), auto = document.getElementById("be-auto");
+  if (reduit) auto.checked = false;
+  let t = 0.5, prise = -1;
+  sl.addEventListener("input", () => { t = +sl.value; auto.checked = false; });
+  const lerp = (a, b, t) => ({ x: a.x + (b.x - a.x) * t, y: a.y + (b.y - a.y) * t });
+  s.clic = (x, y, e) => {
+    prise = P.findIndex((p) => Math.hypot(p.x * s.W - x, p.y * s.H - y) < 26);
+    if (prise >= 0) s.cv.setPointerCapture(e.pointerId);
+  };
+  s.cv.addEventListener("pointermove", () => {
+    if (prise < 0) return;
+    P[prise].x = Math.min(Math.max(s.souris.x / s.W, 0.03), 0.97);
+    P[prise].y = Math.min(Math.max(s.souris.y / s.H, 0.05), 0.95);
+  });
+  const lacher = () => { prise = -1; };
+  s.cv.addEventListener("pointerup", lacher);
+  s.cv.addEventListener("pointercancel", lacher);
+  return () => {
+    if (auto.checked) { t = 0.5 - 0.5 * Math.cos(s.t * 0.9); sl.value = t.toFixed(2); }
+    out.textContent = t.toFixed(2);
+    const { c, W, H } = s;
+    const [p0, p1, p2, p3] = P.map((p) => ({ x: p.x * W, y: p.y * H }));
+    trait(c, p0.x, p0.y, p1.x, p1.y, K.doux, 1.5, [5, 5]); trait(c, p1.x, p1.y, p2.x, p2.y, K.doux, 1.5, [5, 5]); trait(c, p2.x, p2.y, p3.x, p3.y, K.doux, 1.5, [5, 5]);
+    c.strokeStyle = K.acc; c.lineWidth = 3; c.beginPath(); c.moveTo(p0.x, p0.y); c.bezierCurveTo(p1.x, p1.y, p2.x, p2.y, p3.x, p3.y); c.stroke();
+    const a = lerp(p0, p1, t), b = lerp(p1, p2, t), d = lerp(p2, p3, t), e = lerp(a, b, t), f = lerp(b, d, t), fin = lerp(e, f, t);
+    trait(c, a.x, a.y, b.x, b.y, K.vert, 2); trait(c, b.x, b.y, d.x, d.y, K.vert, 2);
+    trait(c, e.x, e.y, f.x, f.y, K.rouge, 2);
+    for (const q of [a, b, d]) rond(c, q.x, q.y, 4, K.vert);
+    for (const q of [e, f]) rond(c, q.x, q.y, 4, K.rouge);
+    rond(c, fin.x, fin.y, 8, K.ink);
+    [p0, p1, p2, p3].forEach((q, i) => { rond(c, q.x, q.y, 10, K.or); ecrire(c, `P${i}`, q.x, q.y - 16, K.ink, "center"); });
+    ecrire(c, "Fais glisser les points", 12, H - 10, K.doux);
+  };
+});
+
+}
+</script>
+</body>
+</html>

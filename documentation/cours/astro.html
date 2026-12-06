@@ -1,0 +1,406 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cours d&#x27;Astro</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@600;800&family=Source+Sans+3:wght@400;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday : un cours qu'on suit seul, à son rythme, sans rien savoir au départ
+   IDEA un cahier de cours d'école d'ingé : chapitres numérotés, encadrés « à retenir », exercices corrigés
+   PICTURE la figure en tête de chaque cours montre le mécanisme du sujet (requête, DOM, build, mouvement)
+   COLOUR fond papier ou nuit, encre presque noire, une couleur par cours (celle du langage), vert/rouge pour les réponses
+   TYPE Outfit (titres) + Source Sans 3 (lecture longue) + JetBrains Mono (code)
+   LAYOUT sommaire en haut, figure pleine largeur, une colonne de lecture de 860px, quiz puis challenge */
+:root{color-scheme:light dark;--bg:light-dark(#f7f6f2,#0b0d14);--bg2:light-dark(color-mix(in srgb,#c2410c 7%,#f7f6f2),color-mix(in srgb,#ff8a4c 7%,#0b0d14));--ink:light-dark(#16181f,#e6e9f2);--doux:light-dark(#575d6e,#9aa3b8);--acc:light-dark(#c2410c,#ff8a4c);--or:light-dark(#8a5a00,#ffcc4d);--rouge:light-dark(#c0263a,#ff6b78);--vert:light-dark(#18794e,#4ade80);--bord:light-dark(#d9d6cc,#262b3b);--code:#11141d;--codeink:#e3e8f4}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:20px}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 17px/1.65 "Source Sans 3","Segoe UI",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Outfit,"Segoe UI",sans-serif;font-weight:800;line-height:1.08;letter-spacing:-.02em;text-wrap:balance;margin:0 0 .5em}
+h3{font-size:21px;margin-top:1.4em}
+a{color:var(--acc)}
+code{font:400 .86em/1.5 "JetBrains Mono",Consolas,monospace;overflow-wrap:anywhere;background:color-mix(in srgb,var(--acc) 13%,transparent);padding:.05em .3em;border-radius:4px}
+pre{overflow-x:auto;background:var(--code);color:var(--codeink);padding:16px 18px;border-radius:8px;font:400 14px/1.6 "JetBrains Mono",Consolas,monospace;margin:14px 0;tab-size:2}
+pre code{background:none;padding:0;font-size:inherit;overflow-wrap:normal}
+.band{padding:clamp(28px,4vw,56px) max(5vw,16px)}
+.col{max-width:860px;margin:0 auto}
+button,select,input,textarea{font:inherit}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.tete{background:var(--bg2);border-bottom:1px solid var(--bord)}
+.tete .col{max-width:1180px}
+.retour{display:inline-flex;align-items:center;min-height:44px;font-weight:600;text-decoration:none;margin-bottom:6px}
+.tete h1{font-size:clamp(34px,5.4vw,54px)}
+.tete h1 span{color:var(--acc)}
+.tete .intro{max-width:70ch;margin:0 0 10px}
+.prereq{color:var(--doux);font-size:16px;margin:0 0 18px;max-width:70ch}
+.sommaire{display:flex;flex-wrap:wrap;gap:8px;margin:0;padding:0;list-style:none}
+.sommaire a{display:inline-flex;align-items:center;gap:8px;min-height:40px;padding:6px 12px;border:1px solid var(--bord);border-radius:20px;color:var(--ink);text-decoration:none;font-weight:600;background:var(--bg);font-size:16px}
+.sommaire a:hover{border-color:var(--acc)}
+.sommaire a.fait::before{content:"✓";color:var(--vert);font-weight:700}
+.barre{height:6px;background:color-mix(in srgb,var(--acc) 18%,transparent);border-radius:3px;margin:18px 0 0;overflow:hidden}
+.barre i{display:block;height:100%;width:0;background:var(--acc);transition:width .4s}
+.barre-txt{font-size:15px;color:var(--doux);margin-top:6px}
+@media(max-width:600px){.sommaire{flex-wrap:nowrap;overflow-x:auto;padding-bottom:6px}.sommaire li{flex:none}}
+</style>
+<header class="band tete">
+  <div class="col">
+    <a class="retour" href="index.html">← Tous les cours</a>
+    <h1>Apprendre <span>Astro</span> depuis zéro</h1>
+    <p class="intro">Astro est un outil pour construire des sites rapides : tu écris des composants, Astro les assemble et produit des pages HTML toutes prêtes, avec zéro JavaScript envoyé au navigateur par défaut. C'est exactement l'idée du build.php de ton portfolio, en beaucoup plus pratique. En onze chapitres, tu vas créer des pages, des composants, des mises en page, des pages générées à partir de données, puis mettre ton site en ligne.</p>
+    <p class="prereq">Ce qu'il faut avant de commencer : les bases du HTML et du CSS, et les bases de JavaScript (variables, tableaux, objets, map, fonctions fléchées : le cours de JavaScript suffit). Il faut aussi Node.js installé (chapitre 2) et un terminal.</p>
+    <ul class="sommaire" id="sommaire"></ul>
+    <div class="barre"><i id="barre"></i></div>
+    <div class="barre-txt" id="barre-txt"></div>
+  </div>
+</header>
+
+
+<style>
+.build{background:var(--code);color:var(--codeink)}
+.build .col{max-width:1180px}
+.build h2{color:#fff;font-size:clamp(24px,3vw,32px)}
+.build p{color:#aeb6cc;max-width:72ch}
+.chaine{display:grid;grid-template-columns:minmax(0,1.1fr) auto minmax(0,.8fr) auto minmax(0,1.1fr);gap:12px;align-items:center;margin-top:18px}
+.arbo{border:1px solid #33384d;border-radius:10px;padding:14px;background:#151a28;font:13px/1.7 "JetBrains Mono",monospace;color:#d9def0}
+.arbo b{display:block;font:700 17px Outfit,sans-serif;color:#fff;margin-bottom:6px}
+.arbo .d{color:#ff8a4c}
+.arbo .f{color:#9fe3ff}
+.moteur{display:grid;place-items:center;text-align:center;border-radius:50%;aspect-ratio:1;background:radial-gradient(circle at 35% 30%,#ffb38a,#ff5d01 55%,#8c2f00);color:#16181f;font:800 18px Outfit,sans-serif;padding:16px;box-shadow:0 0 40px -6px #ff5d01}
+.moteur small{display:block;font:600 13px "JetBrains Mono",monospace}
+.fl{color:#ff8a4c;font:700 26px Outfit,sans-serif;text-align:center}
+.poids{margin-top:16px;display:flex;flex-wrap:wrap;gap:10px}
+.poids span{border:1px solid #33384d;border-radius:20px;padding:4px 12px;font-size:15px;color:#d9def0}
+.poids b{color:#ff8a4c}
+@media(max-width:860px){.chaine{grid-template-columns:1fr}.fl{transform:rotate(90deg)}.moteur{width:140px;margin:auto}}
+</style>
+<section class="band build" aria-label="Ce que fait Astro">
+  <div class="col">
+    <h2>Ce que fait Astro, en une image</h2>
+    <p>Tu écris des fichiers <code>.astro</code> (du HTML avec un peu de JavaScript en haut). La commande <code>npm run build</code> les exécute une fois sur ton ordinateur et produit un dossier <code>dist/</code> de pages HTML ordinaires, prêtes à être mises en ligne n'importe où.</p>
+    <div class="chaine">
+      <div class="arbo"><b>Ce que tu écris</b>
+<span class="d">src/</span><br>
+&nbsp;&nbsp;<span class="d">pages/</span><br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="f">index.astro</span><br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="d">projets/</span><span class="f">[id].astro</span><br>
+&nbsp;&nbsp;<span class="d">components/</span><span class="f">Carte.astro</span><br>
+&nbsp;&nbsp;<span class="d">layouts/</span><span class="f">Base.astro</span><br>
+&nbsp;&nbsp;<span class="d">data/</span><span class="f">projets.js</span></div>
+      <div class="fl">→</div>
+      <div class="moteur">astro build<small>exécute le code<br>une seule fois</small></div>
+      <div class="fl">→</div>
+      <div class="arbo"><b>Ce qui est mis en ligne</b>
+<span class="d">dist/</span><br>
+&nbsp;&nbsp;<span class="f">index.html</span><br>
+&nbsp;&nbsp;<span class="d">projets/</span><br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="d">latice/</span><span class="f">index.html</span><br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="d">motrilem/</span><span class="f">index.html</span><br>
+&nbsp;&nbsp;<span class="d">_astro/</span><span class="f">styles.css</span></div>
+    </div>
+    <div class="poids"><span>JavaScript envoyé par défaut : <b>0 Ko</b></span><span>Une page par projet, <b>générée</b> à partir d'une liste</span><span>Hébergeable sur <b>Netlify, GitHub Pages…</b></span></div>
+  </div>
+</section>
+
+
+<style>
+.chap{border-bottom:1px solid var(--bord)}
+.chap:nth-of-type(even){background:var(--bg2)}
+.chap h2{font-size:clamp(27px,3.6vw,40px)}
+.num{display:block;font:700 15px "Source Sans 3",sans-serif;color:var(--acc);margin-bottom:4px}
+.but{color:var(--doux);font-size:17px;margin:0 0 18px}
+.retenir{border-left:4px solid var(--or);padding:10px 16px;margin:20px 0;background:color-mix(in srgb,var(--or) 9%,transparent);border-radius:0 8px 8px 0}
+.retenir b:first-child{color:var(--or)}
+.attention{border-left:4px solid var(--rouge);padding:10px 16px;margin:20px 0;background:color-mix(in srgb,var(--rouge) 8%,transparent);border-radius:0 8px 8px 0}
+.essaie{border:1px dashed var(--acc);padding:10px 16px;margin:20px 0;border-radius:8px}
+.essaie b:first-child{color:var(--acc)}
+.check{margin-top:24px;padding:16px 18px;border:1px solid var(--bord);border-radius:10px;background:var(--bg)}
+.check>p{margin:0 0 10px;font-weight:700}
+.choix{display:grid;gap:8px}
+.choix button{display:block;width:100%;text-align:left;min-height:44px;padding:10px 14px;border:1px solid var(--bord);border-radius:8px;background:transparent;color:var(--ink);cursor:pointer;line-height:1.35}
+.choix button:hover:not(:disabled){border-color:var(--acc)}
+.choix button.bon{border-color:var(--vert);background:color-mix(in srgb,var(--vert) 14%,transparent)}
+.choix button.faux{border-color:var(--rouge);background:color-mix(in srgb,var(--rouge) 12%,transparent)}
+.explic{margin:10px 0 0;font-size:16px;color:var(--doux)}
+.explic b{color:var(--ink)}
+.tab{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:16px;margin:12px 0}
+th,td{padding:8px 10px;border-bottom:1px solid var(--bord);text-align:left;vertical-align:top}
+th{font-size:14px;color:var(--doux);font-weight:700}
+.fig{position:relative;min-height:300px;border:1px solid var(--bord);border-radius:10px;background:var(--bg);margin:14px 0;overflow:hidden}
+.fig>canvas,.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.ctrl{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;margin:6px 0 4px;font-size:16px}
+.ctrl label{display:flex;align-items:center;gap:8px;min-height:44px}
+.ctrl input[type=range]{width:150px;accent-color:var(--acc)}
+.ctrl input[type=checkbox]{width:20px;height:20px;accent-color:var(--acc)}
+.ctrl output{font:600 15px "JetBrains Mono",monospace;min-width:4ch}
+.legende{font-size:15px;color:var(--doux);margin:4px 0 0}
+@media(max-width:600px){table{font-size:14px}th,td{padding:6px 5px}}
+</style>
+<main id="chapitres"></main>
+
+<style>
+.quiz{background:var(--bg2)}
+.quiz h2,.defi h2{font-size:clamp(30px,4.4vw,44px)}
+.q{margin:18px 0;padding:18px;border:1px solid var(--bord);border-radius:10px;background:var(--bg)}
+.q .enonce{font-weight:700;margin:0 0 10px}
+.score{display:flex;flex-wrap:wrap;align-items:center;gap:14px;margin:20px 0 0;padding:16px 18px;border-radius:10px;border:1px solid var(--bord);background:var(--bg)}
+.score strong{font:800 clamp(30px,5vw,44px) Outfit,sans-serif;color:var(--acc)}
+.btn{min-height:44px;padding:8px 18px;border-radius:8px;border:1px solid var(--acc);background:transparent;color:var(--ink);font-weight:700;cursor:pointer}
+</style>
+<section class="band quiz" id="quiz">
+  <div class="col">
+    <span class="num">Épreuve finale</span>
+    <h2>Le quiz</h2>
+    <p class="but">16 questions sur tout le cours. Une seule tentative par question, l'explication s'affiche tout de suite. Vise 12 bonnes réponses ou plus avant d'attaquer le challenge.</p>
+    <div id="questions"></div>
+    <div class="score"><span>Score</span><strong id="score">0 / 16</strong><span id="verdict" style="flex:1 1 220px;color:var(--doux)"></span><button class="btn" id="refaire" type="button">Recommencer le quiz</button></div>
+  </div>
+</section>
+
+<style>
+.etapes{counter-reset:e;list-style:none;padding:0;margin:16px 0}
+.etapes>li{counter-increment:e;position:relative;padding:14px 16px 14px 58px;margin:10px 0;border:1px solid var(--bord);border-radius:10px;background:var(--bg2)}
+.etapes>li::before{content:counter(e);position:absolute;left:16px;top:14px;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:var(--acc);color:#16181f;font-weight:700}
+.etapes label{display:flex;gap:10px;align-items:flex-start;cursor:pointer}
+.etapes input{width:20px;height:20px;margin-top:4px;flex:none;accent-color:var(--vert)}
+details{margin:10px 0;border:1px solid var(--bord);border-radius:8px;padding:0 14px;background:var(--bg)}
+summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:700;color:var(--acc)}
+details[open]{padding-bottom:12px}
+.fichier{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:16px 0 -6px;font:600 15px "JetBrains Mono",monospace}
+.copier{min-height:36px;padding:4px 12px;border-radius:6px;border:1px solid var(--bord);background:var(--bg);color:var(--ink);cursor:pointer;font:600 14px "Source Sans 3",sans-serif}
+.bonus{border:1px dashed var(--or);border-radius:10px;padding:14px 18px;margin-top:22px}
+.bonus h3{color:var(--or);margin-top:0}
+footer{padding:28px max(5vw,16px);color:var(--doux);font-size:15px;text-align:center}
+</style>
+<section class="band defi" id="challenge">
+  <div class="col">
+    <span class="num">Challenge</span>
+    <h2>Refais ton portfolio en Astro</h2>
+    <div class="but"><p>Avec uniquement ce cours, crée une version Astro de ton portfolio : un layout commun, une page d'accueil qui liste tes projets à partir d'un fichier de données, un filtre par technologie qui marche dans le navigateur, et une page générée automatiquement pour chaque projet. Coche chaque étape quand elle marche.</p></div>
+    <ol class="etapes" id="etapes"><li><label><input type="checkbox" data-e="0"><span><b>Le projet.</b> Crée un projet avec <code>npm create astro@latest</code> (modèle minimal), lance <code>npm run dev</code> et ouvre la page dans le navigateur. Modifie le titre de <code>src/pages/index.astro</code> et vérifie que la page se met à jour toute seule. (Chapitre 2)</span></label></li><li><label><input type="checkbox" data-e="1"><span><b>Le layout.</b> Crée <code>src/layouts/Base.astro</code> avec une prop <code>titre</code> (utilisée dans <code>&lt;title&gt;</code>), un en-tête avec ton nom et un lien Accueil, un <code>&lt;slot /&gt;</code> dans <code>&lt;main&gt;</code>, un pied de page avec l'année, et un style global (fond, police). (Chapitre 6)</span></label></li><li><label><input type="checkbox" data-e="2"><span><b>Les données.</b> Crée <code>src/data/projets.js</code> qui exporte un tableau d'au moins 4 projets <code>{ id, titre, annee, techs, resume }</code>. (Chapitre 7)</span></label></li><li><label><input type="checkbox" data-e="3"><span><b>La carte.</b> Crée <code>src/components/CarteProjet.astro</code> : elle reçoit <code>projet</code> en prop, affiche le titre (lien vers <code>/projets/&lt;id&gt;/</code>), l'année, les technologies et le résumé, avec un style scopé. Elle porte l'attribut <code>data-techs</code> avec ses technologies séparées par des virgules. (Chapitres 5 et 8)</span></label></li><li><label><input type="checkbox" data-e="4"><span><b>L'accueil.</b> <code>src/pages/index.astro</code> utilise le layout, affiche « N projets », et une carte par projet triée du plus récent au plus ancien. (Chapitre 7)</span></label></li><li><label><input type="checkbox" data-e="5"><span><b>Le filtre.</b> Au-dessus des cartes, un bouton « Tous » puis un bouton par technologie (liste construite au build, sans doublon). Un <code>&lt;script&gt;</code> cache les cartes qui n'ont pas la techno cliquée et met en valeur le bouton actif. (Chapitres 7 et 8)</span></label></li><li><label><input type="checkbox" data-e="6"><span><b>Une page par projet.</b> Crée <code>src/pages/projets/[id].astro</code> avec <code>getStaticPaths</code> : chaque projet a sa page avec son titre, ses infos et un lien de retour. Vérification : <code>/projets/nimporte/</code> affiche la page 404. (Chapitre 9)</span></label></li><li><label><input type="checkbox" data-e="7"><span><b>La version finale.</b> Lance <code>npm run build</code> : vérifie que <code>dist/projets/&lt;id&gt;/index.html</code> existe pour chaque projet, puis <code>npm run preview</code> et teste tout le site. (Chapitre 11)</span></label></li></ol>
+    <details><summary>Indice : la liste des technologies sans doublon</summary><pre><code>---
+const techs = [...new Set(projets.flatMap((p) =&gt; p.techs))].sort();
+---</code></pre><p><code>flatMap</code> met toutes les listes de technologies bout à bout, et un <code>Set</code> ne garde chaque valeur qu'une fois. <code>[...set]</code> le retransforme en tableau.</p></details><details><summary>Indice : trier sans modifier le tableau d&#x27;origine</summary><pre><code>const tries = [...projets].sort((a, b) =&gt; b.annee - a.annee);</code></pre></details><details><summary>Indice : le script du filtre</summary><pre><code>&lt;script&gt;
+  const boutons = document.querySelectorAll(&quot;[data-tech]&quot;);
+  const cartes = document.querySelectorAll(&quot;[data-techs]&quot;);
+  boutons.forEach((bouton) =&gt; {
+    bouton.addEventListener(&quot;click&quot;, () =&gt; {
+      const tech = bouton.dataset.tech;          // &quot;&quot; pour « Tous »
+      cartes.forEach((carte) =&gt; {
+        const liste = carte.dataset.techs.split(&quot;,&quot;);
+        carte.hidden = tech !== &quot;&quot; &amp;&amp; !liste.includes(tech);
+      });
+      boutons.forEach((b) =&gt; b.classList.toggle(&quot;actif&quot;, b === bouton));
+    });
+  });
+&lt;/script&gt;</code></pre><p>Si une carte ne se cache pas : vérifie que son style ne lui donne pas un <code>display</code> (il écraserait l'attribut <code>hidden</code>), ou ajoute <code>[hidden] { display: none !important; }</code> dans le style global.</p></details><details><summary>Indice : « Cannot find module » ou un import qui ne marche pas</summary><p>Les chemins d'import sont <b>relatifs au fichier</b> qui importe. Depuis <code>src/pages/index.astro</code> : <code>../layouts/Base.astro</code>. Depuis <code>src/pages/projets/[id].astro</code> : <code>../../layouts/Base.astro</code> (un dossier de plus).</p></details>
+    <details><summary>Solution complète (ne l'ouvre qu'après avoir vraiment essayé)</summary><p class="fichier">src/data/projets.js <button class="copier" type="button" data-copier="sol0">Copier</button></p><pre id="sol0"><code>export const projets = [
+  { id: &quot;latice&quot;, titre: &quot;Latice&quot;, annee: 2025, techs: [&quot;Java&quot;, &quot;JavaFX&quot;, &quot;Git&quot;], resume: &quot;Jeu de plateau réalisé en équipe, avec une IA et une interface JavaFX.&quot; },
+  { id: &quot;lacosina&quot;, titre: &quot;La Cosina&quot;, annee: 2026, techs: [&quot;PHP&quot;, &quot;MySQL&quot;, &quot;JavaScript&quot;], resume: &quot;Site de recettes en MVC : comptes, favoris, modération.&quot; },
+  { id: &quot;motrilem&quot;, titre: &quot;Motrilem&quot;, annee: 2026, techs: [&quot;Godot&quot;, &quot;GDScript&quot;], resume: &quot;Jeu d&#x27;action en pixel art.&quot; },
+  { id: &quot;questionnaires&quot;, titre: &quot;Questionnaires IUT&quot;, annee: 2026, techs: [&quot;PHP&quot;, &quot;MySQL&quot;, &quot;JavaScript&quot;], resume: &quot;Application de questionnaires pour remplacer les formulaires papier.&quot; },
+];</code></pre><p class="fichier">src/layouts/Base.astro <button class="copier" type="button" data-copier="sol1">Copier</button></p><pre id="sol1"><code>---
+const { titre } = Astro.props;
+---
+&lt;!doctype html&gt;
+&lt;html lang=&quot;fr&quot;&gt;
+  &lt;head&gt;
+    &lt;meta charset=&quot;utf-8&quot; /&gt;
+    &lt;meta name=&quot;viewport&quot; content=&quot;width=device-width, initial-scale=1&quot; /&gt;
+    &lt;title&gt;{titre} · Evan Arranga&lt;/title&gt;
+  &lt;/head&gt;
+  &lt;body&gt;
+    &lt;header&gt;
+      &lt;a class=&quot;nom&quot; href=&quot;/&quot;&gt;Evan Arranga&lt;/a&gt;
+      &lt;nav&gt;&lt;a href=&quot;/&quot;&gt;Accueil&lt;/a&gt;&lt;/nav&gt;
+    &lt;/header&gt;
+    &lt;main&gt;
+      &lt;slot /&gt;
+    &lt;/main&gt;
+    &lt;footer&gt;© {new Date().getFullYear()} Evan Arranga&lt;/footer&gt;
+  &lt;/body&gt;
+&lt;/html&gt;
+
+&lt;style is:global&gt;
+  body { margin: 0; font-family: system-ui, sans-serif; background: #0d1020; color: #e6e9f2; }
+  a { color: #8fd8ff; }
+  main { max-width: 960px; margin: 0 auto; padding: 24px 16px; }
+  [hidden] { display: none !important; }
+&lt;/style&gt;
+
+&lt;style&gt;
+  header { display: flex; justify-content: space-between; align-items: center; padding: 16px; border-bottom: 1px solid #262b3b; }
+  .nom { font-weight: 800; text-decoration: none; color: #fff; }
+  footer { text-align: center; padding: 24px; color: #9aa3b8; }
+&lt;/style&gt;</code></pre><p class="fichier">src/components/CarteProjet.astro <button class="copier" type="button" data-copier="sol2">Copier</button></p><pre id="sol2"><code>---
+const { projet } = Astro.props;
+---
+&lt;article class=&quot;carte&quot; data-techs={projet.techs.join(&quot;,&quot;)}&gt;
+  &lt;h2&gt;&lt;a href={`/projets/${projet.id}/`}&gt;{projet.titre}&lt;/a&gt;&lt;/h2&gt;
+  &lt;p class=&quot;meta&quot;&gt;{projet.annee} · {projet.techs.join(&quot;, &quot;)}&lt;/p&gt;
+  &lt;p&gt;{projet.resume}&lt;/p&gt;
+&lt;/article&gt;
+
+&lt;style&gt;
+  .carte { padding: 16px; border: 1px solid #262b3b; border-radius: 10px; background: #151a2b; }
+  h2 { margin: 0 0 6px; font-size: 20px; }
+  .meta { color: #9aa3b8; font-size: 14px; }
+&lt;/style&gt;</code></pre><p class="fichier">src/pages/index.astro <button class="copier" type="button" data-copier="sol3">Copier</button></p><pre id="sol3"><code>---
+import Base from &quot;../layouts/Base.astro&quot;;
+import CarteProjet from &quot;../components/CarteProjet.astro&quot;;
+import { projets } from &quot;../data/projets.js&quot;;
+
+const tries = [...projets].sort((a, b) =&gt; b.annee - a.annee);
+const techs = [...new Set(projets.flatMap((p) =&gt; p.techs))].sort();
+---
+&lt;Base titre=&quot;Accueil&quot;&gt;
+  &lt;h1&gt;Mes projets&lt;/h1&gt;
+  &lt;p&gt;{projets.length} projets&lt;/p&gt;
+
+  &lt;div class=&quot;filtres&quot;&gt;
+    &lt;button type=&quot;button&quot; data-tech=&quot;&quot; class=&quot;actif&quot;&gt;Tous&lt;/button&gt;
+    {techs.map((t) =&gt; &lt;button type=&quot;button&quot; data-tech={t}&gt;{t}&lt;/button&gt;)}
+  &lt;/div&gt;
+
+  &lt;div class=&quot;grille&quot;&gt;
+    {tries.map((p) =&gt; &lt;CarteProjet projet={p} /&gt;)}
+  &lt;/div&gt;
+&lt;/Base&gt;
+
+&lt;script&gt;
+  const boutons = document.querySelectorAll(&quot;[data-tech]&quot;);
+  const cartes = document.querySelectorAll(&quot;[data-techs]&quot;);
+  boutons.forEach((bouton) =&gt; {
+    bouton.addEventListener(&quot;click&quot;, () =&gt; {
+      const tech = bouton.dataset.tech;
+      cartes.forEach((carte) =&gt; {
+        carte.hidden = tech !== &quot;&quot; &amp;&amp; !carte.dataset.techs.split(&quot;,&quot;).includes(tech);
+      });
+      boutons.forEach((b) =&gt; b.classList.toggle(&quot;actif&quot;, b === bouton));
+    });
+  });
+&lt;/script&gt;
+
+&lt;style&gt;
+  .filtres { display: flex; flex-wrap: wrap; gap: 8px; margin: 16px 0; }
+  button { padding: 8px 14px; border-radius: 20px; border: 1px solid #3a4160; background: none; color: inherit; cursor: pointer; }
+  button.actif { background: #8fd8ff; color: #0d1020; }
+  .grille { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 16px; }
+&lt;/style&gt;</code></pre><p class="fichier">src/pages/projets/[id].astro <button class="copier" type="button" data-copier="sol4">Copier</button></p><pre id="sol4"><code>---
+import Base from &quot;../../layouts/Base.astro&quot;;
+import { projets } from &quot;../../data/projets.js&quot;;
+
+export function getStaticPaths() {
+  return projets.map((projet) =&gt; ({
+    params: { id: projet.id },
+    props: { projet },
+  }));
+}
+
+const { projet } = Astro.props;
+---
+&lt;Base titre={projet.titre}&gt;
+  &lt;a href=&quot;/&quot;&gt;← Tous les projets&lt;/a&gt;
+  &lt;h1&gt;{projet.titre}&lt;/h1&gt;
+  &lt;p&gt;{projet.annee}&lt;/p&gt;
+  &lt;ul&gt;
+    {projet.techs.map((t) =&gt; &lt;li&gt;{t}&lt;/li&gt;)}
+  &lt;/ul&gt;
+  &lt;p&gt;{projet.resume}&lt;/p&gt;
+&lt;/Base&gt;</code></pre></details>
+    <div class="bonus"><h3>Bonus, pour aller plus loin</h3><ul><li><b>Markdown :</b> remplace <code>projets.js</code> par une collection (chapitre 10) : un fichier <code>.md</code> par projet, avec un long texte affiché grâce à <code>&lt;Content /&gt;</code>.</li><li><b>Page 404 :</b> crée <code>src/pages/404.astro</code> avec le layout et un lien de retour.</li><li><b>Mise en ligne :</b> pousse le projet sur GitHub et relie-le à Netlify (chapitre 11) : ton portfolio Astro a sa propre adresse.</li></ul></div>
+  </div>
+</section>
+
+<footer><a href="index.html">← Tous les cours</a> · Ta progression est gardée dans ce navigateur.</footer>
+
+<script>
+{
+const D = {"id": "astro", "chap": [{"id": "a1", "titre": "Qu'est-ce qu'Astro, et pourquoi", "but": "Comprendre le rôle d'Astro et ce qui le différencie de PHP et d'un site écrit à la main.", "html": "\n<p>Quand un site grandit, on recopie sans arrêt les mêmes morceaux : l'en-tête, le menu, la carte d'un projet… Trois solutions :<\/p>\n<div class=\"tab\"><table>\n<thead><tr><th>Méthode<\/th><th>Comment<\/th><th>Limite<\/th><\/tr><\/thead>\n<tbody>\n<tr><td>HTML à la main<\/td><td>on copie-colle<\/td><td>changer le menu = modifier chaque page<\/td><\/tr>\n<tr><td>PHP<\/td><td>le serveur assemble la page <b>à chaque visite<\/b><\/td><td>il faut un serveur PHP ; Netlify et GitHub Pages n'en ont pas<\/td><\/tr>\n<tr><td><b>Astro<\/b><\/td><td>on assemble les pages <b>une seule fois<\/b>, au moment du build<\/td><td>le contenu change seulement quand on reconstruit<\/td><\/tr>\n<\/tbody><\/table><\/div>\n<p>Astro est un <b>générateur de site statique<\/b> : il exécute ton code sur ton ordinateur, produit du HTML pur, et c'est ce HTML qu'on met en ligne. Le site est très rapide (rien à calculer à la visite) et s'héberge gratuitement presque partout.<\/p>\n<h3>Les idées clés<\/h3>\n<ul>\n<li><b>Des composants<\/b> : un fichier <code>.astro<\/code> = un morceau de page réutilisable (un bouton, une carte, un en-tête).<\/li>\n<li><b>Le routage par fichiers<\/b> : un fichier dans <code>src/pages/<\/code> = une page du site.<\/li>\n<li><b>Zéro JavaScript par défaut<\/b> : ton code JavaScript sert à <i>fabriquer<\/i> les pages et ne part pas chez le visiteur. Seul le JavaScript que tu marques explicitement pour le navigateur y va (chapitre 8).<\/li>\n<li><b>Les îles<\/b> : si une partie de la page doit être interactive, seule cette partie charge du JavaScript ; le reste reste du HTML léger.<\/li>\n<\/ul>\n<div class=\"retenir\"><b>À retenir :<\/b> Astro = assembler les pages au build, pas à la visite. Résultat : du HTML statique rapide, avec du JavaScript seulement là où on le demande.<\/div>\n", "q": {"e": "Quand Astro exécute-t-il le code JavaScript écrit en haut d'une page .astro ?", "c": ["À chaque visite, dans le navigateur", "Une seule fois, au moment du build (ou pendant npm run dev)", "Jamais"], "b": 1, "x": "Ce code sert à <b>fabriquer<\/b> le HTML. Il tourne sur ton ordinateur pendant le build, pas chez le visiteur."}}, {"id": "a2", "titre": "Installer et lancer un projet", "but": "Créer un projet Astro, le lancer et comprendre ses dossiers.", "html": "\n<h3>Node.js et npm<\/h3>\n<p>Astro fonctionne avec <b>Node.js<\/b>, un programme qui exécute du JavaScript en dehors du navigateur. Installe la version <b>LTS<\/b> depuis nodejs.org : il faut une version <b>22 ou plus récente, et paire<\/b> (22, 24…). Les versions impaires comme 23 ne sont pas prises en charge. Vérifie dans un terminal :<\/p>\n<pre><code>node -v     # doit afficher v22.x.x ou plus\nnpm -v      # npm est installé avec Node<\/code><\/pre>\n<p><b>npm<\/b> installe les « paquets » (des bibliothèques de code), dont Astro lui-même.<\/p>\n<h3>Créer le projet<\/h3>\n<pre><code>npm create astro@latest<\/code><\/pre>\n<p>L'assistant te pose quelques questions : le nom du dossier (par exemple <code>mon-portfolio<\/code>), un modèle de départ (prends le modèle <b>minimal / vide<\/b> pour apprendre), installer les dépendances (<b>oui<\/b>), créer un dépôt git (comme tu veux). Puis :<\/p>\n<pre><code>cd mon-portfolio\nnpm run dev<\/code><\/pre>\n<p>Ouvre l'adresse affichée, en général <code>http://localhost:4321<\/code>. Chaque fois que tu enregistres un fichier, la page se met à jour toute seule. <code>Ctrl+C<\/code> dans le terminal arrête le serveur.<\/p>\n<h3>Les dossiers du projet<\/h3>\n<div class=\"tab\"><table>\n<thead><tr><th>Chemin<\/th><th>Rôle<\/th><\/tr><\/thead>\n<tbody>\n<tr><td><code>src/pages/<\/code><\/td><td>les pages du site (chapitre 4)<\/td><\/tr>\n<tr><td><code>src/components/<\/code><\/td><td>les composants réutilisables (à créer)<\/td><\/tr>\n<tr><td><code>src/layouts/<\/code><\/td><td>les mises en page communes (à créer)<\/td><\/tr>\n<tr><td><code>public/<\/code><\/td><td>fichiers copiés tels quels : images, favicon, robots.txt<\/td><\/tr>\n<tr><td><code>astro.config.mjs<\/code><\/td><td>la configuration d'Astro<\/td><\/tr>\n<tr><td><code>package.json<\/code><\/td><td>la liste des paquets et des commandes (<code>dev<\/code>, <code>build<\/code>, <code>preview<\/code>)<\/td><\/tr>\n<tr><td><code>node_modules/<\/code><\/td><td>les paquets installés : ne jamais y toucher, ne jamais le mettre sur git<\/td><\/tr>\n<\/tbody><\/table><\/div>\n<p>Pour que VS Code comprenne les fichiers <code>.astro<\/code> (couleurs, autocomplétion), installe l'extension officielle <b>Astro<\/b>.<\/p>\n<div class=\"retenir\"><b>À retenir :<\/b> <code>npm create astro@latest<\/code> pour créer, <code>npm run dev<\/code> pour travailler (localhost:4321), <code>src/pages<\/code> pour les pages, <code>public/<\/code> pour les fichiers bruts.<\/div>\n", "q": {"e": "Tu récupères un projet Astro sur GitHub. Le dossier node_modules n'y est pas. Que faire avant npm run dev ?", "c": ["Le copier depuis un autre projet", "Lancer npm install, qui installe les paquets listés dans package.json", "Rien, Astro le crée seul"], "b": 1, "x": "node_modules n'est jamais versionné : <b>npm install<\/b> le reconstruit à partir de package.json."}}, {"id": "a3", "titre": "Anatomie d'un fichier .astro", "but": "Comprendre le frontmatter, les expressions et la différence avec le HTML.", "html": "\n<p>Un fichier <code>.astro<\/code> a deux parties :<\/p>\n<pre><code>---\n// 1. Le « frontmatter » : du JavaScript, exécuté au build\nconst prenom = &quot;Evan&quot;;\nconst competences = [&quot;PHP&quot;, &quot;JavaScript&quot;, &quot;Java&quot;];\nconst annee = new Date().getFullYear();\n---\n&lt;!-- 2. Le gabarit : du HTML, avec des expressions entre accolades --&gt;\n&lt;h1&gt;Bonjour, je suis {prenom}&lt;/h1&gt;\n&lt;p&gt;{competences.length} compétences, en {annee}.&lt;/p&gt;\n&lt;p class=&quot;petit&quot;&gt;{prenom.toUpperCase()}&lt;/p&gt;<\/code><\/pre>\n<ul>\n<li>Entre les deux lignes <code>---<\/code> : du JavaScript normal (variables, imports, calculs, et même <code>await<\/code>).<\/li>\n<li>En dessous : du HTML. Les <code>{ … }<\/code> insèrent le résultat d'une expression JavaScript.<\/li>\n<li>Le texte inséré est <b>échappé automatiquement<\/b> : si <code>prenom<\/code> contenait <code>&lt;script&gt;<\/code>, il s'afficherait comme du texte. Pas besoin de fonction <code>e()<\/code> comme en PHP.<\/li>\n<\/ul>\n<h3>Les attributs dynamiques<\/h3>\n<pre><code>---\nconst lien = &quot;https://github.com/Xulungu&quot;;\nconst actif = true;\n---\n&lt;a href={lien}&gt;Mon GitHub&lt;/a&gt;\n&lt;img src=&quot;/photo.webp&quot; alt={`Photo de ${prenom}`} /&gt;\n&lt;button class:list={[&quot;bouton&quot;, { actif }]}&gt;Menu&lt;/button&gt;<\/code><\/pre>\n<p>On écrit <code>class<\/code> (comme en HTML). <code>class:list<\/code> construit une liste de classes : ici <code>bouton actif<\/code>, ou seulement <code>bouton<\/code> si <code>actif<\/code> vaut false. Les balises sans contenu peuvent se fermer avec <code>/&gt;<\/code>.<\/p>\n<div class=\"attention\"><b>Le frontmatter ne part pas dans le navigateur.<\/b> Un <code>console.log<\/code> dans le frontmatter s'affiche dans le <b>terminal<\/b> où tourne <code>npm run dev<\/code>, pas dans la console du navigateur. Et on ne peut pas y utiliser <code>document<\/code> ni <code>window<\/code> : il n'y a pas de page à ce moment-là.<\/div>\n<div class=\"retenir\"><b>À retenir :<\/b> <code>---<\/code> JavaScript de construction <code>---<\/code> puis HTML avec <code>{expression}<\/code>. Les textes insérés sont échappés automatiquement.<\/div>\n", "q": {"e": "Tu écris document.querySelector(\"h1\") dans le frontmatter d'une page. Que se passe-t-il ?", "c": ["Ça trouve le titre", "Une erreur : document n'existe pas au build, il n'y a pas de navigateur", "Ça renvoie null"], "b": 1, "x": "Le frontmatter tourne dans Node.js pendant la construction. <b>document<\/b> n'existe que dans le navigateur (chapitre 8 pour le code qui y va)."}}, {"id": "a4", "titre": "Les pages et le routage par fichiers", "but": "Créer des pages et des liens entre elles.", "html": "\n<p>Chaque fichier de <code>src/pages/<\/code> devient une page. Son chemin donne l'adresse :<\/p>\n<div class=\"tab\"><table>\n<thead><tr><th>Fichier<\/th><th>Adresse<\/th><\/tr><\/thead>\n<tbody>\n<tr><td><code>src/pages/index.astro<\/code><\/td><td><code>/<\/code><\/td><\/tr>\n<tr><td><code>src/pages/contact.astro<\/code><\/td><td><code>/contact<\/code><\/td><\/tr>\n<tr><td><code>src/pages/projets/index.astro<\/code><\/td><td><code>/projets<\/code><\/td><\/tr>\n<tr><td><code>src/pages/projets/latice.astro<\/code><\/td><td><code>/projets/latice<\/code><\/td><\/tr>\n<tr><td><code>src/pages/404.astro<\/code><\/td><td>la page affichée pour une adresse inconnue<\/td><\/tr>\n<\/tbody><\/table><\/div>\n<p>Une page est un fichier <code>.astro<\/code> qui contient un document complet :<\/p>\n<pre><code>---\n// src/pages/contact.astro\nconst mail = &quot;evan@exemple.fr&quot;;\n---\n&lt;!doctype html&gt;\n&lt;html lang=&quot;fr&quot;&gt;\n  &lt;head&gt;\n    &lt;meta charset=&quot;utf-8&quot; /&gt;\n    &lt;meta name=&quot;viewport&quot; content=&quot;width=device-width, initial-scale=1&quot; /&gt;\n    &lt;title&gt;Contact&lt;/title&gt;\n  &lt;/head&gt;\n  &lt;body&gt;\n    &lt;nav&gt;&lt;a href=&quot;/&quot;&gt;Accueil&lt;/a&gt; · &lt;a href=&quot;/contact&quot;&gt;Contact&lt;/a&gt;&lt;/nav&gt;\n    &lt;h1&gt;Me contacter&lt;/h1&gt;\n    &lt;p&gt;Écris-moi à {mail}.&lt;/p&gt;\n  &lt;/body&gt;\n&lt;/html&gt;<\/code><\/pre>\n<p>Les liens sont de simples balises <code>&lt;a href=\"/contact\"&gt;<\/code>, avec des chemins qui commencent par <code>/<\/code> (la racine du site).<\/p>\n<p>On peut aussi écrire une page en <b>Markdown<\/b> (<code>src/pages/a-propos.md<\/code>) : pratique pour du texte. Et une image placée dans <code>public/img/photo.webp<\/code> s'utilise avec <code>src=\"/img/photo.webp\"<\/code>.<\/p>\n<p>Tu remarques que l'en-tête et le menu seraient recopiés dans chaque page : le chapitre 6 règle ça avec les layouts.<\/p>\n<div class=\"retenir\"><b>À retenir :<\/b> fichier dans <code>src/pages/<\/code> = page. <code>index.astro<\/code> = la racine du dossier. <code>404.astro<\/code> = page d'erreur. Fichiers de <code>public/<\/code> = adresse depuis <code>/<\/code>.<\/div>\n", "q": {"e": "Quelle adresse correspond au fichier src/pages/blog/premier-article.astro ?", "c": ["/premier-article", "/blog/premier-article", "/pages/blog/premier-article"], "b": 1, "x": "Le chemin à partir de src/pages devient l'adresse, sans l'extension."}}, {"id": "a5", "titre": "Les composants et les props", "but": "Créer un morceau de page réutilisable et lui donner des informations.", "html": "\n<p>Un composant est un fichier <code>.astro<\/code> dans <code>src/components/<\/code>. On l'importe et on l'utilise comme une balise (avec une majuscule) :<\/p>\n<pre><code>---\n// src/components/CarteProjet.astro\nconst { titre, annee, techs = [] } = Astro.props;\n---\n&lt;article class=&quot;carte&quot;&gt;\n  &lt;h2&gt;{titre}&lt;/h2&gt;\n  &lt;p&gt;{annee} · {techs.join(&quot;, &quot;)}&lt;/p&gt;\n&lt;/article&gt;<\/code><\/pre>\n<pre><code>---\n// src/pages/index.astro\nimport CarteProjet from &quot;../components/CarteProjet.astro&quot;;\n---\n&lt;CarteProjet titre=&quot;Latice&quot; annee={2025} techs={[&quot;Java&quot;, &quot;JavaFX&quot;]} /&gt;\n&lt;CarteProjet titre=&quot;Motrilem&quot; annee={2026} techs={[&quot;Godot&quot;]} /&gt;<\/code><\/pre>\n<ul>\n<li>Les <b>props<\/b> sont les attributs donnés au composant. Il les reçoit dans <code>Astro.props<\/code>.<\/li>\n<li>On les sort avec la <b>déstructuration<\/b> (cours de JS, chapitre 6), et on peut donner une valeur par défaut : <code>techs = []<\/code>.<\/li>\n<li>Un texte s'écrit entre guillemets (<code>titre=\"Latice\"<\/code>) ; tout le reste (nombre, tableau, objet, variable) entre accolades (<code>annee={2025}<\/code>).<\/li>\n<li>Le chemin d'import est relatif au fichier : <code>../components/<\/code> remonte d'un dossier depuis <code>src/pages/<\/code>.<\/li>\n<\/ul>\n<h3>Passer un objet entier<\/h3>\n<pre><code>&lt;CarteProjet projet={latice} /&gt;\n---\n// dans CarteProjet.astro\nconst { projet } = Astro.props;\n---\n&lt;h2&gt;{projet.titre}&lt;/h2&gt;<\/code><\/pre>\n<h3>Décrire les props (facultatif)<\/h3>\n<p>En TypeScript (le projet Astro le comprend directement), on peut déclarer les props attendues : l'éditeur signale alors une faute de frappe ou un oubli.<\/p>\n<pre><code>---\ninterface Props {\n  titre: string;\n  annee: number;\n  techs?: string[];   // ? = facultatif\n}\nconst { titre, annee, techs = [] } = Astro.props;\n---<\/code><\/pre>\n<div class=\"retenir\"><b>À retenir :<\/b> <code>import X from \"…/X.astro\"<\/code> puis <code>&lt;X prop=\"texte\" autre={valeur} /&gt;<\/code>. Dans le composant : <code>const { … } = Astro.props;<\/code>.<\/div>\n", "q": {"e": "Comment donner le nombre 2025 à la prop annee ?", "c": ["annee=\"2025\"", "annee={2025}", "annee:2025"], "b": 1, "x": "Entre guillemets, ce serait le <b>texte<\/b> \"2025\". Les accolades passent la vraie valeur JavaScript (un nombre)."}}, {"id": "a6", "titre": "Les layouts et les slots", "but": "Écrire une seule fois la structure commune de toutes les pages.", "html": "\n<p>Un <b>layout<\/b> est un composant qui contient toute la structure d'une page (<code>&lt;html&gt;<\/code>, <code>&lt;head&gt;<\/code>, menu, pied de page) et un trou pour le contenu : le <b>slot<\/b>.<\/p>\n<pre><code>---\n// src/layouts/Base.astro\nconst { titre, description = &quot;Le portfolio d&#x27;Evan&quot; } = Astro.props;\n---\n&lt;!doctype html&gt;\n&lt;html lang=&quot;fr&quot;&gt;\n  &lt;head&gt;\n    &lt;meta charset=&quot;utf-8&quot; /&gt;\n    &lt;meta name=&quot;viewport&quot; content=&quot;width=device-width, initial-scale=1&quot; /&gt;\n    &lt;meta name=&quot;description&quot; content={description} /&gt;\n    &lt;title&gt;{titre} · Evan Arranga&lt;/title&gt;\n  &lt;/head&gt;\n  &lt;body&gt;\n    &lt;header&gt;\n      &lt;nav&gt;&lt;a href=&quot;/&quot;&gt;Accueil&lt;/a&gt; · &lt;a href=&quot;/contact&quot;&gt;Contact&lt;/a&gt;&lt;/nav&gt;\n    &lt;/header&gt;\n    &lt;main&gt;\n      &lt;slot /&gt;   &lt;!-- le contenu de la page vient ici --&gt;\n    &lt;/main&gt;\n    &lt;footer&gt;© {new Date().getFullYear()} Evan Arranga&lt;/footer&gt;\n  &lt;/body&gt;\n&lt;/html&gt;<\/code><\/pre>\n<pre><code>---\n// src/pages/contact.astro\nimport Base from &quot;../layouts/Base.astro&quot;;\n---\n&lt;Base titre=&quot;Contact&quot;&gt;\n  &lt;h1&gt;Me contacter&lt;/h1&gt;\n  &lt;p&gt;Écris-moi !&lt;/p&gt;\n&lt;/Base&gt;<\/code><\/pre>\n<p>Tout ce qui est écrit <b>entre<\/b> <code>&lt;Base&gt;<\/code> et <code>&lt;/Base&gt;<\/code> remplace le <code>&lt;slot /&gt;<\/code>. Changer le menu dans <code>Base.astro<\/code> le change sur toutes les pages.<\/p>\n<h3>Plusieurs trous : les slots nommés<\/h3>\n<pre><code>&lt;!-- dans Base.astro --&gt;\n&lt;aside&gt;&lt;slot name=&quot;cote&quot; /&gt;&lt;/aside&gt;\n&lt;main&gt;&lt;slot /&gt;&lt;/main&gt;\n\n&lt;!-- dans une page --&gt;\n&lt;Base titre=&quot;Projet&quot;&gt;\n  &lt;p slot=&quot;cote&quot;&gt;Sommaire de la page&lt;/p&gt;\n  &lt;h1&gt;Latice&lt;/h1&gt;\n&lt;/Base&gt;<\/code><\/pre>\n<p>L'élément qui porte <code>slot=\"cote\"<\/code> va dans le slot nommé, le reste dans le slot par défaut. Un slot peut avoir un contenu de secours : <code>&lt;slot name=\"cote\"&gt;Rien ici&lt;/slot&gt;<\/code>.<\/p>\n<div class=\"retenir\"><b>À retenir :<\/b> layout = composant avec la page complète et un <code>&lt;slot /&gt;<\/code>. Chaque page s'enveloppe dans <code>&lt;Base titre=\"…\"&gt; … &lt;/Base&gt;<\/code>.<\/div>\n", "q": {"e": "Dans un layout, où apparaît le contenu écrit entre <Base> et <\/Base> ?", "c": ["Tout en haut de la page", "À l'endroit du <slot />", "Nulle part si on n'a pas de props"], "b": 1, "x": "Le <b>slot<\/b> est le trou que remplit le contenu enfant."}}, {"id": "a7", "titre": "Afficher des listes et des conditions", "but": "Générer du HTML à partir de données : boucles et conditions dans le gabarit.", "html": "\n<p>Les données vivent souvent dans un fichier à part :<\/p>\n<pre><code>// src/data/projets.js\nexport const projets = [\n  { id: &quot;latice&quot;,   titre: &quot;Latice&quot;,   annee: 2025, techs: [&quot;Java&quot;, &quot;JavaFX&quot;], termine: true },\n  { id: &quot;motrilem&quot;, titre: &quot;Motrilem&quot;, annee: 2026, techs: [&quot;Godot&quot;],          termine: false },\n];<\/code><\/pre>\n<p><code>export<\/code> rend la variable importable ailleurs (cours de JS, chapitre 10).<\/p>\n<h3>Une liste : <code>map<\/code><\/h3>\n<pre><code>---\nimport Base from &quot;../layouts/Base.astro&quot;;\nimport CarteProjet from &quot;../components/CarteProjet.astro&quot;;\nimport { projets } from &quot;../data/projets.js&quot;;\nconst recents = projets.filter((p) =&gt; p.annee &gt;= 2026);\n---\n&lt;Base titre=&quot;Projets&quot;&gt;\n  &lt;h1&gt;{projets.length} projets&lt;/h1&gt;\n  &lt;ul&gt;\n    {projets.map((p) =&gt; &lt;li&gt;{p.titre} ({p.annee})&lt;/li&gt;)}\n  &lt;/ul&gt;\n  &lt;div class=&quot;grille&quot;&gt;\n    {projets.map((p) =&gt; &lt;CarteProjet projet={p} /&gt;)}\n  &lt;/div&gt;\n&lt;/Base&gt;<\/code><\/pre>\n<p>Dans le gabarit, <code>map<\/code> transforme chaque projet en HTML : c'est le <code>foreach<\/code> de PHP. Tous les calculs (filtrer, trier, compter) se font dans le frontmatter, avec les méthodes de tableaux que tu connais.<\/p>\n<h3>Afficher seulement si…<\/h3>\n<pre><code>{p.termine &amp;&amp; &lt;span class=&quot;badge&quot;&gt;Terminé&lt;/span&gt;}\n{p.termine ? &lt;span&gt;Terminé&lt;/span&gt; : &lt;span&gt;En cours&lt;/span&gt;}\n{recents.length === 0 &amp;&amp; &lt;p&gt;Aucun projet récent.&lt;/p&gt;}<\/code><\/pre>\n<p><code>a &amp;&amp; &lt;X/&gt;<\/code> affiche X seulement si a est vrai. Le ternaire choisit entre deux versions.<\/p>\n<div class=\"attention\"><b>Piège :<\/b> <code>{liste.length &amp;&amp; &lt;p&gt;…&lt;/p&gt;}<\/code> affiche <b>« 0 »<\/b> si la liste est vide (0 n'est pas false). Écris plutôt <code>{liste.length &gt; 0 &amp;&amp; …}<\/code>.<\/div>\n<h3>Plusieurs éléments sans balise autour<\/h3>\n<pre><code>{projets.map((p) =&gt; (\n  &lt;&gt;\n    &lt;dt&gt;{p.titre}&lt;/dt&gt;\n    &lt;dd&gt;{p.annee}&lt;/dd&gt;\n  &lt;/&gt;\n))}<\/code><\/pre>\n<p><code>&lt;&gt; … &lt;/&gt;<\/code> (un fragment) regroupe plusieurs éléments sans ajouter de balise dans la page.<\/p>\n<div class=\"retenir\"><b>À retenir :<\/b> données dans <code>src/data/<\/code> avec <code>export<\/code>. Calculs dans le frontmatter, <code>{liste.map((x) =&gt; &lt;…/&gt;)}<\/code> dans le gabarit, <code>{cond &amp;&amp; &lt;…/&gt;}<\/code> pour une condition.<\/div>\n", "q": {"e": "Que produit {[\"a\", \"b\"].map((x) => <li>{x}<\/li>)} dans le gabarit ?", "c": ["<li>a<\/li><li>b<\/li>", "Le texte a,b", "Une erreur"], "b": 0, "x": "map renvoie un tableau d'éléments, et Astro les affiche les uns après les autres."}}, {"id": "a8", "titre": "Styles et scripts", "but": "Mettre en forme un composant et ajouter de l'interactivité dans le navigateur.", "html": "\n<h3>Les styles sont « scopés »<\/h3>\n<pre><code>&lt;article class=&quot;carte&quot;&gt;…&lt;/article&gt;\n\n&lt;style&gt;\n  .carte { padding: 16px; border-radius: 10px; background: #fff; }\n  h2 { color: crimson; }\n&lt;/style&gt;<\/code><\/pre>\n<p>Une balise <code>&lt;style&gt;<\/code> dans un composant ne s'applique <b>qu'à ce composant<\/b> : le <code>h2<\/code> rouge ne touche pas les autres titres du site. Astro ajoute pour ça un attribut unique à chaque élément du composant. Tu peux donc utiliser des noms de classes simples sans risque de conflit.<\/p>\n<pre><code>&lt;style is:global&gt;\n  body { margin: 0; font-family: system-ui, sans-serif; }\n&lt;/style&gt;<\/code><\/pre>\n<p><code>is:global<\/code> rend le style valable partout. Mets les styles généraux (body, polices, variables CSS) dans le layout avec <code>is:global<\/code>.<\/p>\n<h3>Le JavaScript qui va dans le navigateur<\/h3>\n<p>Le frontmatter ne va pas chez le visiteur. Pour du code qui réagit aux clics, on utilise une balise <code>&lt;script&gt;<\/code> :<\/p>\n<pre><code>&lt;button id=&quot;theme&quot;&gt;Mode sombre&lt;/button&gt;\n\n&lt;script&gt;\n  const bouton = document.querySelector(&quot;#theme&quot;);\n  bouton.addEventListener(&quot;click&quot;, () =&gt; {\n    document.documentElement.classList.toggle(&quot;sombre&quot;);\n  });\n&lt;/script&gt;<\/code><\/pre>\n<ul>\n<li>Ce code-là s'exécute <b>dans le navigateur<\/b>, comme dans le cours de JavaScript : <code>document<\/code>, les événements et <code>localStorage<\/code> marchent.<\/li>\n<li>Astro le traite comme un module (<code>import<\/code> possible) et ne l'inclut <b>qu'une fois<\/b> par page, même si le composant est utilisé dix fois. Il faut donc écrire le script pour <b>tous<\/b> les éléments concernés (<code>querySelectorAll<\/code>), pas pour un seul.<\/li>\n<li><code>&lt;script is:inline&gt;<\/code> laisse le script tel quel, sans traitement (rarement utile).<\/li>\n<\/ul>\n<h3>Passer une donnée du build au navigateur<\/h3>\n<p>Les variables du frontmatter n'existent pas dans le <code>&lt;script&gt;<\/code>. Le plus simple : les écrire dans un attribut <code>data-<\/code>, que le script relit.<\/p>\n<pre><code>---\nconst { projet } = Astro.props;\n---\n&lt;article class=&quot;carte&quot; data-techs={projet.techs.join(&quot;,&quot;)}&gt;…&lt;/article&gt;\n\n&lt;script&gt;\n  document.querySelectorAll(&quot;.carte&quot;).forEach((c) =&gt; {\n    console.log(c.dataset.techs.split(&quot;,&quot;));   // [&quot;Java&quot;, &quot;JavaFX&quot;]\n  });\n&lt;/script&gt;<\/code><\/pre>\n<h3>Et React, Vue, Svelte ?<\/h3>\n<p>Astro peut aussi afficher des composants de ces bibliothèques (après <code>npx astro add react<\/code>, par exemple). Par défaut, ils sont rendus en HTML sans JavaScript. On ajoute une directive pour les rendre interactifs : <code>client:load<\/code> (dès le chargement) ou <code>client:visible<\/code> (quand ils arrivent à l'écran). C'est ce qu'on appelle les <b>îles<\/b>. Pour débuter, les <code>&lt;script&gt;<\/code> suffisent largement.<\/p>\n<div class=\"retenir\"><b>À retenir :<\/b> <code>&lt;style&gt;<\/code> = scopé au composant, <code>is:global<\/code> = partout. <code>&lt;script&gt;<\/code> = code du navigateur, inclus une fois par page. Données du build → attributs <code>data-<\/code>.<\/div>\n", "q": {"e": "Un composant Bouton.astro a un <script> et il est utilisé 5 fois sur la page. Combien de fois le script est-il inclus ?", "c": ["5 fois", "1 fois", "0 fois"], "b": 1, "x": "Astro n'inclut un script de composant qu'<b>une fois<\/b> par page : il doit donc gérer tous les boutons (querySelectorAll)."}}, {"id": "a9", "titre": "Les routes dynamiques : une page par élément", "but": "Générer automatiquement une page pour chaque projet d'une liste.", "html": "\n<p>Écrire <code>latice.astro<\/code>, <code>motrilem.astro<\/code>… à la main, c'est recopier. À la place, on écrit <b>un seul<\/b> fichier avec un paramètre entre crochets dans son nom :<\/p>\n<pre><code>src/pages/projets/[id].astro   →   /projets/latice, /projets/motrilem, …<\/code><\/pre>\n<p>Comme le site est construit à l'avance, Astro doit savoir <b>quelles pages<\/b> créer. C'est le rôle de la fonction <code>getStaticPaths<\/code>, qu'on exporte depuis le frontmatter :<\/p>\n<pre><code>---\n// src/pages/projets/[id].astro\nimport Base from &quot;../../layouts/Base.astro&quot;;\nimport { projets } from &quot;../../data/projets.js&quot;;\n\nexport function getStaticPaths() {\n  return projets.map((projet) =&gt; ({\n    params: { id: projet.id },   // la valeur de [id] dans l&#x27;adresse\n    props: { projet },           // ce que la page recevra dans Astro.props\n  }));\n}\n\nconst { projet } = Astro.props;\n---\n&lt;Base titre={projet.titre}&gt;\n  &lt;h1&gt;{projet.titre}&lt;/h1&gt;\n  &lt;p&gt;{projet.annee} · {projet.techs.join(&quot;, &quot;)}&lt;/p&gt;\n  &lt;a href=&quot;/&quot;&gt;← Tous les projets&lt;/a&gt;\n&lt;/Base&gt;<\/code><\/pre>\n<ul>\n<li><code>getStaticPaths<\/code> renvoie un tableau : <b>une entrée = une page générée<\/b>.<\/li>\n<li><code>params.id<\/code> doit correspondre au nom entre crochets (<code>[id]<\/code>) et être un texte.<\/li>\n<li><code>props<\/code> donne directement le projet à la page : pas besoin de le rechercher.<\/li>\n<li>L'adresse <code>/projets/nimporte<\/code> n'a pas été générée : elle mène à la page 404, sans rien à vérifier soi-même (contrairement à <code>isset<\/code> en PHP).<\/li>\n<li><code>getStaticPaths<\/code> est exécutée à part : elle peut utiliser les <b>imports<\/b>, mais pas les autres variables du frontmatter.<\/li>\n<\/ul>\n<p>Dans la liste, le lien vers chaque page : <code>&lt;a href={`/projets/${p.id}/`}&gt;<\/code>.<\/p>\n<div class=\"retenir\"><b>À retenir :<\/b> <code>[param].astro<\/code> + <code>export function getStaticPaths()<\/code> qui renvoie <code>{ params, props }<\/code> pour chaque page. La page lit <code>Astro.props<\/code>.<\/div>\n", "q": {"e": "getStaticPaths renvoie un tableau de 4 éléments. Combien de pages sont générées pour ce fichier ?", "c": ["1", "4", "Autant que de visiteurs"], "b": 1, "x": "Une entrée = une page. Au build, Astro crée 4 fichiers HTML."}}, {"id": "a10", "titre": "Les collections de contenu : écrire en Markdown", "but": "Ranger le contenu dans des fichiers Markdown validés, et les afficher.", "html": "\n<p>Pour un blog ou des fiches projets longues, écrire le texte dans un tableau JavaScript devient pénible. Astro sait lire un dossier de fichiers <b>Markdown<\/b> et le transformer en <b>collection<\/b>.<\/p>\n<pre><code>---\ntitre: Latice\nannee: 2025\ntechs: [Java, JavaFX]\n---\nJeu de plateau réalisé **en équipe** pendant la SAE.\n\n## Ce que j&#x27;ai appris\n- Organiser le code en MVC\n- Travailler avec Git à plusieurs<\/code><\/pre>\n<p>Ce fichier <code>src/data/projets/latice.md<\/code> a lui aussi un frontmatter (les données, en YAML) et un corps (le texte, en Markdown).<\/p>\n<h3>Déclarer la collection<\/h3>\n<pre><code>// src/content.config.ts\nimport { defineCollection } from &quot;astro:content&quot;;\nimport { glob } from &quot;astro/loaders&quot;;\nimport { z } from &quot;astro/zod&quot;;\n\nconst projets = defineCollection({\n  loader: glob({ pattern: &quot;**/*.md&quot;, base: &quot;./src/data/projets&quot; }),\n  schema: z.object({\n    titre: z.string(),\n    annee: z.number(),\n    techs: z.array(z.string()),\n  }),\n});\n\nexport const collections = { projets };<\/code><\/pre>\n<ul>\n<li>Le <b>loader<\/b> <code>glob<\/code> dit où sont les fichiers.<\/li>\n<li>Le <b>schéma<\/b> (avec la bibliothèque Zod) décrit les données attendues. Si un fichier oublie <code>annee<\/code> ou y met du texte, le build s'arrête avec une erreur claire au lieu d'afficher une page cassée.<\/li>\n<\/ul>\n<h3>Lire la collection<\/h3>\n<pre><code>---\n// src/pages/index.astro\nimport { getCollection } from &quot;astro:content&quot;;\nconst projets = (await getCollection(&quot;projets&quot;)).sort((a, b) =&gt; b.data.annee - a.data.annee);\n---\n{projets.map((p) =&gt; &lt;a href={`/projets/${p.id}/`}&gt;{p.data.titre}&lt;/a&gt;)}<\/code><\/pre>\n<p>Chaque entrée a un <code>id<\/code> (tiré du nom du fichier : <code>latice<\/code>) et ses données dans <code>data<\/code>.<\/p>\n<h3>Afficher le texte Markdown<\/h3>\n<pre><code>---\n// src/pages/projets/[id].astro\nimport { getCollection, render } from &quot;astro:content&quot;;\nimport Base from &quot;../../layouts/Base.astro&quot;;\n\nexport async function getStaticPaths() {\n  const projets = await getCollection(&quot;projets&quot;);\n  return projets.map((projet) =&gt; ({ params: { id: projet.id }, props: { projet } }));\n}\nconst { projet } = Astro.props;\nconst { Content } = await render(projet);\n---\n&lt;Base titre={projet.data.titre}&gt;\n  &lt;h1&gt;{projet.data.titre}&lt;/h1&gt;\n  &lt;Content /&gt;\n&lt;/Base&gt;<\/code><\/pre>\n<p><code>render<\/code> transforme le Markdown en un composant <code>Content<\/code> qu'on place où on veut.<\/p>\n<div class=\"retenir\"><b>À retenir :<\/b> fichiers <code>.md<\/code> + <code>src/content.config.ts<\/code> (loader + schéma) → <code>getCollection(\"nom\")<\/code> → <code>entree.id<\/code>, <code>entree.data<\/code>, et <code>render(entree)<\/code> pour le texte.<\/div>\n", "q": {"e": "Un fichier projet.md a annee: \"bientôt\" alors que le schéma dit z.number(). Que se passe-t-il ?", "c": ["La page affiche « bientôt »", "Le build échoue avec une erreur qui indique le fichier et le champ", "Le projet est ignoré en silence"], "b": 1, "x": "Le schéma <b>valide<\/b> les données : une erreur est détectée au build, avant que le site cassé soit mis en ligne."}}, {"id": "a11", "titre": "Construire et mettre en ligne", "but": "Produire la version finale du site et la publier.", "html": "\n<h3>Le build<\/h3>\n<pre><code>npm run build     # construit le site dans dist/\nnpm run preview   # sert dist/ en local pour vérifier<\/code><\/pre>\n<p><code>dist/<\/code> contient le site final : des fichiers HTML (un dossier par page, par exemple <code>dist/projets/latice/index.html<\/code>), le CSS et le JavaScript optimisés, et une copie de <code>public/<\/code>. C'est ce dossier qu'on met en ligne. On ne le modifie jamais à la main et on ne le met pas sur git : il se régénère à chaque build.<\/p>\n<p>Si le build échoue, lis l'erreur : elle donne le fichier et la ligne. Les causes les plus fréquentes : un import avec un mauvais chemin, une prop manquante, une donnée qui ne respecte pas le schéma.<\/p>\n<h3>Netlify<\/h3>\n<ol>\n<li>Pousse le projet sur GitHub (sans <code>node_modules<\/code> ni <code>dist<\/code> : le <code>.gitignore<\/code> créé par Astro s'en occupe).<\/li>\n<li>Sur Netlify : « Add new site » → « Import an existing project » → choisis le dépôt.<\/li>\n<li>Netlify reconnaît Astro et propose la commande de build <code>npm run build<\/code> et le dossier de publication <code>dist<\/code>. Valide.<\/li>\n<\/ol>\n<p>Ensuite, chaque <code>git push<\/code> reconstruit et republie le site tout seul. Plus besoin de lancer le build et de pousser le résultat toi-même, comme avec le <code>docs/<\/code> de ton portfolio PHP.<\/p>\n<h3>GitHub Pages<\/h3>\n<p>C'est possible aussi, avec une petite action GitHub fournie par Astro. Si le site est servi depuis un sous-dossier (<code>xulungu.github.io/portfolio/<\/code>), il faut indiquer ce chemin dans la configuration :<\/p>\n<pre><code>// astro.config.mjs\nimport { defineConfig } from &quot;astro/config&quot;;\n\nexport default defineConfig({\n  site: &quot;https://xulungu.github.io&quot;,\n  base: &quot;/portfolio&quot;,\n});<\/code><\/pre>\n<p>Le guide « Deploy to GitHub Pages » de la documentation d'Astro donne le fichier d'action complet à copier.<\/p>\n<div class=\"retenir\"><b>À retenir :<\/b> <code>npm run build<\/code> → <code>dist/<\/code>, vérifier avec <code>npm run preview<\/code>. Netlify : build <code>npm run build<\/code>, publication <code>dist<\/code>, et chaque push republie.<\/div>\n", "q": {"e": "Tu as modifié un composant. Que faut-il mettre en ligne si Netlify est relié au dépôt GitHub ?", "c": ["Le dossier dist/ par FTP", "Rien d'autre qu'un git push : Netlify lance le build et publie dist/", "Le dossier node_modules"], "b": 1, "x": "Netlify exécute <b>npm run build<\/b> à chaque push et publie le résultat."}}], "quiz": [{"e": "Quelle est la principale différence entre Astro et PHP ?", "c": ["Astro assemble les pages une fois au build ; PHP à chaque visite", "Astro est plus ancien", "PHP ne sait pas afficher de listes"], "b": 0, "x": "Astro produit du HTML statique à l'avance."}, {"e": "Quelle commande lance le site en développement ?", "c": ["npm run build", "npm run dev", "npm install astro"], "b": 1, "x": "npm run dev, puis http://localhost:4321."}, {"e": "Où mettre une image qu'on veut utiliser avec src=\"/logo.png\" ?", "c": ["src/pages/", "public/", "node_modules/"], "b": 1, "x": "Les fichiers de public/ sont copiés tels quels à la racine du site."}, {"e": "Dans un .astro, où s'écrit le code exécuté au build ?", "c": ["Dans une balise <script>", "Entre les deux lignes --- en haut du fichier", "Dans astro.config.mjs"], "b": 1, "x": "Le frontmatter."}, {"e": "Un console.log dans le frontmatter s'affiche…", "c": ["dans la console du navigateur", "dans le terminal où tourne npm run dev (ou build)", "nulle part"], "b": 1, "x": "Le frontmatter tourne dans Node.js."}, {"e": "Faut-il échapper soi-même un texte inséré avec {texte} ?", "c": ["Oui, avec une fonction comme e()", "Non, Astro l'échappe automatiquement", "Seulement les nombres"], "b": 1, "x": "Les expressions texte sont échappées par défaut."}, {"e": "Quelle adresse donne src/pages/contact.astro ?", "c": ["/contact", "/pages/contact", "/contact.astro"], "b": 0, "x": "Chemin depuis src/pages, sans extension."}, {"e": "Comment un composant lit-il les attributs qu'on lui donne ?", "c": ["Avec Astro.props", "Avec $_GET", "Avec document.querySelector"], "b": 0, "x": "const { titre } = Astro.props;"}, {"e": "Dans un layout, quelle balise marque l'endroit où ira le contenu de la page ?", "c": ["<main>", "<slot />", "<content>"], "b": 1, "x": "Le slot."}, {"e": "Comment afficher une carte par projet du tableau projets ?", "c": ["{projets.map((p) => <Carte projet={p} />)}", "{for p in projets}", "<Carte foreach={projets} />"], "b": 0, "x": "map transforme chaque projet en composant."}, {"e": "{liste.length && <p>Liste<\/p>} avec une liste vide affiche…", "c": ["rien", "0", "Liste"], "b": 1, "x": "0 n'est pas false : écrire liste.length > 0 && …"}, {"e": "Une règle .carte { color: red } dans le <style> de CarteProjet.astro s'applique…", "c": ["à tous les .carte du site", "uniquement aux éléments de CarteProjet", "à rien tant qu'on n'ajoute pas is:global"], "b": 1, "x": "Les styles sont scopés au composant."}, {"e": "Où écrire du code qui réagit à un clic sur un bouton ?", "c": ["Dans le frontmatter", "Dans une balise <script> du composant ou de la page", "Dans astro.config.mjs"], "b": 1, "x": "Seul le <script> part dans le navigateur."}, {"e": "Que doit renvoyer getStaticPaths dans src/pages/projets/[id].astro ?", "c": ["Le HTML de la page", "Un tableau d'objets { params: { id }, props }", "L'adresse du site"], "b": 1, "x": "Une entrée par page à générer."}, {"e": "Avec les collections, comment récupérer tous les projets Markdown ?", "c": ["await getCollection(\"projets\")", "import projets from \"*.md\"", "fetch(\"/projets\")"], "b": 0, "x": "getCollection lit la collection déclarée dans content.config.ts."}, {"e": "Quel dossier Netlify doit-il publier pour un site Astro ?", "c": ["src", "public", "dist"], "b": 2, "x": "npm run build produit dist/."}], "nbEtapes": 8};
+const $ = (s) => document.querySelector(s);
+const cle = "cours-" + D.id;
+const garde = (() => { try { return JSON.parse(localStorage.getItem(cle)) || {}; } catch (e) { return {}; } })();
+garde.chap = garde.chap || {}; garde.quiz = garde.quiz || {}; garde.etapes = garde.etapes || {};
+const sauver = () => { try { localStorage.setItem(cle, JSON.stringify(garde)); } catch (e) { /* sans mémoire : le cours marche quand même */ } };
+const esc = (t) => String(t).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+const choix = (q) => `<div class="choix">${q.c.map((c, i) => `<button type="button" data-i="${i}">${esc(c)}</button>`).join("")}</div><p class="explic" hidden></p>`;
+function marquer(el, q, i) {
+  el.querySelectorAll(".choix button").forEach((b, j) => { b.disabled = true; if (j === q.b) b.classList.add("bon"); else if (j === i) b.classList.add("faux"); });
+  const ex = el.querySelector(".explic");
+  ex.hidden = false;
+  ex.innerHTML = `<b>${i === q.b ? "Bonne réponse." : "Pas tout à fait."}</b> ${q.x}`;
+}
+$("#chapitres").innerHTML = D.chap.map((c, n) => `
+<section class="band chap" id="${c.id}"><div class="col">
+  <span class="num">Chapitre ${n + 1} sur ${D.chap.length}</span>
+  <h2>${esc(c.titre)}</h2>
+  <p class="but"><b>Objectif :</b> ${esc(c.but)}</p>
+  ${c.html}
+  <div class="check" data-chap="${c.id}"><p>Vérification : ${esc(c.q.e)}</p>${choix(c.q)}</div>
+</div></section>`).join("");
+$("#questions").innerHTML = D.quiz.map((q, n) => `<div class="q" data-q="${n}"><p class="enonce">${n + 1}. ${esc(q.e)}</p>${choix(q)}</div>`).join("");
+function maj() {
+  const faits = D.chap.filter((c) => c.id in garde.chap).length;
+  const rep = Object.keys(garde.quiz).length;
+  const bons = Object.entries(garde.quiz).filter(([n, i]) => D.quiz[n].b === i).length;
+  const etapes = Object.values(garde.etapes).filter(Boolean).length;
+  $("#sommaire").innerHTML = D.chap.map((c, n) => `<li><a href="#${c.id}" class="${c.id in garde.chap ? "fait" : ""}">${n + 1}. ${esc(c.titre)}</a></li>`).join("")
+    + `<li><a href="#quiz" class="${rep === D.quiz.length ? "fait" : ""}">Quiz</a></li><li><a href="#challenge" class="${etapes === D.nbEtapes ? "fait" : ""}">Challenge</a></li>`;
+  const total = D.chap.length + D.quiz.length + D.nbEtapes;
+  $("#barre").style.width = ((faits + rep + etapes) / total * 100) + "%";
+  $("#barre-txt").textContent = `${faits}/${D.chap.length} chapitres · quiz ${rep}/${D.quiz.length} · challenge ${etapes}/${D.nbEtapes} étapes`;
+  $("#score").textContent = `${bons} / ${D.quiz.length}`;
+  const seuil = Math.round(D.quiz.length * 0.75), reste = D.quiz.length - rep;
+  $("#verdict").textContent = reste ? `Encore ${reste} question${reste > 1 ? "s" : ""}.` : bons >= seuil ? "Bravo : tu peux attaquer le challenge." : "Relis les chapitres des questions ratées, puis recommence le quiz.";
+}
+document.querySelectorAll(".check").forEach((el) => {
+  const c = D.chap.find((x) => x.id === el.dataset.chap);
+  if (c.id in garde.chap) marquer(el, c.q, garde.chap[c.id]);
+  el.querySelector(".choix").addEventListener("click", (e) => {
+    const b = e.target.closest("button"); if (!b || b.disabled) return;
+    garde.chap[c.id] = +b.dataset.i; sauver(); marquer(el, c.q, +b.dataset.i); maj();
+  });
+});
+document.querySelectorAll(".q").forEach((el) => {
+  const n = el.dataset.q, q = D.quiz[n];
+  if (n in garde.quiz) marquer(el, q, garde.quiz[n]);
+  el.querySelector(".choix").addEventListener("click", (e) => {
+    const b = e.target.closest("button"); if (!b || b.disabled) return;
+    garde.quiz[n] = +b.dataset.i; sauver(); marquer(el, q, +b.dataset.i); maj();
+  });
+});
+$("#refaire").addEventListener("click", () => {
+  garde.quiz = {}; sauver();
+  document.querySelectorAll(".q").forEach((el) => {
+    el.querySelectorAll(".choix button").forEach((b) => { b.disabled = false; b.className = ""; });
+    el.querySelector(".explic").hidden = true;
+  });
+  maj(); $("#quiz").scrollIntoView();
+});
+document.querySelectorAll("#etapes input").forEach((cb) => {
+  cb.checked = !!garde.etapes[cb.dataset.e];
+  cb.addEventListener("change", () => { garde.etapes[cb.dataset.e] = cb.checked; sauver(); maj(); });
+});
+document.querySelectorAll("[data-copier]").forEach((b) => b.addEventListener("click", () => {
+  navigator.clipboard.writeText(document.getElementById(b.dataset.copier).textContent)
+    .then(() => { b.textContent = "Copié"; }, () => { b.textContent = "Sélectionne et copie à la main"; });
+}));
+maj();
+}
+</script>
+<script>
+{
+
+}
+</script>
+</body>
+</html>

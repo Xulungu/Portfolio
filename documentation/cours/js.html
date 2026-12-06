@@ -1,0 +1,479 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cours de JavaScript</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@600;800&family=Source+Sans+3:wght@400;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday : un cours qu'on suit seul, à son rythme, sans rien savoir au départ
+   IDEA un cahier de cours d'école d'ingé : chapitres numérotés, encadrés « à retenir », exercices corrigés
+   PICTURE la figure en tête de chaque cours montre le mécanisme du sujet (requête, DOM, build, mouvement)
+   COLOUR fond papier ou nuit, encre presque noire, une couleur par cours (celle du langage), vert/rouge pour les réponses
+   TYPE Outfit (titres) + Source Sans 3 (lecture longue) + JetBrains Mono (code)
+   LAYOUT sommaire en haut, figure pleine largeur, une colonne de lecture de 860px, quiz puis challenge */
+:root{color-scheme:light dark;--bg:light-dark(#f7f6f2,#0b0d14);--bg2:light-dark(color-mix(in srgb,#8a6d00 7%,#f7f6f2),color-mix(in srgb,#f7df1e 7%,#0b0d14));--ink:light-dark(#16181f,#e6e9f2);--doux:light-dark(#575d6e,#9aa3b8);--acc:light-dark(#8a6d00,#f7df1e);--or:light-dark(#8a5a00,#ffcc4d);--rouge:light-dark(#c0263a,#ff6b78);--vert:light-dark(#18794e,#4ade80);--bord:light-dark(#d9d6cc,#262b3b);--code:#11141d;--codeink:#e3e8f4}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:20px}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 17px/1.65 "Source Sans 3","Segoe UI",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Outfit,"Segoe UI",sans-serif;font-weight:800;line-height:1.08;letter-spacing:-.02em;text-wrap:balance;margin:0 0 .5em}
+h3{font-size:21px;margin-top:1.4em}
+a{color:var(--acc)}
+code{font:400 .86em/1.5 "JetBrains Mono",Consolas,monospace;overflow-wrap:anywhere;background:color-mix(in srgb,var(--acc) 13%,transparent);padding:.05em .3em;border-radius:4px}
+pre{overflow-x:auto;background:var(--code);color:var(--codeink);padding:16px 18px;border-radius:8px;font:400 14px/1.6 "JetBrains Mono",Consolas,monospace;margin:14px 0;tab-size:2}
+pre code{background:none;padding:0;font-size:inherit;overflow-wrap:normal}
+.band{padding:clamp(28px,4vw,56px) max(5vw,16px)}
+.col{max-width:860px;margin:0 auto}
+button,select,input,textarea{font:inherit}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.tete{background:var(--bg2);border-bottom:1px solid var(--bord)}
+.tete .col{max-width:1180px}
+.retour{display:inline-flex;align-items:center;min-height:44px;font-weight:600;text-decoration:none;margin-bottom:6px}
+.tete h1{font-size:clamp(34px,5.4vw,54px)}
+.tete h1 span{color:var(--acc)}
+.tete .intro{max-width:70ch;margin:0 0 10px}
+.prereq{color:var(--doux);font-size:16px;margin:0 0 18px;max-width:70ch}
+.sommaire{display:flex;flex-wrap:wrap;gap:8px;margin:0;padding:0;list-style:none}
+.sommaire a{display:inline-flex;align-items:center;gap:8px;min-height:40px;padding:6px 12px;border:1px solid var(--bord);border-radius:20px;color:var(--ink);text-decoration:none;font-weight:600;background:var(--bg);font-size:16px}
+.sommaire a:hover{border-color:var(--acc)}
+.sommaire a.fait::before{content:"✓";color:var(--vert);font-weight:700}
+.barre{height:6px;background:color-mix(in srgb,var(--acc) 18%,transparent);border-radius:3px;margin:18px 0 0;overflow:hidden}
+.barre i{display:block;height:100%;width:0;background:var(--acc);transition:width .4s}
+.barre-txt{font-size:15px;color:var(--doux);margin-top:6px}
+@media(max-width:600px){.sommaire{flex-wrap:nowrap;overflow-x:auto;padding-bottom:6px}.sommaire li{flex:none}}
+</style>
+<header class="band tete">
+  <div class="col">
+    <a class="retour" href="index.html">← Tous les cours</a>
+    <h1>Apprendre <span>JavaScript</span> depuis zéro</h1>
+    <p class="intro">JavaScript est le langage qui rend une page vivante : il réagit aux clics, modifie le contenu sans recharger, anime, enregistre des données dans le navigateur. En dix chapitres, tu passes des variables aux événements et au stockage, et le challenge final te fait construire une vraie application de liste de tâches.</p>
+    <p class="prereq">Ce qu'il faut avant de commencer : connaître un peu le HTML et le CSS (balises, classes, id), un éditeur de code (VS Code) et un navigateur. Pas besoin de serveur : un fichier .html ouvert dans le navigateur suffit.</p>
+    <ul class="sommaire" id="sommaire"></ul>
+    <div class="barre"><i id="barre"></i></div>
+    <div class="barre-txt" id="barre-txt"></div>
+  </div>
+</header>
+
+
+<style>
+.vivant{background:var(--code);color:var(--codeink)}
+.vivant .col{max-width:1180px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:28px;align-items:start}
+.vivant h2{color:#fff;font-size:clamp(24px,3vw,32px)}
+.vivant p{color:#aeb6cc}
+.appli{background:#f7f6f2;color:#16181f;border-radius:12px;padding:20px;box-shadow:0 18px 40px -20px #000}
+.appli h3{margin:0 0 10px;font-size:20px}
+.appli form{display:flex;gap:8px}
+.appli input{flex:1;min-height:44px;padding:8px 12px;border:1px solid #c9c6bb;border-radius:8px;font-size:16px}
+.appli button{min-height:44px;padding:8px 14px;border-radius:8px;border:0;background:#16181f;color:#f7df1e;font-weight:700;cursor:pointer}
+.appli ul{list-style:none;padding:0;margin:12px 0 0}
+.appli li{display:flex;align-items:center;gap:10px;padding:8px 4px;border-bottom:1px solid #e2dfd4}
+.appli li.fait span{text-decoration:line-through;color:#8a8a8a}
+.appli li button{margin-left:auto;background:none;color:#c0263a;min-height:36px;padding:4px 10px}
+.appli .compte{color:#575d6e;font-size:15px;margin:10px 0 0}
+.journal{margin-top:12px;font:13px/1.5 "JetBrains Mono",monospace;color:#f7df1e;min-height:60px}
+.vivant pre{margin:0;background:#0b0e16;font-size:13px}
+@media(max-width:860px){.vivant .col{grid-template-columns:1fr}}
+</style>
+<section class="band vivant" aria-label="Démonstration">
+  <div class="col">
+    <div>
+      <h2>Ce que tu sauras faire à la fin</h2>
+      <p>Cette petite appli tourne vraiment : ajoute une tâche, clique dessus pour la cocher, supprime-la. Le journal en jaune montre les événements que JavaScript reçoit. C'est, en plus simple, le challenge de fin de cours.</p>
+      <div class="appli">
+        <h3>Mes tâches</h3>
+        <form id="demo-form"><input id="demo-texte" placeholder="Nouvelle tâche…" aria-label="Nouvelle tâche" autocomplete="off"><button>Ajouter</button></form>
+        <ul id="demo-liste"></ul>
+        <p class="compte" id="demo-compte"></p>
+      </div>
+      <div class="journal" id="demo-journal" aria-live="polite"></div>
+    </div>
+<pre><code>const taches = [
+  { texte: "Lire le chapitre 7", faite: true },
+  { texte: "Faire le quiz", faite: false },
+];
+
+function afficher() {
+  liste.innerHTML = "";
+  for (const t of taches) {
+    const li = document.createElement("li");
+    li.textContent = t.texte;
+    li.classList.toggle("fait", t.faite);
+    li.addEventListener("click", () => {
+      t.faite = !t.faite;      // on change les données…
+      afficher();              // …puis on redessine
+    });
+    liste.append(li);
+  }
+  compte.textContent =
+    taches.filter((t) => !t.faite).length + " à faire";
+}
+
+form.addEventListener("submit", (e) => {
+  e.preventDefault();          // pas de rechargement
+  taches.push({ texte: champ.value, faite: false });
+  champ.value = "";
+  afficher();
+});</code></pre>
+  </div>
+</section>
+
+
+<style>
+.chap{border-bottom:1px solid var(--bord)}
+.chap:nth-of-type(even){background:var(--bg2)}
+.chap h2{font-size:clamp(27px,3.6vw,40px)}
+.num{display:block;font:700 15px "Source Sans 3",sans-serif;color:var(--acc);margin-bottom:4px}
+.but{color:var(--doux);font-size:17px;margin:0 0 18px}
+.retenir{border-left:4px solid var(--or);padding:10px 16px;margin:20px 0;background:color-mix(in srgb,var(--or) 9%,transparent);border-radius:0 8px 8px 0}
+.retenir b:first-child{color:var(--or)}
+.attention{border-left:4px solid var(--rouge);padding:10px 16px;margin:20px 0;background:color-mix(in srgb,var(--rouge) 8%,transparent);border-radius:0 8px 8px 0}
+.essaie{border:1px dashed var(--acc);padding:10px 16px;margin:20px 0;border-radius:8px}
+.essaie b:first-child{color:var(--acc)}
+.check{margin-top:24px;padding:16px 18px;border:1px solid var(--bord);border-radius:10px;background:var(--bg)}
+.check>p{margin:0 0 10px;font-weight:700}
+.choix{display:grid;gap:8px}
+.choix button{display:block;width:100%;text-align:left;min-height:44px;padding:10px 14px;border:1px solid var(--bord);border-radius:8px;background:transparent;color:var(--ink);cursor:pointer;line-height:1.35}
+.choix button:hover:not(:disabled){border-color:var(--acc)}
+.choix button.bon{border-color:var(--vert);background:color-mix(in srgb,var(--vert) 14%,transparent)}
+.choix button.faux{border-color:var(--rouge);background:color-mix(in srgb,var(--rouge) 12%,transparent)}
+.explic{margin:10px 0 0;font-size:16px;color:var(--doux)}
+.explic b{color:var(--ink)}
+.tab{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:16px;margin:12px 0}
+th,td{padding:8px 10px;border-bottom:1px solid var(--bord);text-align:left;vertical-align:top}
+th{font-size:14px;color:var(--doux);font-weight:700}
+.fig{position:relative;min-height:300px;border:1px solid var(--bord);border-radius:10px;background:var(--bg);margin:14px 0;overflow:hidden}
+.fig>canvas,.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.ctrl{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;margin:6px 0 4px;font-size:16px}
+.ctrl label{display:flex;align-items:center;gap:8px;min-height:44px}
+.ctrl input[type=range]{width:150px;accent-color:var(--acc)}
+.ctrl input[type=checkbox]{width:20px;height:20px;accent-color:var(--acc)}
+.ctrl output{font:600 15px "JetBrains Mono",monospace;min-width:4ch}
+.legende{font-size:15px;color:var(--doux);margin:4px 0 0}
+@media(max-width:600px){table{font-size:14px}th,td{padding:6px 5px}}
+</style>
+<main id="chapitres"></main>
+
+<style>
+.quiz{background:var(--bg2)}
+.quiz h2,.defi h2{font-size:clamp(30px,4.4vw,44px)}
+.q{margin:18px 0;padding:18px;border:1px solid var(--bord);border-radius:10px;background:var(--bg)}
+.q .enonce{font-weight:700;margin:0 0 10px}
+.score{display:flex;flex-wrap:wrap;align-items:center;gap:14px;margin:20px 0 0;padding:16px 18px;border-radius:10px;border:1px solid var(--bord);background:var(--bg)}
+.score strong{font:800 clamp(30px,5vw,44px) Outfit,sans-serif;color:var(--acc)}
+.btn{min-height:44px;padding:8px 18px;border-radius:8px;border:1px solid var(--acc);background:transparent;color:var(--ink);font-weight:700;cursor:pointer}
+</style>
+<section class="band quiz" id="quiz">
+  <div class="col">
+    <span class="num">Épreuve finale</span>
+    <h2>Le quiz</h2>
+    <p class="but">16 questions sur tout le cours. Une seule tentative par question, l'explication s'affiche tout de suite. Vise 12 bonnes réponses ou plus avant d'attaquer le challenge.</p>
+    <div id="questions"></div>
+    <div class="score"><span>Score</span><strong id="score">0 / 16</strong><span id="verdict" style="flex:1 1 220px;color:var(--doux)"></span><button class="btn" id="refaire" type="button">Recommencer le quiz</button></div>
+  </div>
+</section>
+
+<style>
+.etapes{counter-reset:e;list-style:none;padding:0;margin:16px 0}
+.etapes>li{counter-increment:e;position:relative;padding:14px 16px 14px 58px;margin:10px 0;border:1px solid var(--bord);border-radius:10px;background:var(--bg2)}
+.etapes>li::before{content:counter(e);position:absolute;left:16px;top:14px;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:var(--acc);color:#16181f;font-weight:700}
+.etapes label{display:flex;gap:10px;align-items:flex-start;cursor:pointer}
+.etapes input{width:20px;height:20px;margin-top:4px;flex:none;accent-color:var(--vert)}
+details{margin:10px 0;border:1px solid var(--bord);border-radius:8px;padding:0 14px;background:var(--bg)}
+summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:700;color:var(--acc)}
+details[open]{padding-bottom:12px}
+.fichier{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:16px 0 -6px;font:600 15px "JetBrains Mono",monospace}
+.copier{min-height:36px;padding:4px 12px;border-radius:6px;border:1px solid var(--bord);background:var(--bg);color:var(--ink);cursor:pointer;font:600 14px "Source Sans 3",sans-serif}
+.bonus{border:1px dashed var(--or);border-radius:10px;padding:14px 18px;margin-top:22px}
+.bonus h3{color:var(--or);margin-top:0}
+footer{padding:28px max(5vw,16px);color:var(--doux);font-size:15px;text-align:center}
+</style>
+<section class="band defi" id="challenge">
+  <div class="col">
+    <span class="num">Challenge</span>
+    <h2>Construis ta propre appli de tâches</h2>
+    <div class="but"><p>Avec uniquement ce cours, crée une application de liste de tâches complète, dans un dossier avec trois fichiers : <code>index.html</code>, <code>style.css</code> et <code>app.js</code>. Elle doit garder les tâches après un rechargement. Ouvre <code>index.html</code> dans ton navigateur et garde la console (F12) ouverte. Coche chaque étape quand elle marche.</p></div>
+    <ol class="etapes" id="etapes"><li><label><input type="checkbox" data-e="0"><span><b>La page.</b> Dans <code>index.html</code> : un titre, un formulaire (un champ texte + un bouton « Ajouter »), une liste vide <code>&lt;ul id="liste"&gt;</code>, un paragraphe pour le compteur, et trois boutons de filtre « Toutes », « À faire », « Faites ». Relie <code>style.css</code> et <code>app.js</code> (avec <code>defer</code>). (Chapitre 1)</span></label></li><li><label><input type="checkbox" data-e="1"><span><b>Les données.</b> Dans <code>app.js</code>, crée un tableau <code>taches</code> de 2 objets d'exemple <code>{ id, texte, faite }</code>, et une fonction <code>afficher()</code> qui vide la liste puis crée un <code>&lt;li&gt;</code> par tâche (avec <code>textContent</code>). Appelle-la au démarrage. (Chapitres 5, 6, 7)</span></label></li><li><label><input type="checkbox" data-e="2"><span><b>Ajouter.</b> À l'envoi du formulaire : pas de rechargement, on ignore un texte vide, on ajoute la tâche (<code>id: Date.now()</code>), on vide le champ et on réaffiche. (Chapitre 8)</span></label></li><li><label><input type="checkbox" data-e="3"><span><b>Cocher et supprimer.</b> Chaque <code>&lt;li&gt;</code> a un <code>data-id</code> et un bouton « × ». Un clic sur la tâche bascule <code>faite</code> (et le texte apparaît barré grâce à une classe CSS), un clic sur « × » la supprime. Un seul écouteur, sur la liste. (Chapitres 7 et 8)</span></label></li><li><label><input type="checkbox" data-e="4"><span><b>Le compteur.</b> Affiche « 3 tâches à faire » (« 1 tâche à faire » au singulier, « Tout est fait ! » s'il n'en reste aucune). (Chapitres 3 et 5)</span></label></li><li><label><input type="checkbox" data-e="5"><span><b>Les filtres.</b> Les trois boutons changent une variable <code>filtre</code> (« toutes », « afaire », « faites ») ; <code>afficher()</code> ne montre que les tâches correspondantes, et le bouton actif est mis en valeur. (Chapitres 3, 5, 7)</span></label></li><li><label><input type="checkbox" data-e="6"><span><b>La mémoire.</b> Les tâches sont enregistrées dans <code>localStorage</code> à chaque changement et rechargées au démarrage. Vérification : ajoute une tâche, recharge la page (F5), elle est toujours là. (Chapitre 10)</span></label></li><li><label><input type="checkbox" data-e="7"><span><b>Le test du pirate.</b> Ajoute la tâche <code>&lt;img src=x onerror=alert(1)&gt;</code> : elle doit s'afficher comme du texte, sans alerte. (Chapitre 7)</span></label></li></ol>
+    <details><summary>Indice : structure de afficher()</summary><pre><code>function afficher() {
+  liste.innerHTML = &quot;&quot;;                        // vider (pas de texte utilisateur ici : OK)
+  const visibles = taches.filter((t) =&gt; {
+    if (filtre === &quot;afaire&quot;) return !t.faite;
+    if (filtre === &quot;faites&quot;) return t.faite;
+    return true;
+  });
+  for (const t of visibles) {
+    const li = document.createElement(&quot;li&quot;);
+    li.dataset.id = t.id;
+    // … un &lt;span&gt; pour le texte, un &lt;button class=&quot;supprimer&quot;&gt; pour la croix
+    liste.append(li);
+  }
+}</code></pre></details><details><summary>Indice : le clic sur la liste</summary><pre><code>liste.addEventListener(&quot;click&quot;, (e) =&gt; {
+  const li = e.target.closest(&quot;li&quot;);
+  if (!li) return;
+  const id = Number(li.dataset.id);        // dataset donne du texte
+  if (e.target.closest(&quot;.supprimer&quot;)) {
+    taches = taches.filter((t) =&gt; t.id !== id);
+  } else {
+    const t = taches.find((t) =&gt; t.id === id);
+    t.faite = !t.faite;
+  }
+  majTout();                               // sauver + afficher
+});</code></pre></details><details><summary>Indice : le pluriel du compteur</summary><pre><code>const n = taches.filter((t) =&gt; !t.faite).length;
+compteur.textContent = n === 0 ? &quot;Tout est fait !&quot; : `${n} tâche${n &gt; 1 ? &quot;s&quot; : &quot;&quot;} à faire`;</code></pre></details><details><summary>Indice : au rechargement, les exemples reviennent au lieu de mes tâches</summary><p>Au démarrage, charge d'abord <code>localStorage</code>, et n'utilise les exemples que s'il n'y a rien : <code>let taches = charger() ?? [exemples]</code>. Pense à mettre <code>let</code> (et pas <code>const</code>) si tu réaffectes <code>taches</code> avec <code>filter</code>.</p></details>
+    <details><summary>Solution complète (ne l'ouvre qu'après avoir vraiment essayé)</summary><p class="fichier">index.html <button class="copier" type="button" data-copier="sol0">Copier</button></p><pre id="sol0"><code>&lt;!DOCTYPE html&gt;
+&lt;html lang=&quot;fr&quot;&gt;
+&lt;head&gt;
+  &lt;meta charset=&quot;UTF-8&quot;&gt;
+  &lt;meta name=&quot;viewport&quot; content=&quot;width=device-width, initial-scale=1&quot;&gt;
+  &lt;title&gt;Mes tâches&lt;/title&gt;
+  &lt;link rel=&quot;stylesheet&quot; href=&quot;style.css&quot;&gt;
+  &lt;script src=&quot;app.js&quot; defer&gt;&lt;/script&gt;
+&lt;/head&gt;
+&lt;body&gt;
+  &lt;main&gt;
+    &lt;h1&gt;Mes tâches&lt;/h1&gt;
+    &lt;form id=&quot;form&quot;&gt;
+      &lt;input id=&quot;champ&quot; placeholder=&quot;Nouvelle tâche…&quot; aria-label=&quot;Nouvelle tâche&quot; autocomplete=&quot;off&quot;&gt;
+      &lt;button&gt;Ajouter&lt;/button&gt;
+    &lt;/form&gt;
+    &lt;div class=&quot;filtres&quot;&gt;
+      &lt;button type=&quot;button&quot; data-filtre=&quot;toutes&quot; class=&quot;actif&quot;&gt;Toutes&lt;/button&gt;
+      &lt;button type=&quot;button&quot; data-filtre=&quot;afaire&quot;&gt;À faire&lt;/button&gt;
+      &lt;button type=&quot;button&quot; data-filtre=&quot;faites&quot;&gt;Faites&lt;/button&gt;
+    &lt;/div&gt;
+    &lt;ul id=&quot;liste&quot;&gt;&lt;/ul&gt;
+    &lt;p id=&quot;compteur&quot;&gt;&lt;/p&gt;
+  &lt;/main&gt;
+&lt;/body&gt;
+&lt;/html&gt;</code></pre><p class="fichier">style.css <button class="copier" type="button" data-copier="sol1">Copier</button></p><pre id="sol1"><code>body { font-family: system-ui, sans-serif; background: #f4f4f0; margin: 0; }
+main { max-width: 520px; margin: 40px auto; padding: 0 16px; }
+form { display: flex; gap: 8px; }
+input { flex: 1; padding: 10px; font-size: 16px; }
+button { padding: 10px 14px; font-size: 16px; cursor: pointer; }
+.filtres { display: flex; gap: 6px; margin: 14px 0; }
+.filtres .actif { background: #16181f; color: #fff; }
+ul { list-style: none; padding: 0; }
+li { display: flex; align-items: center; gap: 10px; padding: 10px; background: #fff; margin-bottom: 6px; border-radius: 6px; cursor: pointer; }
+li.faite span { text-decoration: line-through; opacity: 0.5; }
+.supprimer { margin-left: auto; border: 0; background: none; color: crimson; font-size: 20px; }</code></pre><p class="fichier">app.js <button class="copier" type="button" data-copier="sol2">Copier</button></p><pre id="sol2"><code>const form = document.querySelector(&quot;#form&quot;);
+const champ = document.querySelector(&quot;#champ&quot;);
+const liste = document.querySelector(&quot;#liste&quot;);
+const compteur = document.querySelector(&quot;#compteur&quot;);
+const boutonsFiltre = document.querySelectorAll(&quot;[data-filtre]&quot;);
+
+let filtre = &quot;toutes&quot;;
+let taches = charger() ?? [
+  { id: 1, texte: &quot;Lire le cours de JavaScript&quot;, faite: true },
+  { id: 2, texte: &quot;Réussir le challenge&quot;, faite: false },
+];
+
+// ---- stockage
+function charger() {
+  try {
+    return JSON.parse(localStorage.getItem(&quot;taches&quot;));   // null si rien d&#x27;enregistré
+  } catch {
+    return null;
+  }
+}
+function sauver() {
+  try {
+    localStorage.setItem(&quot;taches&quot;, JSON.stringify(taches));
+  } catch {
+    // stockage refusé : l&#x27;appli marche quand même, sans mémoire
+  }
+}
+
+// ---- affichage : reconstruit la liste à partir des données
+function afficher() {
+  liste.innerHTML = &quot;&quot;;
+  const visibles = taches.filter((t) =&gt; {
+    if (filtre === &quot;afaire&quot;) return !t.faite;
+    if (filtre === &quot;faites&quot;) return t.faite;
+    return true;
+  });
+  for (const t of visibles) {
+    const li = document.createElement(&quot;li&quot;);
+    li.dataset.id = t.id;
+    li.classList.toggle(&quot;faite&quot;, t.faite);
+    const texte = document.createElement(&quot;span&quot;);
+    texte.textContent = t.texte;                  // textContent : jamais interprété
+    const croix = document.createElement(&quot;button&quot;);
+    croix.className = &quot;supprimer&quot;;
+    croix.type = &quot;button&quot;;
+    croix.textContent = &quot;×&quot;;
+    croix.setAttribute(&quot;aria-label&quot;, `Supprimer ${t.texte}`);
+    li.append(texte, croix);
+    liste.append(li);
+  }
+  const n = taches.filter((t) =&gt; !t.faite).length;
+  compteur.textContent = n === 0 ? &quot;Tout est fait !&quot; : `${n} tâche${n &gt; 1 ? &quot;s&quot; : &quot;&quot;} à faire`;
+  boutonsFiltre.forEach((b) =&gt; b.classList.toggle(&quot;actif&quot;, b.dataset.filtre === filtre));
+}
+
+function majTout() {
+  sauver();
+  afficher();
+}
+
+// ---- actions
+form.addEventListener(&quot;submit&quot;, (e) =&gt; {
+  e.preventDefault();
+  const texte = champ.value.trim();
+  if (!texte) return;
+  taches.push({ id: Date.now(), texte, faite: false });
+  champ.value = &quot;&quot;;
+  champ.focus();
+  majTout();
+});
+
+liste.addEventListener(&quot;click&quot;, (e) =&gt; {
+  const li = e.target.closest(&quot;li&quot;);
+  if (!li) return;
+  const id = Number(li.dataset.id);
+  if (e.target.closest(&quot;.supprimer&quot;)) {
+    taches = taches.filter((t) =&gt; t.id !== id);
+  } else {
+    const t = taches.find((t) =&gt; t.id === id);
+    t.faite = !t.faite;
+  }
+  majTout();
+});
+
+boutonsFiltre.forEach((b) =&gt; b.addEventListener(&quot;click&quot;, () =&gt; {
+  filtre = b.dataset.filtre;
+  afficher();
+}));
+
+afficher();</code></pre></details>
+    <div class="bonus"><h3>Bonus, pour aller plus loin</h3><ul><li><b>Modifier :</b> un double-clic (<code>dblclick</code>) sur une tâche remplace son texte par un champ ; Entrée enregistre, Échap annule.</li><li><b>Tout effacer :</b> un bouton « Supprimer les tâches faites » (une ligne avec <code>filter</code>).</li><li><b>Échéances :</b> ajoute un champ date au formulaire ; affiche les tâches en retard en rouge (compare avec <code>new Date()</code>), et trie la liste par date avec <code>sort</code>.</li></ul></div>
+  </div>
+</section>
+
+<footer><a href="index.html">← Tous les cours</a> · Ta progression est gardée dans ce navigateur.</footer>
+
+<script>
+{
+const D = {"id": "js", "chap": [{"id": "j1", "titre": "Où s'écrit JavaScript et comment le voir", "but": "Lancer ton premier script et utiliser la console.", "html": "\n<p>HTML décrit le contenu, CSS l'apparence, et <b>JavaScript<\/b> le comportement. Contrairement à PHP, JavaScript s'exécute <b>dans le navigateur<\/b>, sur l'ordinateur du visiteur.<\/p>\n<p>Crée deux fichiers dans un même dossier :<\/p>\n<pre><code>&lt;!-- index.html --&gt;\n&lt;!DOCTYPE html&gt;\n&lt;html lang=&quot;fr&quot;&gt;\n&lt;head&gt;\n  &lt;meta charset=&quot;UTF-8&quot;&gt;\n  &lt;title&gt;Mon premier JS&lt;/title&gt;\n  &lt;script src=&quot;script.js&quot; defer&gt;&lt;/script&gt;\n&lt;/head&gt;\n&lt;body&gt;\n  &lt;h1 id=&quot;titre&quot;&gt;Bonjour&lt;/h1&gt;\n&lt;/body&gt;\n&lt;/html&gt;<\/code><\/pre>\n<pre><code>// script.js\nconsole.log(&quot;Le script est chargé !&quot;);\ndocument.querySelector(&quot;#titre&quot;).textContent = &quot;Bonjour depuis JavaScript&quot;;<\/code><\/pre>\n<p>Ouvre <code>index.html<\/code> dans le navigateur (un double-clic suffit). Le titre a changé.<\/p>\n<ul>\n<li><code>defer<\/code> : le script attend que toute la page soit lue avant de s'exécuter. Sans lui, il pourrait chercher <code>#titre<\/code> avant qu'il existe. Mets-le toujours.<\/li>\n<li>Une instruction se termine par <code>;<\/code> (souvent facultatif, mais prends l'habitude).<\/li>\n<li>Commentaires : <code>// une ligne<\/code> et <code>/* plusieurs lignes */<\/code>.<\/li>\n<\/ul>\n<h3>La console : ton meilleur ami<\/h3>\n<p>Appuie sur <b>F12<\/b>, onglet <b>Console<\/b>. Tu y vois :<\/p>\n<ul>\n<li>ce que tu affiches avec <code>console.log(…)<\/code> ;<\/li>\n<li>les <b>erreurs en rouge<\/b>, avec le fichier et la ligne (clique dessus pour y aller) ;<\/li>\n<li>une ligne de commande : tape <code>2 + 2<\/code> puis Entrée, ou <code>document.title<\/code>.<\/li>\n<\/ul>\n<div class=\"essaie\"><b>Essaie :<\/b> dans la console, tape <code>document.body.style.background = \"pink\"<\/code>. Tu viens de modifier la page en direct.<\/div>\n<div class=\"retenir\"><b>À retenir :<\/b> <code>&lt;script src=\"…\" defer&gt;<\/code> dans le <code>&lt;head&gt;<\/code>. F12 → Console pour voir les <code>console.log<\/code> et les erreurs.<\/div>\n", "q": {"e": "Ton script cherche un élément avec querySelector et obtient null, alors que l'élément est bien dans le HTML. Que vérifier en premier ?", "c": ["Que le fichier s'appelle script.js", "Que la balise <script> a l'attribut defer (ou est placée en fin de body)", "Que le navigateur est à jour"], "b": 1, "x": "Sans <b>defer<\/b>, un script dans le &lt;head&gt; s'exécute avant que le reste de la page soit lu : l'élément n'existe pas encore."}}, {"id": "j2", "titre": "Variables et types", "but": "Ranger des valeurs et savoir de quel type elles sont.", "html": "\n<pre><code>let score = 0;            // let : la valeur pourra changer\nconst prenom = &quot;Evan&quot;;    // const : ne pourra pas être réaffectée\nscore = score + 10;       // OK\nprenom = &quot;Lina&quot;;          // ERREUR : on ne réaffecte pas une const<\/code><\/pre>\n<p>Règle simple : <b><code>const<\/code> par défaut<\/b>, <code>let<\/code> seulement si la valeur doit changer. (Tu croiseras <code>var<\/code> dans de vieux codes : ne l'utilise pas.)<\/p>\n<h3>Les types de base<\/h3>\n<div class=\"tab\"><table>\n<thead><tr><th>Type<\/th><th>Exemple<\/th><\/tr><\/thead>\n<tbody>\n<tr><td>nombre (<code>number<\/code>)<\/td><td><code>42<\/code>, <code>3.14<\/code>, <code>-7<\/code> (entiers et décimaux, même type)<\/td><\/tr>\n<tr><td>texte (<code>string<\/code>)<\/td><td><code>\"Bonjour\"<\/code>, <code>'Bonjour'<\/code>, <code>`Bonjour`<\/code><\/td><\/tr>\n<tr><td>booléen (<code>boolean<\/code>)<\/td><td><code>true<\/code>, <code>false<\/code><\/td><\/tr>\n<tr><td>absence de valeur<\/td><td><code>undefined<\/code> (jamais rempli), <code>null<\/code> (vide exprès)<\/td><\/tr>\n<tr><td>tableau, objet<\/td><td><code>[1, 2, 3]<\/code>, <code>{ nom: \"Evan\" }<\/code> (chapitres 5 et 6)<\/td><\/tr>\n<\/tbody><\/table><\/div>\n<pre><code>typeof 42          // &quot;number&quot;\ntypeof &quot;42&quot;        // &quot;string&quot;\nNumber(&quot;42&quot;)       // 42      (texte → nombre)\nString(42)         // &quot;42&quot;    (nombre → texte)\nparseFloat(&quot;3.5€&quot;) // 3.5<\/code><\/pre>\n<h3>Les gabarits de texte (avec des accents graves)<\/h3>\n<pre><code>const age = 19;\nconst phrase = `${prenom} a ${age} ans`;          // &quot;Evan a 19 ans&quot;\nconst calcul = `Dans 5 ans : ${age + 5} ans`;      // on peut mettre un calcul\nconst multi = `Ligne 1\nLigne 2`;                                          // et plusieurs lignes<\/code><\/pre>\n<div class=\"attention\"><b>Piège :<\/b> <code>\"5\" + 3<\/code> donne <code>\"53\"<\/code> (le <code>+<\/code> colle les textes), mais <code>\"5\" * 3<\/code> donne <code>15<\/code>. Ce que tape un utilisateur dans un champ est <b>toujours<\/b> du texte : convertis-le avec <code>Number()<\/code> avant de calculer.<\/div>\n<div class=\"retenir\"><b>À retenir :<\/b> <code>const<\/code> par défaut, <code>let<\/code> si ça change. Gabarits <code>`… ${x} …`<\/code>. Les valeurs des champs sont du texte.<\/div>\n", "q": {"e": "const a = \"10\"; const b = 5; Que vaut a + b ?", "c": ["15", "\"105\"", "Une erreur"], "b": 1, "x": "Si l'un des deux est un texte, <code>+<\/code> <b>colle<\/b> : \"10\" + 5 = \"105\". Il faut Number(a) + b pour obtenir 15."}}, {"id": "j3", "titre": "Comparaisons et conditions", "but": "Faire des choix dans le code.", "html": "\n<pre><code>const note = 12;\nif (note &gt;= 10) {\n  console.log(&quot;Validé&quot;);\n} else if (note &gt;= 8) {\n  console.log(&quot;Rattrapage&quot;);\n} else {\n  console.log(&quot;Non validé&quot;);\n}<\/code><\/pre>\n<h3>Toujours <code>===<\/code><\/h3>\n<pre><code>5 === 5      // true\n5 === &quot;5&quot;    // false : types différents\n5 == &quot;5&quot;     // true  : == convertit… et provoque des bugs. À éviter.\n5 !== 6      // true  : « différent »<\/code><\/pre>\n<h3>Combiner<\/h3>\n<pre><code>if (age &gt;= 18 &amp;&amp; inscrit) { }          // ET\nif (role === &quot;admin&quot; || role === &quot;prof&quot;) { }   // OU\nif (!inscrit) { }                      // NON<\/code><\/pre>\n<h3>Vrai et faux « par défaut » (truthy / falsy)<\/h3>\n<p>Dans une condition, ces valeurs comptent comme <b>fausses<\/b> : <code>false<\/code>, <code>0<\/code>, <code>\"\"<\/code> (texte vide), <code>null<\/code>, <code>undefined<\/code>, <code>NaN<\/code>. Tout le reste compte comme vrai, y compris <code>\"0\"<\/code> et <code>[]<\/code>.<\/p>\n<pre><code>const texte = champ.value.trim();\nif (!texte) return;    // si le champ est vide, on s&#x27;arrête<\/code><\/pre>\n<h3>Les raccourcis utiles<\/h3>\n<pre><code>const statut = note &gt;= 10 ? &quot;Validé&quot; : &quot;Non validé&quot;;  // condition ? si vrai : si faux\nconst pseudo = nom ?? &quot;Anonyme&quot;;                       // nom, sauf s&#x27;il est null ou undefined\nconst taille = options?.taille;                        // ?. : pas d&#x27;erreur si options n&#x27;existe pas<\/code><\/pre>\n<div class=\"retenir\"><b>À retenir :<\/b> <code>if / else if / else<\/code>, <code>===<\/code> toujours, <code>&amp;&amp;<\/code> <code>||<\/code> <code>!<\/code>. <code>0<\/code>, <code>\"\"<\/code>, <code>null<\/code>, <code>undefined<\/code> comptent comme faux.<\/div>\n", "q": {"e": "if (\"\") { console.log(\"oui\"); } else { console.log(\"non\"); } Qu'est-ce qui s'affiche ?", "c": ["oui", "non", "Rien"], "b": 1, "x": "Un texte vide est <b>falsy<\/b> : il compte comme faux dans une condition."}}, {"id": "j4", "titre": "Les fonctions", "but": "Regrouper du code réutilisable, et comprendre les fonctions fléchées.", "html": "\n<pre><code>function aire(largeur, hauteur) {\n  return largeur * hauteur;\n}\nconsole.log(aire(4, 3));   // 12<\/code><\/pre>\n<p>Les <b>paramètres<\/b> (<code>largeur<\/code>, <code>hauteur<\/code>) reçoivent les valeurs de l'appel. <code>return<\/code> renvoie le résultat et arrête la fonction. Sans <code>return<\/code>, elle renvoie <code>undefined<\/code>.<\/p>\n<h3>Les fonctions fléchées<\/h3>\n<p>Une autre façon d'écrire, très utilisée, surtout pour les petites fonctions passées à d'autres fonctions :<\/p>\n<pre><code>const aire = (largeur, hauteur) =&gt; largeur * hauteur;   // return implicite sur une ligne\nconst double = (x) =&gt; x * 2;\nconst saluer = (nom) =&gt; {\n  const phrase = `Bonjour ${nom}`;\n  return phrase;                                          // avec des accolades, il faut return\n};<\/code><\/pre>\n<h3>Valeurs par défaut<\/h3>\n<pre><code>function saluer(nom = &quot;inconnu&quot;) {\n  return `Bonjour ${nom}`;\n}\nsaluer();         // &quot;Bonjour inconnu&quot;<\/code><\/pre>\n<h3>Une fonction est une valeur<\/h3>\n<p>On peut ranger une fonction dans une variable, ou la donner à une autre fonction qui l'appellera plus tard. C'est le principe des <b>événements<\/b> (chapitre 8) et de <code>map<\/code> / <code>filter<\/code> (chapitre 5) :<\/p>\n<pre><code>setTimeout(() =&gt; console.log(&quot;2 secondes plus tard&quot;), 2000);\nbouton.addEventListener(&quot;click&quot;, () =&gt; console.log(&quot;cliqué&quot;));<\/code><\/pre>\n<h3>La portée<\/h3>\n<p>Une variable déclarée dans des accolades <code>{ }<\/code> n'existe que dans ces accolades. Une fonction voit les variables de l'endroit où elle a été écrite (et des niveaux au-dessus), pas l'inverse.<\/p>\n<pre><code>const total = 10;\nfunction afficher() {\n  const message = `Total : ${total}`;   // OK : total est visible\n}\nconsole.log(message);                   // ERREUR : message n&#x27;existe que dans la fonction<\/code><\/pre>\n<div class=\"retenir\"><b>À retenir :<\/b> <code>function nom(a, b) { return …; }<\/code> ou <code>(a, b) =&gt; …<\/code>. Une fonction peut être donnée à une autre pour être appelée plus tard.<\/div>\n", "q": {"e": "const f = (x) => { x * 2; }; Que renvoie f(3) ?", "c": ["6", "undefined", "Une erreur"], "b": 1, "x": "Avec des <b>accolades<\/b>, la fonction fléchée n'a pas de return implicite. Il faudrait <code>{ return x * 2; }<\/code> ou <code>(x) =&gt; x * 2<\/code>."}}, {"id": "j5", "titre": "Les tableaux", "but": "Manipuler des listes : ajouter, parcourir, transformer, filtrer.", "html": "\n<pre><code>const notes = [12, 15, 9];\nnotes[0];           // 12 (on compte à partir de 0)\nnotes.length;       // 3\nnotes.push(18);     // ajoute à la fin → [12, 15, 9, 18]\nnotes.pop();        // retire le dernier\nnotes.includes(15); // true\nnotes.indexOf(9);   // 2 (-1 si absent)<\/code><\/pre>\n<h3>Parcourir<\/h3>\n<pre><code>for (const n of notes) {\n  console.log(n);\n}\nnotes.forEach((n, i) =&gt; console.log(`Note ${i + 1} : ${n}`));<\/code><\/pre>\n<h3>Les trois méthodes les plus utiles<\/h3>\n<p>Elles prennent une fonction, l'appellent sur chaque élément, et <b>renvoient un nouveau tableau<\/b> (l'original ne change pas) :<\/p>\n<pre><code>const notes = [12, 15, 9, 18];\n\nnotes.map((n) =&gt; n + 1);          // [13, 16, 10, 19]  transforme chaque élément\nnotes.filter((n) =&gt; n &gt;= 10);     // [12, 15, 18]      garde ceux pour qui c&#x27;est vrai\nnotes.find((n) =&gt; n &gt; 14);        // 15                le premier qui correspond (ou undefined)\n\nnotes.reduce((somme, n) =&gt; somme + n, 0);   // 54      combine tout en une valeur<\/code><\/pre>\n<h3>Retirer un élément<\/h3>\n<pre><code>const i = notes.indexOf(9);\nif (i !== -1) notes.splice(i, 1);          // retire 1 élément à la position i\n\nconst sansNeuf = notes.filter((n) =&gt; n !== 9);   // ou : un nouveau tableau sans lui<\/code><\/pre>\n<h3>Trier<\/h3>\n<pre><code>notes.sort((a, b) =&gt; a - b);    // du plus petit au plus grand\nnoms.sort((a, b) =&gt; a.localeCompare(b));   // ordre alphabétique (accents compris)<\/code><\/pre>\n<div class=\"attention\"><b>Piège :<\/b> <code>[10, 9, 1].sort()<\/code> sans fonction trie comme du texte et donne <code>[1, 10, 9]<\/code>. Pour des nombres, donne toujours <code>(a, b) =&gt; a - b<\/code>.<\/div>\n<div class=\"retenir\"><b>À retenir :<\/b> <code>push<\/code>, <code>length<\/code>, <code>for…of<\/code>. <code>map<\/code> transforme, <code>filter<\/code> garde, <code>find<\/code> cherche, et ils renvoient un nouveau tableau.<\/div>\n", "q": {"e": "Que renvoie [1, 2, 3, 4].filter((n) => n % 2 === 0) ?", "c": ["[1, 3]", "[2, 4]", "true"], "b": 1, "x": "filter garde les éléments pour lesquels la fonction renvoie true : ici les nombres pairs."}}, {"id": "j6", "titre": "Les objets et le JSON", "but": "Représenter des choses avec des propriétés, et des listes de choses.", "html": "\n<pre><code>const projet = {\n  titre: &quot;Latice&quot;,\n  annee: 2025,\n  techs: [&quot;Java&quot;, &quot;JavaFX&quot;],\n  termine: true,\n};\nprojet.titre;            // &quot;Latice&quot;\nprojet[&quot;annee&quot;];         // 2025 (utile si la clé est dans une variable)\nprojet.equipe = 3;       // ajoute une propriété\ndelete projet.termine;   // en retire une<\/code><\/pre>\n<p>Un objet <code>const<\/code> peut être modifié : <code>const<\/code> empêche seulement de remplacer l'objet entier.<\/p>\n<h3>Une liste d'objets : la forme de presque toutes les données<\/h3>\n<pre><code>const taches = [\n  { id: 1, texte: &quot;Réviser&quot;, faite: false },\n  { id: 2, texte: &quot;Coder&quot;,   faite: true },\n];\nconst restantes = taches.filter((t) =&gt; !t.faite).length;   // 1\nconst t2 = taches.find((t) =&gt; t.id === 2);                  // l&#x27;objet complet\nt2.faite = false;                                           // modifie l&#x27;objet dans le tableau<\/code><\/pre>\n<h3>Méthodes : des fonctions rangées dans un objet<\/h3>\n<pre><code>const compteur = {\n  valeur: 0,\n  ajouter() { this.valeur++; },   // this = l&#x27;objet lui-même\n};\ncompteur.ajouter();<\/code><\/pre>\n<h3>Déstructurer : sortir des valeurs d'un objet<\/h3>\n<pre><code>const { titre, annee } = projet;            // deux variables d&#x27;un coup\nconst [premiere, deuxieme] = projet.techs;   // marche aussi avec les tableaux\nconst copie = { ...projet, annee: 2026 };    // ... copie toutes les propriétés<\/code><\/pre>\n<h3>JSON : transformer des données en texte<\/h3>\n<pre><code>const texte = JSON.stringify(taches);   // &#x27;[{&quot;id&quot;:1,&quot;texte&quot;:&quot;Réviser&quot;,&quot;faite&quot;:false},…]&#x27;\nconst retour = JSON.parse(texte);        // de nouveau un vrai tableau d&#x27;objets<\/code><\/pre>\n<p>On en a besoin pour enregistrer des données (chapitre 10) ou les échanger avec un serveur (chapitre 9).<\/p>\n<div class=\"retenir\"><b>À retenir :<\/b> <code>{ cle: valeur }<\/code>, <code>objet.cle<\/code>. Tableau d'objets + <code>find<\/code> / <code>filter<\/code>. <code>JSON.stringify<\/code> ↔ <code>JSON.parse<\/code>.<\/div>\n", "q": {"e": "const p = { nom: \"Evan\" }; const cle = \"nom\"; Comment lire la valeur avec la variable cle ?", "c": ["p.cle", "p[cle]", "p.\"nom\""], "b": 1, "x": "<code>p.cle<\/code> cherche une propriété qui s'appelle littéralement « cle ». Les <b>crochets<\/b> utilisent la valeur de la variable."}}, {"id": "j7", "titre": "Le DOM : lire et modifier la page", "but": "Trouver des éléments HTML et les modifier depuis JavaScript.", "html": "\n<p>Le <b>DOM<\/b> est la page HTML vue par JavaScript : un arbre d'objets, un par balise. <code>document<\/code> en est la racine.<\/p>\n<h3>Trouver des éléments<\/h3>\n<pre><code>const titre = document.querySelector(&quot;#titre&quot;);        // le premier qui correspond (sélecteur CSS)\nconst cartes = document.querySelectorAll(&quot;.carte&quot;);     // tous (une liste)\ncartes.forEach((c) =&gt; console.log(c.textContent));<\/code><\/pre>\n<p>Les sélecteurs sont ceux du CSS : <code>\"#id\"<\/code>, <code>\".classe\"<\/code>, <code>\"nav a\"<\/code>, <code>\"[data-id='3']\"<\/code>. Si rien ne correspond, <code>querySelector<\/code> renvoie <code>null<\/code>.<\/p>\n<h3>Modifier<\/h3>\n<pre><code>titre.textContent = &quot;Nouveau titre&quot;;      // le texte\ntitre.classList.add(&quot;actif&quot;);            // ajoute une classe CSS\ntitre.classList.remove(&quot;actif&quot;);\ntitre.classList.toggle(&quot;actif&quot;);         // ajoute si absente, retire si présente\ntitre.style.color = &quot;crimson&quot;;           // un style direct (préfère les classes)\nlien.href = &quot;https://exemple.fr&quot;;        // un attribut\nimage.setAttribute(&quot;alt&quot;, &quot;Logo&quot;);\ncarte.dataset.id;                        // lit data-id=&quot;…&quot;<\/code><\/pre>\n<h3>Créer et ajouter<\/h3>\n<pre><code>const li = document.createElement(&quot;li&quot;);\nli.textContent = &quot;Nouvel élément&quot;;\nli.className = &quot;tache&quot;;\nliste.append(li);          // à la fin de la liste\nli.remove();               // retire l&#x27;élément de la page<\/code><\/pre>\n<div class=\"attention\"><b>innerHTML et la sécurité :<\/b> <code>el.innerHTML = \"&lt;b&gt;Salut&lt;/b&gt;\"<\/code> interprète le HTML. Pratique pour du contenu que tu as écrit toi-même, <b>dangereux<\/b> avec un texte tapé par l'utilisateur (il pourrait y glisser un script). Pour un texte utilisateur : <code>textContent<\/code>, toujours.<\/div>\n<h3>Changer le style : la bonne méthode<\/h3>\n<p>Plutôt que d'écrire des styles en JavaScript, décris l'état en CSS et bascule une classe :<\/p>\n<pre><code>.tache.faite { text-decoration: line-through; opacity: .6; }<\/code><\/pre>\n<pre><code>li.classList.toggle(&quot;faite&quot;, tache.faite);   // le 2e argument force : true = ajouter, false = retirer<\/code><\/pre>\n<div class=\"retenir\"><b>À retenir :<\/b> <code>querySelector<\/code> pour trouver, <code>textContent<\/code> / <code>classList<\/code> pour modifier, <code>createElement<\/code> + <code>append<\/code> pour créer. Texte utilisateur → <code>textContent<\/code>, jamais <code>innerHTML<\/code>.<\/div>\n", "q": {"e": "Tu veux afficher le pseudo tapé par un visiteur dans un <span>. Quelle ligne choisir ?", "c": ["span.innerHTML = pseudo;", "span.textContent = pseudo;", "Les deux sont pareilles"], "b": 1, "x": "<b>textContent<\/b> affiche le texte tel quel. innerHTML interpréterait du HTML ou un script glissé dans le pseudo."}}, {"id": "j8", "titre": "Les événements", "but": "Réagir aux clics, à la frappe et aux formulaires.", "html": "\n<pre><code>const bouton = document.querySelector(&quot;#plus&quot;);\nlet n = 0;\nbouton.addEventListener(&quot;click&quot;, () =&gt; {\n  n++;\n  compteur.textContent = n;\n});<\/code><\/pre>\n<p><code>addEventListener(type, fonction)<\/code> : « quand cet événement arrive sur cet élément, appelle cette fonction ». La fonction n'est pas appelée tout de suite, seulement à chaque clic.<\/p>\n<h3>Les événements courants<\/h3>\n<div class=\"tab\"><table>\n<thead><tr><th>Événement<\/th><th>Quand<\/th><\/tr><\/thead>\n<tbody>\n<tr><td><code>click<\/code><\/td><td>clic (ou Entrée / Espace sur un bouton)<\/td><\/tr>\n<tr><td><code>input<\/code><\/td><td>à chaque modification d'un champ<\/td><\/tr>\n<tr><td><code>change<\/code><\/td><td>quand une case, une liste ou un champ est validé<\/td><\/tr>\n<tr><td><code>submit<\/code><\/td><td>envoi d'un formulaire (bouton ou touche Entrée)<\/td><\/tr>\n<tr><td><code>keydown<\/code><\/td><td>une touche est enfoncée<\/td><\/tr>\n<tr><td><code>mousemove<\/code>, <code>pointermove<\/code><\/td><td>la souris bouge<\/td><\/tr>\n<\/tbody><\/table><\/div>\n<h3>L'objet événement<\/h3>\n<pre><code>champ.addEventListener(&quot;input&quot;, (e) =&gt; {\n  console.log(e.target.value);    // e.target = l&#x27;élément concerné\n});\ndocument.addEventListener(&quot;keydown&quot;, (e) =&gt; {\n  if (e.key === &quot;Escape&quot;) fermer();\n});<\/code><\/pre>\n<h3>Les formulaires : <code>preventDefault<\/code><\/h3>\n<p>Par défaut, envoyer un formulaire recharge la page. Pour le traiter en JavaScript, on bloque ce comportement :<\/p>\n<pre><code>form.addEventListener(&quot;submit&quot;, (e) =&gt; {\n  e.preventDefault();               // pas de rechargement\n  const texte = champ.value.trim();\n  if (!texte) return;               // champ vide : on ne fait rien\n  ajouter(texte);\n  champ.value = &quot;&quot;;\n  champ.focus();\n});<\/code><\/pre>\n<p>Écouter <code>submit<\/code> plutôt que le clic sur le bouton : ça marche aussi avec la touche Entrée.<\/p>\n<h3>La délégation : un seul écouteur pour toute une liste<\/h3>\n<p>Quand des éléments sont créés et recréés (une liste de tâches), on met un seul écouteur sur le <b>parent<\/b>, et on regarde quel enfant a été cliqué :<\/p>\n<pre><code>liste.addEventListener(&quot;click&quot;, (e) =&gt; {\n  const li = e.target.closest(&quot;li&quot;);       // remonte jusqu&#x27;au &lt;li&gt; cliqué\n  if (!li) return;\n  if (e.target.matches(&quot;.supprimer&quot;)) supprimer(Number(li.dataset.id));\n  else basculer(Number(li.dataset.id));\n});<\/code><\/pre>\n<p><code>closest(sélecteur)<\/code> remonte les parents jusqu'à en trouver un qui correspond. <code>matches(sélecteur)<\/code> teste l'élément lui-même.<\/p>\n<div class=\"retenir\"><b>À retenir :<\/b> <code>el.addEventListener(\"click\", fonction)<\/code>. <code>e.target<\/code>, <code>e.key<\/code>, <code>e.preventDefault()<\/code>. Pour une liste qui change : un écouteur sur le parent + <code>closest<\/code>.<\/div>\n", "q": {"e": "bouton.addEventListener(\"click\", afficher()); — avec des parenthèses après afficher. Que se passe-t-il ?", "c": ["afficher est appelée à chaque clic", "afficher est appelée une seule fois tout de suite, et ce qu'elle renvoie est donné comme écouteur", "Rien de spécial"], "b": 1, "x": "Avec <code>()<\/code>, on <b>appelle<\/b> la fonction immédiatement. Il faut donner la fonction elle-même : <code>addEventListener(\"click\", afficher)<\/code>."}}, {"id": "j9", "titre": "Le temps et l'asynchrone", "but": "Exécuter du code plus tard, et récupérer des données sur le réseau.", "html": "\n<h3>Plus tard, ou régulièrement<\/h3>\n<pre><code>const id = setTimeout(() =&gt; console.log(&quot;dans 2 s&quot;), 2000);   // une fois\nclearTimeout(id);                                                // annuler\n\nconst horloge = setInterval(() =&gt; {\n  heure.textContent = new Date().toLocaleTimeString(&quot;fr-FR&quot;);\n}, 1000);                                                        // toutes les secondes\nclearInterval(horloge);<\/code><\/pre>\n<p>Pour les animations fluides, on utilise <code>requestAnimationFrame<\/code> : c'est le sujet du cours d'animation.<\/p>\n<h3>L'asynchrone : ne pas bloquer la page<\/h3>\n<p>Charger un fichier sur le réseau prend du temps. JavaScript ne s'arrête pas pour attendre : il lance la demande et continue. Le résultat arrive plus tard, sous forme de <b>promesse<\/b> (<code>Promise<\/code>). Avec <code>async<\/code> / <code>await<\/code>, on l'écrit comme du code normal :<\/p>\n<pre><code>async function chargerProjets() {\n  try {\n    const reponse = await fetch(&quot;projets.json&quot;);      // attend la réponse du serveur\n    if (!reponse.ok) throw new Error(`Erreur ${reponse.status}`);\n    const projets = await reponse.json();             // attend la lecture et le JSON.parse\n    afficher(projets);\n  } catch (erreur) {\n    message.textContent = &quot;Impossible de charger les projets.&quot;;\n    console.error(erreur);\n  }\n}\nchargerProjets();<\/code><\/pre>\n<ul>\n<li><code>await<\/code> ne s'utilise que dans une fonction <code>async<\/code> (ou au premier niveau d'un module).<\/li>\n<li><code>try<\/code> / <code>catch<\/code> attrape les erreurs : réseau coupé, fichier absent…<\/li>\n<li><code>fetch<\/code> ne marche pas en ouvrant le fichier en double-clic (<code>file://<\/code>) : il faut un petit serveur. Dans VS Code, l'extension <b>Live Server<\/b> fait ça en un clic.<\/li>\n<\/ul>\n<h3>Envoyer des données<\/h3>\n<pre><code>await fetch(&quot;https://api.exemple.fr/messages&quot;, {\n  method: &quot;POST&quot;,\n  headers: { &quot;Content-Type&quot;: &quot;application/json&quot; },\n  body: JSON.stringify({ pseudo, message }),\n});<\/code><\/pre>\n<div class=\"retenir\"><b>À retenir :<\/b> <code>setTimeout<\/code> une fois, <code>setInterval<\/code> en boucle. <code>async<\/code> / <code>await<\/code> + <code>fetch<\/code> pour le réseau, dans un <code>try<\/code> / <code>catch<\/code>.<\/div>\n", "q": {"e": "console.log(\"A\"); setTimeout(() => console.log(\"B\"), 0); console.log(\"C\"); Dans quel ordre ?", "c": ["A, B, C", "A, C, B", "B, A, C"], "b": 1, "x": "Même avec 0 ms, setTimeout met la fonction <b>en file d'attente<\/b> : elle ne s'exécute qu'une fois le code en cours terminé. Donc A, C, puis B."}}, {"id": "j10", "titre": "Garder des données et organiser son code", "but": "Enregistrer dans le navigateur et structurer une petite application.", "html": "\n<h3>localStorage : une petite mémoire qui survit au rechargement<\/h3>\n<pre><code>localStorage.setItem(&quot;theme&quot;, &quot;sombre&quot;);      // enregistrer (toujours du texte)\nlocalStorage.getItem(&quot;theme&quot;);                 // &quot;sombre&quot; (ou null si absent)\nlocalStorage.removeItem(&quot;theme&quot;);<\/code><\/pre>\n<p>Il ne stocke que du texte : pour un tableau ou un objet, on passe par JSON.<\/p>\n<pre><code>function sauver(taches) {\n  localStorage.setItem(&quot;taches&quot;, JSON.stringify(taches));\n}\nfunction charger() {\n  try {\n    return JSON.parse(localStorage.getItem(&quot;taches&quot;)) ?? [];\n  } catch {\n    return [];     // données abîmées ou stockage refusé : on repart de zéro\n  }\n}<\/code><\/pre>\n<p>Les données restent sur cet ordinateur, dans ce navigateur. <code>sessionStorage<\/code> fonctionne pareil mais s'efface à la fermeture de l'onglet.<\/p>\n<h3>Le schéma « données → affichage »<\/h3>\n<p>La façon la plus simple de ne pas se perdre dans une application :<\/p>\n<ol>\n<li>les <b>données<\/b> sont dans une variable (un tableau d'objets) : c'est la seule vérité ;<\/li>\n<li>une fonction <code>afficher()<\/code> reconstruit la partie de la page à partir des données ;<\/li>\n<li>chaque action de l'utilisateur <b>modifie les données<\/b>, puis appelle <code>sauver()<\/code> et <code>afficher()<\/code>.<\/li>\n<\/ol>\n<pre><code>let taches = charger();\n\nfunction ajouter(texte) {\n  taches.push({ id: Date.now(), texte, faite: false });   // Date.now() : un nombre unique\n  majTout();\n}\nfunction majTout() {\n  sauver(taches);\n  afficher();\n}<\/code><\/pre>\n<p>On ne modifie jamais un élément de la page « à la main » à côté : sinon la page et les données finissent par ne plus être d'accord.<\/p>\n<h3>Découper en modules<\/h3>\n<p>Quand le code grossit, on le range dans plusieurs fichiers avec <code>export<\/code> / <code>import<\/code> :<\/p>\n<pre><code>// stockage.js\nexport function sauver(t) { … }\nexport function charger() { … }\n\n// app.js\nimport { sauver, charger } from &quot;./stockage.js&quot;;<\/code><\/pre>\n<pre><code>&lt;script type=&quot;module&quot; src=&quot;app.js&quot;&gt;&lt;/script&gt;<\/code><\/pre>\n<p><code>type=\"module\"<\/code> est obligatoire pour <code>import<\/code>, et implique automatiquement <code>defer<\/code>. Comme <code>fetch<\/code>, les modules demandent un petit serveur (Live Server).<\/p>\n<div class=\"retenir\"><b>À retenir :<\/b> <code>localStorage<\/code> + <code>JSON.stringify<\/code> / <code>JSON.parse<\/code>. Données → <code>afficher()<\/code> ; chaque action change les données puis réaffiche.<\/div>\n", "q": {"e": "localStorage.setItem(\"liste\", [1, 2]); puis getItem(\"liste\") renvoie… ?", "c": ["Le tableau [1, 2]", "Le texte \"1,2\"", "null"], "b": 1, "x": "localStorage convertit tout en <b>texte<\/b> : le tableau devient \"1,2\" et on a perdu sa structure. Il faut <code>JSON.stringify<\/code> à l'enregistrement et <code>JSON.parse<\/code> à la lecture."}}], "quiz": [{"e": "Où s'exécute le JavaScript d'une page web ?", "c": ["Sur le serveur", "Dans le navigateur du visiteur", "Dans la base de données"], "b": 1, "x": "C'est la grande différence avec PHP."}, {"e": "Pourquoi ajouter defer à la balise <script src> dans le <head> ?", "c": ["Pour charger le script plus tard dans la journée", "Pour exécuter le script une fois toute la page lue", "Pour le rendre plus rapide"], "b": 1, "x": "Sans defer, le script s'exécute avant que les éléments existent."}, {"e": "Quelle déclaration utiliser pour une valeur qui ne sera jamais réaffectée ?", "c": ["var", "let", "const"], "b": 2, "x": "const par défaut, let si la valeur change."}, {"e": "Que vaut `Total : ${2 + 3}` ?", "c": ["\"Total : 2 + 3\"", "\"Total : 5\"", "Une erreur"], "b": 1, "x": "Dans un gabarit, ${…} est évalué."}, {"e": "Que vaut 7 === \"7\" ?", "c": ["true", "false", "undefined"], "b": 1, "x": "=== compare aussi le type : un nombre n'est pas un texte."}, {"e": "Lesquelles de ces valeurs comptent comme fausses dans un if ?", "c": ["0, \"\", null, undefined", "\"0\", [], {}", "Toutes"], "b": 0, "x": "\"0\" (un texte non vide), [] et {} comptent comme vrais."}, {"e": "Que renvoie [3, 1, 2].map((n) => n * 10) ?", "c": ["[30, 10, 20]", "[10, 20, 30]", "60"], "b": 0, "x": "map transforme chaque élément et garde l'ordre."}, {"e": "Comment trouver la tâche dont l'id vaut 5 dans un tableau taches ?", "c": ["taches[5]", "taches.find((t) => t.id === 5)", "taches.filter(5)"], "b": 1, "x": "taches[5] serait le 6e élément, pas celui dont l'id vaut 5."}, {"e": "Que fait JSON.parse('[1,2]') ?", "c": ["Renvoie le texte '[1,2]'", "Renvoie le tableau [1, 2]", "Enregistre dans le navigateur"], "b": 1, "x": "JSON.parse transforme du texte JSON en données."}, {"e": "Pour modifier la classe d'un élément selon un état, que préférer ?", "c": ["el.style.textDecoration = …", "el.classList.toggle(\"faite\", etat)", "el.innerHTML = …"], "b": 1, "x": "L'apparence se décrit en CSS, JavaScript bascule la classe."}, {"e": "Pourquoi faut-il e.preventDefault() dans un écouteur submit ?", "c": ["Pour vider le formulaire", "Pour empêcher le rechargement de la page", "Pour valider les champs"], "b": 1, "x": "Par défaut, envoyer un formulaire navigue vers une nouvelle page."}, {"e": "Une liste de tâches est recréée à chaque affichage. Où mettre l'écouteur de clic ?", "c": ["Sur chaque <li>, à chaque fois", "Une seule fois sur la liste parente, avec e.target.closest(\"li\")", "Sur document.body uniquement"], "b": 1, "x": "La délégation : un seul écouteur, qui marche même pour les éléments créés plus tard."}, {"e": "Dans quel ordre : console.log(1); setTimeout(() => console.log(2)); console.log(3);", "c": ["1, 2, 3", "1, 3, 2", "2, 1, 3"], "b": 1, "x": "La fonction de setTimeout attend que le code en cours soit fini."}, {"e": "Pourquoi entourer un fetch d'un try / catch ?", "c": ["Pour aller plus vite", "Pour gérer proprement une panne réseau ou un fichier absent", "C'est obligatoire pour await"], "b": 1, "x": "Sans ça, l'erreur arrête le script et l'utilisateur ne voit rien."}, {"e": "Comment enregistrer un tableau d'objets dans localStorage ?", "c": ["localStorage.setItem(\"t\", taches)", "localStorage.setItem(\"t\", JSON.stringify(taches))", "localStorage.t = taches"], "b": 1, "x": "localStorage ne garde que du texte."}, {"e": "Dans le schéma « données → affichage », que fait-on quand l'utilisateur coche une tâche ?", "c": ["On barre le texte directement dans la page", "On change tache.faite dans les données, puis on sauvegarde et on appelle afficher()", "On recharge la page"], "b": 1, "x": "Les données sont la seule vérité ; la page est redessinée à partir d'elles."}], "nbEtapes": 8};
+const $ = (s) => document.querySelector(s);
+const cle = "cours-" + D.id;
+const garde = (() => { try { return JSON.parse(localStorage.getItem(cle)) || {}; } catch (e) { return {}; } })();
+garde.chap = garde.chap || {}; garde.quiz = garde.quiz || {}; garde.etapes = garde.etapes || {};
+const sauver = () => { try { localStorage.setItem(cle, JSON.stringify(garde)); } catch (e) { /* sans mémoire : le cours marche quand même */ } };
+const esc = (t) => String(t).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+const choix = (q) => `<div class="choix">${q.c.map((c, i) => `<button type="button" data-i="${i}">${esc(c)}</button>`).join("")}</div><p class="explic" hidden></p>`;
+function marquer(el, q, i) {
+  el.querySelectorAll(".choix button").forEach((b, j) => { b.disabled = true; if (j === q.b) b.classList.add("bon"); else if (j === i) b.classList.add("faux"); });
+  const ex = el.querySelector(".explic");
+  ex.hidden = false;
+  ex.innerHTML = `<b>${i === q.b ? "Bonne réponse." : "Pas tout à fait."}</b> ${q.x}`;
+}
+$("#chapitres").innerHTML = D.chap.map((c, n) => `
+<section class="band chap" id="${c.id}"><div class="col">
+  <span class="num">Chapitre ${n + 1} sur ${D.chap.length}</span>
+  <h2>${esc(c.titre)}</h2>
+  <p class="but"><b>Objectif :</b> ${esc(c.but)}</p>
+  ${c.html}
+  <div class="check" data-chap="${c.id}"><p>Vérification : ${esc(c.q.e)}</p>${choix(c.q)}</div>
+</div></section>`).join("");
+$("#questions").innerHTML = D.quiz.map((q, n) => `<div class="q" data-q="${n}"><p class="enonce">${n + 1}. ${esc(q.e)}</p>${choix(q)}</div>`).join("");
+function maj() {
+  const faits = D.chap.filter((c) => c.id in garde.chap).length;
+  const rep = Object.keys(garde.quiz).length;
+  const bons = Object.entries(garde.quiz).filter(([n, i]) => D.quiz[n].b === i).length;
+  const etapes = Object.values(garde.etapes).filter(Boolean).length;
+  $("#sommaire").innerHTML = D.chap.map((c, n) => `<li><a href="#${c.id}" class="${c.id in garde.chap ? "fait" : ""}">${n + 1}. ${esc(c.titre)}</a></li>`).join("")
+    + `<li><a href="#quiz" class="${rep === D.quiz.length ? "fait" : ""}">Quiz</a></li><li><a href="#challenge" class="${etapes === D.nbEtapes ? "fait" : ""}">Challenge</a></li>`;
+  const total = D.chap.length + D.quiz.length + D.nbEtapes;
+  $("#barre").style.width = ((faits + rep + etapes) / total * 100) + "%";
+  $("#barre-txt").textContent = `${faits}/${D.chap.length} chapitres · quiz ${rep}/${D.quiz.length} · challenge ${etapes}/${D.nbEtapes} étapes`;
+  $("#score").textContent = `${bons} / ${D.quiz.length}`;
+  const seuil = Math.round(D.quiz.length * 0.75), reste = D.quiz.length - rep;
+  $("#verdict").textContent = reste ? `Encore ${reste} question${reste > 1 ? "s" : ""}.` : bons >= seuil ? "Bravo : tu peux attaquer le challenge." : "Relis les chapitres des questions ratées, puis recommence le quiz.";
+}
+document.querySelectorAll(".check").forEach((el) => {
+  const c = D.chap.find((x) => x.id === el.dataset.chap);
+  if (c.id in garde.chap) marquer(el, c.q, garde.chap[c.id]);
+  el.querySelector(".choix").addEventListener("click", (e) => {
+    const b = e.target.closest("button"); if (!b || b.disabled) return;
+    garde.chap[c.id] = +b.dataset.i; sauver(); marquer(el, c.q, +b.dataset.i); maj();
+  });
+});
+document.querySelectorAll(".q").forEach((el) => {
+  const n = el.dataset.q, q = D.quiz[n];
+  if (n in garde.quiz) marquer(el, q, garde.quiz[n]);
+  el.querySelector(".choix").addEventListener("click", (e) => {
+    const b = e.target.closest("button"); if (!b || b.disabled) return;
+    garde.quiz[n] = +b.dataset.i; sauver(); marquer(el, q, +b.dataset.i); maj();
+  });
+});
+$("#refaire").addEventListener("click", () => {
+  garde.quiz = {}; sauver();
+  document.querySelectorAll(".q").forEach((el) => {
+    el.querySelectorAll(".choix button").forEach((b) => { b.disabled = false; b.className = ""; });
+    el.querySelector(".explic").hidden = true;
+  });
+  maj(); $("#quiz").scrollIntoView();
+});
+document.querySelectorAll("#etapes input").forEach((cb) => {
+  cb.checked = !!garde.etapes[cb.dataset.e];
+  cb.addEventListener("change", () => { garde.etapes[cb.dataset.e] = cb.checked; sauver(); maj(); });
+});
+document.querySelectorAll("[data-copier]").forEach((b) => b.addEventListener("click", () => {
+  navigator.clipboard.writeText(document.getElementById(b.dataset.copier).textContent)
+    .then(() => { b.textContent = "Copié"; }, () => { b.textContent = "Sélectionne et copie à la main"; });
+}));
+maj();
+}
+</script>
+<script>
+{
+
+const taches = [{ texte: "Lire le chapitre 7", faite: true }, { texte: "Faire le quiz", faite: false }];
+const liste = document.getElementById("demo-liste"), compte = document.getElementById("demo-compte");
+const form = document.getElementById("demo-form"), champ = document.getElementById("demo-texte"), journal = document.getElementById("demo-journal");
+const lignes = [];
+const noter = (t) => { lignes.unshift(t); lignes.length = Math.min(lignes.length, 3); journal.textContent = lignes.join("\n"); journal.style.whiteSpace = "pre-line"; };
+function afficher() {
+  liste.innerHTML = "";
+  taches.forEach((t, i) => {
+    const li = document.createElement("li");
+    const s = document.createElement("span"); s.textContent = t.texte;
+    const b = document.createElement("button"); b.type = "button"; b.textContent = "×"; b.setAttribute("aria-label", "Supprimer");
+    li.classList.toggle("fait", t.faite);
+    li.append(s, b);
+    li.addEventListener("click", (e) => {
+      if (e.target === b) { taches.splice(i, 1); noter(`click → bouton × : tâche ${i} supprimée`); }
+      else { t.faite = !t.faite; noter(`click → tâche ${i} : faite = ${t.faite}`); }
+      afficher();
+    });
+    liste.append(li);
+  });
+  const n = taches.filter((t) => !t.faite).length;
+  compte.textContent = n ? `${n} à faire` : "Tout est fait !";
+}
+form.addEventListener("submit", (e) => {
+  e.preventDefault();
+  const t = champ.value.trim();
+  if (!t) { noter("submit → champ vide : ignoré"); return; }
+  taches.push({ texte: t, faite: false });
+  noter(`submit → ajout de « ${t} »`);
+  champ.value = "";
+  afficher();
+});
+champ.addEventListener("input", () => noter(`input → valeur = "${champ.value}"`));
+afficher();
+noter("Prêt. Clique sur une tâche ou ajoute-en une.");
+
+}
+</script>
+</body>
+</html>
