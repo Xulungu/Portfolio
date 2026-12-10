@@ -51,7 +51,7 @@ Petit outil propre au fichier : `sprite(stops)` pré-dessine un dégradé rond (
 | **possessio** | Classe `possede` (page en noir et blanc, titres qui tremblent). Chaque élément (`prendre`) se retourne l'un après l'autre (`rotate(180deg)` ou `scaleX(-1)`, avec une transition « élastique »), des murmures rouges apparaissent et montent, puis tout se remet et `rendre()`. |
 | **ruina** | Le ciel s'embrase ; une pluie de météores tombe, de plus en plus dense. Chaque impact laisse un cratère fumant et **pousse** les éléments proches (fonction `pousser` : une vitesse dirigée à l'opposé de l'impact, plus forte quand on est près). Un météore géant grossit en approchant, puis à l'impact : flash, ondes de choc, crevasses en fusion, toute la page est soufflée, et un ressort ramène chaque élément à sa place. |
 | **sigillum** (Konami) | Un sceau se trace petit à petit (`k` = proportion de la longueur déjà dessinée de chaque ligne brisée), puis le démon ouvre les yeux. |
-| **reality.exe** | La réalité du portfolio se corrompt en cinq phases, puis tout revient exactement comme avant. Détails juste en dessous. |
+| **reality.exe** | La réalité du portfolio se corrompt de plus en plus fort, jusqu'à un écran noir, puis tout revient exactement comme avant. Détails juste en dessous. |
 
 ### Ruina en détail : une physique en trois lignes
 
@@ -67,23 +67,22 @@ p.el.style.transform = `translate(${p.x}px, ${p.y}px) rotate(${p.rot}deg)`;
 pour que les éléments aient le temps de voler avant d'être rappelés.
 
 
-### reality.exe en détail : une histoire en cinq phases
+### reality.exe en détail : une corruption qui empire
 
-Tout le sort tient dans **une seule boucle** (`boucle`) de 18,5 secondes. Une variable `phase` (0 à 5) dit où on en est, et un tableau de dates `T` dit quand passer à la suivante : `if (phase === 1 && t >= T.rupture) { phase = 2; … }`. Chaque changement de phase ne s'exécute donc qu'une fois.
+Tout le sort tient dans **une seule boucle** (`boucle`) d'environ 21 secondes. Une variable `phase` dit où on en est, et un tableau de dates `T` dit quand passer à la suivante : `if (phase === 1 && t >= T.rupture) { phase = 2; … }`. Chaque changement de phase ne s'exécute donc qu'une fois. Une variable `rage = 1 + t / 3` grandit avec le temps : elle multiplie le nombre et la taille des pixels, pour que tout empire.
 
 | Phase | Quand | Ce qui se passe |
 |---|---|---|
-| 1. Infection | 0 s | À chaque image, des « pixels » carrés de couleurs criardes apparaissent **le long du trajet** du curseur (`avant + (souris − avant) × k` avec `k` au hasard : la traînée reste continue même si la souris va vite). Leurs positions sont arrondies à une grille de 4 px pour l'effet pixelisé. Ils s'estompent en 0,5 à 1,4 s. |
-| 2. Déni | 3 s | Un `TreeWalker` parcourt **tous les nœuds de texte** de la page (pas seulement l'écran) et garde leur texte d'origine dans `textes`. Toutes les 0,1 s, `corrompre(force)` remplace des lettres au hasard par des symboles (`█▓▒░#@…`), parfois remet le texte normal (le « déni »). La force augmente avec le temps. Les liens et boutons se plaignent : classe `reality-plainte` + `data-reality="pourquoi tu me touches"`, affiché par un `::after` en CSS (le vrai texte n'est pas touché, juste rendu transparent). Ça arrive au survol, au focus clavier, et toutes les 0,7 s sur un bouton au hasard. |
-| 3. Rupture | 6 s | Classe `reality-rupture` sur `<html>` (le tremblement existant, mais en boucle). Un voile `reality-inverse` avec `backdrop-filter: invert(1)` inverse les couleurs : il clignote, mais **jamais plus de ~2 fois par seconde** (au-delà de 3 flashs par seconde, un clignotement peut déclencher des crises chez les personnes photosensibles). Des **clones** (`cloneNode`) des éléments à l'écran sont posés par-dessus, décalés et tremblants ; on leur retire leurs `id` (sinon il y aurait des doublons) et on les rend `inert`. |
-| 4. Conscience | 9 s | Le chaos s'arrête, la page s'assombrit (`reality-noir sombre`), une fenêtre d'alerte rétro s'ouvre et le message s'écrit lettre par lettre (`ALERTE.slice(0, nombre de lettres)`). |
-| 5. Effacement | 12,5 s | Écran noir total. **Sous le noir**, `toutRemettre()` rend chaque texte d'origine, retire les plaintes, les clones, le voile et le canvas. Puis la phrase s'écrit, et le noir s'efface : la page est intacte. |
+| 1. Infection | 0 s | À chaque image, des « pixels » carrés de couleurs criardes apparaissent **le long du trajet** du curseur (`avant + (souris − avant) × k` avec `k` au hasard : la traînée reste continue même si la souris va vite). Leurs positions sont arrondies à une grille de 4 px pour l'effet pixelisé. En plus, des blocs corrompus apparaissent n'importe où à l'écran, de plus en plus souvent (la « contagion »). |
+| 2. Déni | 5 s | Un `TreeWalker` parcourt **tous les nœuds de texte** de la page et garde leur texte d'origine. Toutes les 0,1 s, `corrompre(force)` remplace des lettres par des symboles (`█▓▒░#@…`), remplace parfois un texte entier par un intrus (`null`, `404`, `it sees you`…), et remet parfois le texte normal (le « déni »). `sauter()` décale quelques éléments de côté pendant 0,1 s, comme une image qui décroche. Les liens et boutons se plaignent (« pourquoi tu me touches »…) au survol, au focus clavier, et tout seuls plusieurs fois par seconde : classe `reality-plainte` + un `::after` en CSS (le vrai texte est juste rendu transparent). |
+| 3. Rupture | 11 s | La page tremble fort en continu (`reality-seisme`). Un voile avec `backdrop-filter` inverse les couleurs ou les décale (`hue-rotate`), mais **jamais plus de ~2 fois par seconde** (au-delà de 3 flashs par seconde, un clignotement peut déclencher des crises chez les personnes photosensibles). Toutes les 1,75 s, chaque élément à l'écran reçoit **deux clones** (`cloneNode`) qui tremblent en sens opposés, l'un rose, l'autre cyan ; on leur retire leurs `id` (sinon il y aurait des doublons) et on les rend `inert`. De fines bandes colorées déchirent l'écran. Les textes sont presque illisibles. |
+| 4. Effacement | 18 s | Écran noir total. **Sous le noir**, `toutRemettre()` rend chaque texte d'origine, chaque style (`rendre`), retire les plaintes, les clones, le voile et le canvas. Puis le noir s'efface : la page est intacte. |
 
 **Les petits détails :**
 
 - **« Leaving already? :( »** : un écouteur `mouseout` sur le document repère le curseur qui sort **par le haut** de la page (`e.clientY <= 0` et `relatedTarget` vide), c'est-à-dire vers les onglets ou la croix. On affiche alors une petite fenêtre dans la page pendant 2,2 s. Rien n'empêche de fermer : on n'utilise pas `beforeunload`.
-- **« You again? » / « I remember you. »** : le nombre de lancers est compté dans `sessionStorage` (clé `reality`), comme le grimoire : il est oublié à la fermeture de l'onglet. La 2ᵉ fois et à partir de la 3ᵉ, une ligne s'ajoute sous l'alerte.
-- **Animations réduites** : le sort se contente d'une notification avec le message.
+- **« You again? » / « I remember you. »** : le nombre de lancers est compté dans `sessionStorage` (clé `reality`), comme le grimoire : il est oublié à la fermeture de l'onglet. La 2ᵉ fois et à partir de la 3ᵉ, la phrase s'écrit sur l'écran noir (qui dure alors 2 secondes de plus pour qu'on ait le temps de la lire).
+- **Animations réduites** : le sort se contente d'une notification.
 - Si l'onglet est caché pendant le sort, la boucle peut sauter plusieurs phases d'un coup : c'est pour ça que `toutRemettre()` est aussi appelée à la toute fin (elle peut être appelée deux fois sans problème).
 - Le mot contient un point : `interface.js` ajoute chaque touche d'un caractère (dont `.`) à `saisie`, donc `"reality.exe"` se tape comme les autres. L'`id` du sort est aussi `"reality.exe"`.
 

@@ -9,7 +9,7 @@
      spiritus   -> des esprits traversent l'écran et fuient le curseur
      possessio  -> la page est possédée : les textes se retournent, des voix murmurent
      ruina      -> pluie de météores, puis un météore géant souffle toute la page
-     reality.exe -> la réalité du portfolio se corrompt (pixels, textes, rupture, alerte, écran noir)
+     reality.exe -> la réalité du portfolio se corrompt (pixels, textes, rupture, écran noir)
      Konami     -> le sceau du démon
    ========================================================================== */
 (function () {
@@ -741,14 +741,15 @@
   });
 
   // ==================================================================
-  // REALITY.EXE : la réalité du portfolio se corrompt, en cinq phases
-  //   infection (le curseur laisse des pixels corrompus) → déni (les textes déraillent,
-  //   les boutons se plaignent) → rupture (tremblement, couleurs inversées, éléments dédoublés)
-  //   → conscience (une fenêtre d'alerte) → effacement (écran noir, une phrase), puis tout revient.
+  // REALITY.EXE : la réalité du portfolio se corrompt, de plus en plus fort
+  //   infection (pixels corrompus derrière le curseur, puis partout) → déni (les textes
+  //   déraillent, les éléments sautent, les boutons se plaignent) → rupture (séisme, couleurs
+  //   inversées, éléments dédoublés) → effacement : écran noir, puis tout revient.
   // Aucune vraie manipulation du navigateur : tout est dessiné dans la page et retiré à la fin.
   // ==================================================================
   const GLYPHES = "█▓▒░#@%&$?!<>/\\|~^*";
   const PLAINTES = ["pourquoi tu me touches", "ne clique pas", "arrête", "laisse-moi", "je ne marche plus", "tu me fais mal", "?"];
+  const INTRUS = ["ERROR", "null", "undefined", "NaN", "0xDEAD", "404", "help", "it sees you", "laisse-moi sortir"];
   const PIXELS = ["#ff00ff", "#00ffff", "#00ff66", "#ffffff", "#000000", "#ff2d55"];
   const BOUTONS = "a, button, [role='button'], summary";
   const HORS_REALITE = "script, style, noscript, textarea, .grimoire, .notifications, .banniere-demon, .consentement-bandeau, .consentement-panneau, [class^='reality-']";
@@ -757,15 +758,17 @@
     let fois = 1;
     try { fois = (+sessionStorage.getItem("reality") || 0) + 1; sessionStorage.setItem("reality", fois); } catch (e) { /* sans mémoire : toujours la première fois */ }
     const souvenir = fois === 2 ? "You again?" : fois >= 3 ? "I remember you." : "";
-    const ALERTE = "WARNING: ENTITY_000 HAS DETECTED YOU." + (souvenir ? "\n\n" + souvenir : "");
-    if (reduit) { notifier(ALERTE.replace("\n\n", " "), "ombre"); fini(); return; }
+    if (reduit) { notifier("La réalité vacille un instant…" + (souvenir ? " " + souvenir : ""), "ombre"); fini(); return; }
 
-    const T = { deni: 3, rupture: 6, conscience: 9, noir: 12.5, phrase: 14, retour: 17.5, fin: 18.5 };
+    const T = { deni: 5, rupture: 11, noir: 18 };
+    T.retour = T.noir + (souvenir ? 4.5 : 2.5); // un peu plus de noir pour lire le souvenir
+    T.fin = T.retour + 1;
     const [cv, ctx] = toile();
     const L = cv.width, H = cv.height;
     const pixels = [];
+    const couleur = () => PIXELS[(Math.random() * PIXELS.length) | 0];
     let avant = { x: souris.x, y: souris.y };
-    let phase = 0, prochainTic = 0, prochainFlash = 0, prochainePlainte = 0;
+    let phase = 0, prochainTic = 0, prochainFlash = 0, prochainePlainte = 0, prochainClone = 0;
 
     // « Leaving already? » : le curseur sort par le haut de la fenêtre (vers l'onglet ou la croix)
     const depart = (e) => {
@@ -779,8 +782,9 @@
     };
     document.addEventListener("mouseout", depart);
 
-    // phase 2 : on garde chaque texte d'origine pour pouvoir tout remettre
+    // phase 2 : on garde chaque texte et chaque style d'origine pour pouvoir tout remettre
     const textes = [];
+    let pris = [], sautes = [];
     const plaintes = new Map(); // bouton -> minuteur
     function plaindre(el, duree) {
       clearTimeout(plaintes.get(el));
@@ -799,19 +803,45 @@
     }
     const toucher = (e) => { const b = e.target.closest && e.target.closest(BOUTONS); if (b && !b.closest(HORS_REALITE)) plaindre(b, 1800); };
     function corrompre(force) {
-      const n = Math.ceil(textes.length * 0.04 + force * 30);
+      const n = Math.ceil(textes.length * 0.05 + force * 40);
       for (let i = 0; i < n && textes.length; i++) {
         const [noeud, origine] = textes[(Math.random() * textes.length) | 0];
-        noeud.nodeValue = Math.random() < 0.25 ? origine
+        const r = Math.random();
+        noeud.nodeValue = r < 0.2 ? origine // le « déni » : un instant, tout semble normal
+          : r < 0.2 + force * 0.12 ? INTRUS[(Math.random() * INTRUS.length) | 0]
           : [...origine].map((ch) => (ch.trim() && Math.random() < force ? GLYPHES[(Math.random() * GLYPHES.length) | 0] : ch)).join("");
       }
     }
+    // des éléments sautent de côté une fraction de seconde, comme une image qui « décroche »
+    function sauter(n, ampleur) {
+      sautes.forEach((p) => { p.el.style.transform = ""; });
+      sautes = Array.from({ length: Math.min(Math.round(n), pris.length) }, () => pris[(Math.random() * pris.length) | 0]);
+      sautes.forEach((p) => { p.el.style.transform = `translate(${alea(-ampleur, ampleur)}px, ${alea(-ampleur, ampleur) * 0.2}px) skewX(${alea(-12, 12)}deg)`; });
+    }
 
-    // phase 3 : un voile qui inverse les couleurs, et des doubles des éléments à l'écran
+    // phase 3 : un voile qui inverse (ou décale) les couleurs, et deux doubles de chaque élément à l'écran
     const inverse = document.createElement("div");
     inverse.className = "reality-inverse";
     let clones = [];
-    // phases 4 et 5 : le noir et la fenêtre
+    function dedoubler() {
+      clones.forEach((c) => c.remove());
+      clones = elementsVisibles(leger() ? 8 : 24, true).filter((el) => !el.matches("video, iframe, audio, [class^='reality-']")).flatMap((el) => {
+        const r = el.getBoundingClientRect();
+        return ["a", "b"].map((sens) => {
+          const c = el.cloneNode(true);
+          c.removeAttribute("id");
+          c.querySelectorAll("[id]").forEach((x) => x.removeAttribute("id"));
+          c.querySelectorAll("video, iframe, audio, canvas").forEach((x) => x.remove());
+          c.setAttribute("aria-hidden", "true");
+          c.inert = true;
+          c.classList.add("reality-clone", sens);
+          Object.assign(c.style, { left: r.left + "px", top: r.top + "px", width: r.width + "px", height: r.height + "px", animationDelay: -Math.random() + "s" });
+          document.body.append(c);
+          return c;
+        });
+      });
+    }
+    // phase finale : le noir (et le souvenir, à partir du 2e lancer)
     const noir = document.createElement("div");
     noir.className = "reality-noir";
     noir.setAttribute("aria-hidden", "true");
@@ -819,53 +849,55 @@
     phrase.className = "reality-phrase";
     noir.append(phrase);
     document.body.append(noir);
-    const fenetre = document.createElement("div");
-    fenetre.className = "reality-fenetre";
-    fenetre.setAttribute("role", "alert");
-    fenetre.innerHTML = '<div class="reality-barre"><span>reality.exe (Not Responding)</span><span aria-hidden="true">✕</span></div><div class="reality-corps"><span class="reality-icone" aria-hidden="true">⚠</span><p class="reality-message"></p></div>';
-    const message = fenetre.querySelector(".reality-message");
 
-    function finRupture() {
+    // sous l'écran noir, la page redevient exactement comme avant
+    function toutRemettre() {
       racine.classList.remove("reality-rupture");
       inverse.remove();
       clones.forEach((c) => c.remove());
       clones = [];
-    }
-    // sous l'écran noir, la page redevient exactement comme avant
-    function toutRemettre() {
-      finRupture();
       textes.forEach(([noeud, origine]) => { noeud.nodeValue = origine; });
       [...plaintes.keys()].forEach(calmer);
+      rendre(pris);
+      pris = [];
+      sautes = [];
       document.removeEventListener("pointerover", toucher);
       document.removeEventListener("focusin", toucher);
-      fenetre.remove();
       cv.remove();
     }
 
     boucle((t, dt) => {
-      // ---- phase 1 (et jusqu'au noir) : le curseur laisse une traînée de pixels corrompus
-      if (phase < 4) {
-        const n = Math.min(14, 1 + Math.hypot(souris.x - avant.x, souris.y - avant.y) / 6);
-        for (let i = 0; i < n && pixels.length < (leger() ? 400 : 1200); i++) {
-          const k = Math.random(); // réparti le long du trajet : une traînée continue même si le curseur va vite
+      const rage = 1 + t / 3; // tout empire avec le temps
+      if (phase < 3) {
+        const max = leger() ? 700 : 2500;
+        // la traînée du curseur, répartie le long du trajet : continue même si la souris va vite
+        const n = Math.min(30, (1 + Math.hypot(souris.x - avant.x, souris.y - avant.y) / 6) * rage);
+        for (let i = 0; i < n && pixels.length < max; i++) {
+          const k = Math.random(), taille = alea(3, 6 + rage * 4), barre = Math.random() < 0.08;
           pixels.push({
-            x: avant.x + (souris.x - avant.x) * k + alea(-10, 10), y: avant.y + (souris.y - avant.y) * k + alea(-10, 10),
-            taille: alea(3, 12), couleur: PIXELS[(Math.random() * PIXELS.length) | 0], vie: 1, duree: alea(0.5, 1.4), barre: Math.random() < 0.06,
+            x: avant.x + (souris.x - avant.x) * k + alea(-10, 10) * rage, y: avant.y + (souris.y - avant.y) * k + alea(-10, 10) * rage,
+            l: barre ? alea(60, 140 + rage * 40) : taille, h: barre ? 2 : taille, couleur: couleur(), vie: 1, duree: alea(0.6, 1.6),
           });
         }
         avant = { x: souris.x, y: souris.y };
+        // la contagion : des blocs corrompus apparaissent partout, de plus en plus souvent
+        if (Math.random() < Math.min(0.9, t * 0.06) && pixels.length < max) {
+          pixels.push({ x: alea(0, L), y: alea(0, H), l: alea(10, 30 + rage * 20), h: alea(4, 16 + rage * 4), couleur: couleur(), vie: 1, duree: alea(0.3, 1) });
+        }
+        // la rupture déchire l'écran : de fines bandes sur toute la largeur
+        if (phase === 2 && Math.random() < 0.35) pixels.push({ x: 0, y: alea(0, H), l: L, h: alea(2, 10), couleur: couleur(), vie: 1, duree: alea(0.15, 0.35) });
+
+        ctx.clearRect(0, 0, L, H);
+        for (let i = pixels.length - 1; i >= 0; i--) {
+          const p = pixels[i];
+          p.vie -= dt / p.duree;
+          if (p.vie <= 0) { pixels.splice(i, 1); continue; }
+          ctx.globalAlpha = p.vie;
+          ctx.fillStyle = p.couleur;
+          ctx.fillRect(Math.round(p.x / 4) * 4, Math.round(p.y / 4) * 4, p.l, p.h); // collé à une grille de 4 px : effet « pixel »
+        }
+        ctx.globalAlpha = 1;
       }
-      ctx.clearRect(0, 0, L, H);
-      for (let i = pixels.length - 1; i >= 0; i--) {
-        const p = pixels[i];
-        p.vie -= dt / p.duree;
-        if (p.vie <= 0) { pixels.splice(i, 1); continue; }
-        ctx.globalAlpha = p.vie;
-        ctx.fillStyle = p.couleur;
-        const x = Math.round(p.x / 4) * 4, y = Math.round(p.y / 4) * 4; // collé à une grille : effet « pixel »
-        if (p.barre) ctx.fillRect(x - 60, y, 120, 2); else ctx.fillRect(x, y, p.taille, p.taille);
-      }
-      ctx.globalAlpha = 1;
 
       // ---- phase 2 : déni
       if (phase === 0 && t >= T.deni) {
@@ -874,20 +906,23 @@
           acceptNode: (n) => (n.nodeValue.trim() && !n.parentElement.closest(HORS_REALITE) ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_REJECT),
         });
         for (let n = marcheur.nextNode(); n && textes.length < (leger() ? 300 : 900); n = marcheur.nextNode()) textes.push([n, n.nodeValue]);
+        pris = prendre(leger() ? 150 : 400);
         document.addEventListener("pointerover", toucher);
         document.addEventListener("focusin", toucher);
       }
       if ((phase === 1 || phase === 2) && t >= prochainTic) {
         prochainTic = t + 0.1;
-        corrompre(phase === 1 ? 0.05 + 0.15 * ((t - T.deni) / (T.rupture - T.deni)) : 0.3 + 0.25 * ((t - T.rupture) / (T.conscience - T.rupture)));
+        const k = phase === 1 ? (t - T.deni) / (T.rupture - T.deni) : (t - T.rupture) / (T.noir - T.rupture);
+        corrompre(phase === 1 ? 0.1 + 0.35 * k : 0.45 + 0.35 * k);
+        sauter(phase === 1 ? 3 + 6 * k : 10 + 14 * k, phase === 1 ? 10 + 30 * k : 40 + 60 * k);
       }
       if ((phase === 1 || phase === 2) && t >= prochainePlainte) {
-        prochainePlainte = t + 0.7;
+        prochainePlainte = t + (phase === 1 ? 0.35 : 0.2);
         const visibles = [...document.querySelectorAll(BOUTONS)].filter((b) => {
           const r = b.getBoundingClientRect();
           return r.width > 0 && r.bottom > 0 && r.top < innerHeight && !b.closest(HORS_REALITE);
         });
-        if (visibles.length) plaindre(visibles[(Math.random() * visibles.length) | 0], 1600);
+        for (let i = 0; i < 2 && visibles.length; i++) plaindre(visibles[(Math.random() * visibles.length) | 0], 1600);
       }
 
       // ---- phase 3 : rupture
@@ -895,44 +930,24 @@
         phase = 2;
         racine.classList.add("reality-rupture");
         document.body.append(inverse);
-        clones = elementsVisibles(leger() ? 6 : 14, true).filter((el) => !el.matches("video, iframe, audio")).map((el) => {
-          const r = el.getBoundingClientRect();
-          const c = el.cloneNode(true);
-          c.removeAttribute("id");
-          c.querySelectorAll("[id]").forEach((x) => x.removeAttribute("id"));
-          c.querySelectorAll("video, iframe, audio, canvas").forEach((x) => x.remove());
-          c.setAttribute("aria-hidden", "true");
-          c.inert = true;
-          c.classList.add("reality-clone");
-          Object.assign(c.style, { left: r.left + "px", top: r.top + "px", width: r.width + "px", height: r.height + "px", animationDelay: -Math.random() + "s" });
-          document.body.append(c);
-          return c;
-        });
       }
-      // l'inversion clignote, mais jamais plus de ~2 fois par seconde (risque photosensible)
+      if (phase === 2 && t >= prochainClone) { prochainClone = t + 1.75; dedoubler(); }
+      // les couleurs changent, mais jamais plus de ~2 fois par seconde (risque photosensible)
       if (phase === 2 && t >= prochainFlash) {
         prochainFlash = t + alea(0.45, 0.9);
-        inverse.classList.toggle("actif");
+        const r = Math.random();
+        inverse.className = "reality-inverse" + (r < 0.55 ? " actif" : r < 0.8 ? " teinte" : "");
       }
 
-      // ---- phase 4 : conscience
-      if (phase === 2 && t >= T.conscience) {
+      // ---- effacement : écran noir, tout est remis en place dessous
+      if (phase === 2 && t >= T.noir) {
         phase = 3;
-        finRupture();
-        noir.classList.add("sombre");
-        document.body.append(fenetre);
-      }
-      if (phase === 3) message.textContent = ALERTE.slice(0, Math.max(0, Math.floor((t - T.conscience - 0.4) * 26)));
-
-      // ---- phase 5 : effacement
-      if (phase === 3 && t >= T.noir) {
-        phase = 4;
         noir.classList.add("total");
         pixels.length = 0;
         toutRemettre();
       }
-      if (phase === 4 && t >= T.phrase) phrase.textContent = "You were never supposed to see this.".slice(0, Math.floor((t - T.phrase) * 22));
-      if (phase === 4 && t >= T.retour) { phase = 5; noir.classList.add("retour"); }
+      if (phase === 3 && souvenir && t >= T.noir + 1.5) phrase.textContent = souvenir.slice(0, Math.floor((t - T.noir - 1.5) * 14));
+      if (phase === 3 && t >= T.retour) { phase = 4; noir.classList.add("retour"); }
     }, T.fin, () => {
       toutRemettre(); // si l'onglet était caché, la boucle a pu sauter des phases
       noir.remove();
