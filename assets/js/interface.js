@@ -523,7 +523,7 @@
       // sorts déjà présents ici, et nouveaux sorts (assets/js/sorts.js)
       const MOTS = ["arise", "monika", "ignis", "glacies", "overdrive", "umbra", "fulgur", "zephyr", "terra", "void", "chronos", "levitas",
         // sorts du grimoire maudit (assets/js/demons.js)
-        "sanguis", "inferno", "catena", "oculus", "lamina", "spiritus", "possessio", "ruina",
+        "sanguis", "inferno", "catena", "oculus", "lamina", "spiritus", "possessio", "ruina", "reality.exe",
         // sorts venus d'ailleurs (assets/js/ailleurs.js)
         "gaster", "determination", "sans", "toby", "spamton", "chara", "temmie", "papyrus", "jevil", "mettaton", "noelle", "ralsei", "berdly", "susie",
         // sorts sombres du grimoire maudit (assets/js/ailleurs.js)

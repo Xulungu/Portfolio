@@ -71,6 +71,7 @@
     { id: "chara", nom: "Chara", mot: "chara", element: "Inquiétant", couleur: "#d10f2a", desc: "Dans le noir, des entailles rouges brisent l'écran une à une… puis un sourire apparaît.", indice: "Le tout premier humain tombé." },
     { id: "spamton", nom: "Spamton", mot: "spamton", element: "[[Affaires]]", couleur: "#ff4fd8", desc: "Des publicités [[Incroyables]] envahissent l'écran.", indice: "Un vendeur de [[Bonnes Affaires]]." },
     { id: "jevil", nom: "Jevil", mot: "jevil", element: "Chaos", couleur: "#9b4dff", desc: "Le chaos s'empare de la page : tout tourne et des cartes volent.", indice: "Un bouffon qui peut tout faire." },
+    { id: "reality.exe", nom: "reality.exe", mot: "reality.exe", element: "Réalité", couleur: "#00ff9c", desc: "La réalité du portfolio se corrompt : pixels, textes qui déraillent, écran qui se brise… puis quelque chose vous remarque.", indice: "Le programme qui fait tourner le monde (n'oubliez pas l'extension)." },
     { id: "sigillum", nom: "Sceau du démon", mot: "↑ ↑ ↓ ↓ ← → ← → B A", element: "Sceau", couleur: "#ff1f3d", mystere: true, desc: "Un sceau de sang se trace sur l'écran, et le démon ouvre les yeux.", indice: "Emplacement mystérieux." },
   ];
 

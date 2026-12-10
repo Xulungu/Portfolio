@@ -60,7 +60,7 @@ Chaque sort est décrit par un objet ; c'est ce que le grimoire affiche :
 ```
 
 - `SORTS` : le grimoire à quatre feuilles (23 sorts). Le dernier, `surcharge`, est l'emplacement mystérieux du code Konami.
-- `DEMONS` : le grimoire maudit (18 sorts). Le dernier, `sigillum`, est le Konami maudit.
+- `DEMONS` : le grimoire maudit (19 sorts). Le dernier, `sigillum`, est le Konami maudit.
 - L'ordre de la liste est l'ordre dans le grimoire.
 
 ### Les sorts découverts
