@@ -133,6 +133,12 @@ pour le fond et le texte. Les règles `html.clair.emeraude`, `html.clair.monarqu
 foncent la couleur de chaque thème pour qu'elle reste lisible sur fond clair. Les lueurs (`text-shadow`) sont retirées
 en clair : elles sont faites pour un fond noir.
 
+### Rien ne se sélectionne : `user-select: none`
+
+`body { user-select: none; }` empêche de surligner le texte du site en cliquant-glissant, en double-cliquant ou avec Ctrl + A.
+Les champs du formulaire (`input`, `textarea`) remettent `user-select: text`, sinon on ne pourrait plus sélectionner ce qu'on y a tapé.
+Le préfixe `-webkit-` sert à Safari, qui ne connaît pas encore la propriété sans préfixe.
+
 ### Pourquoi `isolation: isolate` sur `body`
 
 Le fond de particules (`#mana`), le voile et le décor des thèmes de saison sont en `z-index: -1` : ils doivent passer **derrière** le contenu.
