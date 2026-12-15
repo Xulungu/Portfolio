@@ -9,13 +9,15 @@ declare(strict_types=1);
 // Informations personnelles
 const SITE = [
     'nom'        => 'Arranga Evan',
-    'prenom'     => 'Evan',
     'formation'  => 'BUT Informatique',
     'annee'      => 2,
     'ecole'      => 'IUT du Limousin',
     'classe'     => 'Développeur d\'applications',
     'github'     => 'https://github.com/Xulungu',
     'formspree'  => 'https://formspree.io/f/xpweokgk',
+    // Adresse publique du site, sans « / » final (ex. https://mon-portfolio.netlify.app).
+    // Sert à l'image d'aperçu quand on partage un lien (LinkedIn, Discord…) : laisser vide si inconnue.
+    'url'        => '',
 ];
 
 require_once __DIR__ . '/../data/competences.php';
@@ -52,6 +54,13 @@ function lien_projet(string $id): string
 function image(string $projet, string $fichier): string
 {
     return 'assets/img/' . $projet . '/' . $fichier;
+}
+
+/** Attributs width et height d'une image : le navigateur lui réserve sa place avant qu'elle ne charge. */
+function dimensions(string $chemin): string
+{
+    $taille = @getimagesize(__DIR__ . '/../' . $chemin);
+    return $taille ? ' width="' . $taille[0] . '" height="' . $taille[1] . '"' : '';
 }
 
 /** Version d'un fichier CSS/JS (évite que le navigateur garde une ancienne version en cache). */
@@ -124,17 +133,11 @@ function rang_competence(string $code): array
 /** Statistiques globales affichées dans la carte de profil. */
 function statistiques(): array
 {
-    $ac = [];
-    $techs = [];
-    foreach (PROJETS as $p) {
-        $ac = array_merge($ac, array_keys($p['ac']));
-        $techs = array_merge($techs, $p['techs']);
-    }
     return [
         'projets'     => count(PROJETS),
-        'ac'          => count(array_unique($ac)),
+        'ac'          => count(ac_demontres()),
         'competences' => count(COMPETENCES),
-        'techs'       => count(array_unique($techs)),
+        'techs'       => count(INVENTAIRE), // le même nombre que la section « Technologies »
     ];
 }
 

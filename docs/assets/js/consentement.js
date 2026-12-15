@@ -1,16 +1,17 @@
 /* ==========================================================================
    consentement.js — bandeau et panneau « Données et cookies ».
-   Le site ne dépose aucun cookie. Par défaut, le grimoire (sorts découverts,
-   état maudit) n'est gardé que le temps de l'onglet (sessionStorage).
-   Si le visiteur l'accepte, il est aussi gardé d'une visite à l'autre
+   Le site ne dépose aucun cookie. Par défaut, les préférences (thème, mode clair)
+   et la progression ne sont gardées que le temps de l'onglet (sessionStorage).
+   Si le visiteur l'accepte, elles sont aussi gardées d'une visite à l'autre
    (localStorage) ; la reprise se fait dans le script en tête de page (haut.php).
+   Les textes ne parlent pas des sorts : ils doivent rester secrets.
    Chargé en premier sur toutes les pages : window.Consentement.
    ========================================================================== */
 (function () {
   "use strict";
 
   const CLE = "consentement-stockage";
-  const GARDE = ["grimoire", "grimoire-maudit"]; // ce qui n'est gardé entre les visites qu'avec l'accord du visiteur
+  const GARDE = ["grimoire", "grimoire-maudit", "theme", "mode"]; // ce qui n'est gardé entre les visites qu'avec l'accord du visiteur
 
   // Nettoyage : données laissées par une ancienne version du site (succès, mini-jeu)
   ["archive-evan", "danmaku-record"].forEach((cle) => {
@@ -58,7 +59,7 @@
     bandeau.innerHTML = `
       <p class="consentement-titre">Données et cookies</p>
       <p>Ce site ne dépose aucun cookie publicitaire et ne mesure pas les visites. Si vous l'acceptez,
-      votre navigateur garde votre grimoire (les sorts découverts) d'une visite à l'autre.
+      votre navigateur garde vos préférences (thème, mode clair ou sombre) d'une visite à l'autre.
       Rien n'est envoyé à un serveur.</p>
       <div class="consentement-boutons">
         <button type="button" data-choix="oui">Accepter</button>
@@ -103,10 +104,11 @@
       <table>
         <thead><tr><th>Donnée</th><th>Contenu</th><th>Durée</th><th>Condition</th></tr></thead>
         <tbody>
-          <tr><td>Grimoire</td><td>Sorts découverts, grimoire maudit ou non</td><td>Jusqu'à ce que vous l'effaciez</td><td>Si vous acceptez (sinon : fermeture de l'onglet)</td></tr>
+          <tr><td>Préférences d'affichage</td><td>Thème de couleur, mode clair ou sombre</td><td>Jusqu'à ce que vous l'effaciez</td><td>Si vous acceptez (sinon : fermeture de l'onglet)</td></tr>
+          <tr><td>Progression</td><td>Ce que vous avez débloqué en explorant le site</td><td>Jusqu'à ce que vous l'effaciez</td><td>Si vous acceptez (sinon : fermeture de l'onglet)</td></tr>
           <tr><td>Votre choix</td><td>« Accepter » ou « Refuser »</td><td>Jusqu'à ce que vous l'effaciez</td><td>Toujours (pour ne pas vous redemander)</td></tr>
           <tr><td>Réglage des animations</td><td>« complètes » ou « légères »</td><td>Jusqu'à ce que vous l'effaciez</td><td>Seulement si vous changez le réglage en bas de page</td></tr>
-          <tr><td>Préférences de navigation</td><td>Thème de couleur, polices et effets des sorts actifs, transition entre les pages</td><td>Fermeture de l'onglet</td><td>Nécessaire au fonctionnement</td></tr>
+          <tr><td>Préférences de navigation</td><td>Polices et effets actifs, transition entre les pages</td><td>Fermeture de l'onglet</td><td>Nécessaire au fonctionnement</td></tr>
         </tbody>
       </table>
       <p>Ces données restent sur votre appareil : elles ne sont ni envoyées, ni partagées.</p>

@@ -35,23 +35,21 @@ function cercle_magique(string $classe = ''): string
 SVG;
 }
 
-/** Badge de rang (E à S). */
-function badge_rang(string $rang, string $prefixe = 'Rang'): string
-{
-    return '<span class="badge-rang ' . classe_rang($rang) . '"><small>' . e($prefixe) . '</small>' . e($rang) . '</span>';
-}
-
 /** Carte d'un projet pour la page d'accueil. */
 function carte_projet(string $id, array $p): string
 {
     $techs = implode('', array_map(fn($t) => '<li>' . e($t) . '</li>', $p['techs']));
+    // version réduite de la couverture (720 px de large), si elle existe : la carte est petite
+    $couverture = image($id, $p['couverture']);
+    $miniature = preg_replace('/\.webp$/', '-carte.webp', $couverture);
+    if (!is_file(__DIR__ . '/../' . $miniature)) $miniature = $couverture;
     $pixel = $p['pixel'] ? ' pixel' : '';
     $statut = $p['statut'] === 'En cours' ? 'statut-actif' : 'statut-fini';
     return '
 <article class="portail apparition ' . classe_rang($p['rang']) . '">
   <a href="' . e(lien_projet($id)) . '" class="portail-lien" data-portail>
     <div class="portail-image">
-      <img src="' . e(image($id, $p['couverture'])) . '" alt="Aperçu du projet ' . e($p['titre']) . '" class="' . $pixel . '" loading="lazy">
+      <img src="' . e($miniature) . '"' . dimensions($miniature) . ' alt="Aperçu du projet ' . e($p['titre']) . '" class="' . $pixel . '" loading="lazy">
       <div class="portail-vortex" aria-hidden="true"></div>
       <span class="portail-statut ' . $statut . '">' . e($p['statut']) . '</span>
     </div>
@@ -81,11 +79,46 @@ function sprite_anime(string $src, int $images, int $l, int $h, float $echelle, 
 }
 
 /** Titre de section. */
-function titre_section(string $etiquette, string $titre, string $id = ''): string
+function titre_section(string $etiquette, string $titre): string
 {
-    return '<header class="titre-section apparition"' . ($id ? ' id="' . e($id) . '"' : '') . '>
+    return '<header class="titre-section apparition">
   <span class="titre-etiquette">[ ' . e($etiquette) . ' ]</span>
   <h2 data-glitch="' . e($titre) . '">' . e($titre) . '</h2>
   <span class="titre-trait" aria-hidden="true"></span>
 </header>';
+}
+
+/**
+ * Contenu d'une page projet saisi dans admin.php : une fenêtre par section.
+ * Dans le texte : une ligne vide sépare deux paragraphes, une ligne « - … » est une puce,
+ * **mot** met en gras. Les images de la section s'affichent en galerie.
+ */
+function sections_projet(string $id, array $sections): string
+{
+    $html = '';
+    $fort = fn($t) => preg_replace('/\*\*(.+?)\*\*/', '<strong>$1</strong>', e($t));
+    foreach ($sections as $s) {
+        $ancre = stripos($s['titre'], 'analyse') === 0 ? ' id="analyse"' : ''; // lien « Analyse réflexive » de l'espace enseignants
+        $html .= '<section class="fenetre apparition"' . $ancre . '>' . "\n  <h2>" . e($s['titre']) . "</h2>\n";
+        foreach (preg_split('/\R\s*\R/', trim($s['texte'] ?? '')) as $bloc) {
+            if (trim($bloc) === '') continue;
+            $lignes = preg_split('/\R/', trim($bloc));
+            if (count(array_filter($lignes, fn($l) => !str_starts_with(ltrim($l), '- '))) === 0) {
+                $html .= '  <ul class="liste-quete">' . implode('', array_map(fn($l) => '<li>' . $fort(substr(ltrim($l), 2)) . '</li>', $lignes)) . "</ul>\n";
+            } else {
+                $html .= '  <p>' . implode('<br>', array_map($fort, $lignes)) . "</p>\n";
+            }
+        }
+        if (!empty($s['images'])) {
+            $html .= '  <div class="galerie">';
+            foreach ($s['images'] as $img) {
+                $src = image($id, $img['fichier']);
+                $html .= '<figure><img src="' . e($src) . '" alt="' . e($img['legende']) . '" data-agrandir loading="lazy">'
+                       . ($img['legende'] !== '' ? '<figcaption>' . e($img['legende']) . '</figcaption>' : '') . '</figure>';
+            }
+            $html .= "</div>\n";
+        }
+        $html .= "</section>\n";
+    }
+    return $html;
 }

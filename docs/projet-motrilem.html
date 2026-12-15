@@ -6,7 +6,12 @@
   <title>Motrilem — Metroidvania 2D sous Unity — Arranga Evan</title>
   <meta name="description" content="Metroidvania 2D : 3 magies, un marécage à explorer, un mini-boss et un boss en plusieurs phases. Démo jouable.">
   <meta name="theme-color" content="#05060f">
-  <script>document.documentElement.classList.add("js");try{if(localStorage.getItem("consentement-stockage")==="oui"&&!sessionStorage.getItem("grimoire")){["grimoire","grimoire-maudit"].forEach(function(k){var v=localStorage.getItem(k);if(v)sessionStorage.setItem(k,v);});}}catch(e){}try{if(sessionStorage.getItem("transition"))document.documentElement.classList.add("arrivee");var t=sessionStorage.getItem("theme");if(t==="monarque"||t==="monika"||t==="neant"||t==="enfer")document.documentElement.classList.add(t);if(sessionStorage.getItem("grimoire-maudit"))document.documentElement.classList.add("maudit");var m=JSON.parse(sessionStorage.getItem("modes")||"[]");if(m.indexOf("papyrus")>-1)document.documentElement.classList.add("papyrus");if(m.indexOf("sans")>-1)document.documentElement.classList.add("comic");}catch(e){}</script>
+  <!-- Aperçu quand on partage un lien (LinkedIn, Discord, messageries…) -->
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="fr_FR">
+  <meta property="og:title" content="Motrilem — Metroidvania 2D sous Unity — Arranga Evan">
+  <meta property="og:description" content="Metroidvania 2D : 3 magies, un marécage à explorer, un mini-boss et un boss en plusieurs phases. Démo jouable.">
+      <script>document.documentElement.classList.add("js");try{if(localStorage.getItem("consentement-stockage")==="oui"&&!sessionStorage.getItem("reprise")){sessionStorage.setItem("reprise","1");["grimoire","grimoire-maudit","theme","mode"].forEach(function(k){var v=localStorage.getItem(k);if(v)sessionStorage.setItem(k,v);});}}catch(e){}try{if(sessionStorage.getItem("transition"))document.documentElement.classList.add("arrivee");var t=sessionStorage.getItem("theme");if(t===null){var mo=new Date().getMonth();t=mo===11?"noel":mo===9?"halloween":null;}if(["monarque","neant","enfer","emeraude","rose","ambre","noel","halloween"].indexOf(t)>-1)document.documentElement.classList.add(t);if(sessionStorage.getItem("mode")==="clair")document.documentElement.classList.add("clair");if(sessionStorage.getItem("grimoire-maudit"))document.documentElement.classList.add("maudit");var m=JSON.parse(sessionStorage.getItem("modes")||"[]");if(m.indexOf("papyrus")>-1)document.documentElement.classList.add("papyrus");if(m.indexOf("sans")>-1)document.documentElement.classList.add("comic");}catch(e){}</script>
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>✦</text></svg>">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -46,6 +51,11 @@
     <a href="index.html#enseignants">Enseignants</a>
     <a href="index.html#contact" class="menu-cta">Contact</a>
   </nav>
+
+  <!-- Paramètres d'affichage : thème et mode clair (panneau construit par assets/js/interface.js) -->
+  <button class="bouton-parametres" type="button" aria-label="Paramètres d'affichage" aria-expanded="false" aria-controls="parametres">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18"/><circle cx="8" cy="6" r="2.2"/><circle cx="16" cy="12" r="2.2"/><circle cx="10" cy="18" r="2.2"/></svg>
+  </button>
 
   <!-- Barre de progression : se remplit en faisant défiler la page -->
   <div class="barre-mp" aria-hidden="true"><span class="barre-mp-label">MP</span><div class="barre-mp-fond"><div class="barre-mp-remplie"></div></div></div>
@@ -87,7 +97,7 @@
     <p>Metroidvania 2D : 3 magies, un marécage à explorer, un mini-boss et un boss en plusieurs phases. Démo jouable.</p>
   </div>
   <figure class="donjon-image apparition">
-    <img src="assets/img/motrilem/couverture.png" alt="Aperçu du projet Motrilem" class="pixel" data-agrandir>
+    <img src="assets/img/motrilem/couverture.png" width="200" height="200" alt="Aperçu du projet Motrilem" class="pixel" data-agrandir>
   </figure>
 </section>
 
@@ -130,9 +140,9 @@
   <h2>Univers et histoire</h2>
   <div class="lore">
     <div class="lore-sprites" aria-hidden="true">
-      <img src="assets/img/motrilem/mage_lumiere.png" alt="" class="pixel flotte" width="60">
-      <img src="assets/img/motrilem/livre_ouvert.png" alt="" class="pixel flotte lent" width="102">
-      <img src="assets/img/motrilem/mage_ombre.png" alt="" class="pixel flotte" width="60">
+      <img src="assets/img/motrilem/mage_lumiere.png" alt="" class="pixel flotte" width="60" loading="lazy">
+      <img src="assets/img/motrilem/livre_ouvert.png" alt="" class="pixel flotte lent" width="102" loading="lazy">
+      <img src="assets/img/motrilem/mage_ombre.png" alt="" class="pixel flotte" width="60" loading="lazy">
     </div>
     <div>
       <p>
@@ -166,17 +176,17 @@
   <p>Au début du jeu, le joueur choisit une affinité sur un écran de cartes animé. Le choix est définitif et change toute la façon de combattre :</p>
   <div class="cartes">
     <div class="carte element-feu">
-      <img src="assets/img/motrilem/icone_feu.png" alt="" class="pixel" width="48">
+      <img src="assets/img/motrilem/icone_feu.png" alt="" class="pixel" width="48" loading="lazy">
       <h3>Feu</h3>
       <p>Boule de feu qui explose en petite zone et fait brûler l'ennemi (dégâts sur la durée).</p>
     </div>
     <div class="carte element-foudre">
-      <img src="assets/img/motrilem/icone_foudre.png" alt="" class="pixel" width="48">
+      <img src="assets/img/motrilem/icone_foudre.png" alt="" class="pixel" width="48" loading="lazy">
       <h3>Foudre</h3>
       <p>Éclair très rapide qui rebondit sur deux ennemis proches.</p>
     </div>
     <div class="carte element-glace">
-      <img src="assets/img/motrilem/icone_glace.png" alt="" class="pixel" width="48">
+      <img src="assets/img/motrilem/icone_glace.png" alt="" class="pixel" width="48" loading="lazy">
       <h3>Glace</h3>
       <p>Éclat qui ralentit ; trois coups rapprochés gèlent complètement l'ennemi.</p>
     </div>
@@ -221,7 +231,7 @@
       </div>
     </div>
     <div class="carte carte-fiche" tabindex="0" role="button" aria-haspopup="dialog">
-      <img src="assets/img/motrilem/slime_jeu.png" alt="Slime" class="pixel" width="99">
+      <img src="assets/img/motrilem/slime_jeu.png" alt="Slime" class="pixel" width="99" loading="lazy">
       <h3>Slimes</h3>
       <p>Ennemis de base du marécage, qu'on peut aussi vaincre en les écrasant.</p>
       <div class="carte-detail" hidden data-etiquette="En jeu">
@@ -230,7 +240,7 @@
       </div>
     </div>
     <div class="carte carte-fiche" tabindex="0" role="button" aria-haspopup="dialog">
-      <img src="assets/img/motrilem/slime_jeu.png" alt="Le Gros Gluant" class="pixel" width="150">
+      <img src="assets/img/motrilem/slime_jeu.png" alt="Le Gros Gluant" class="pixel" width="150" loading="lazy">
       <h3>Le Gros Gluant</h3>
       <p>Mini-boss : un slime 2,3 fois plus grand, en arène fermée. Bonds, ondes de choc au sol, crachats de glu et appels de petits slimes. Il garde un éclat de vie.</p>
       <div class="carte-detail" hidden data-etiquette="En jeu">
@@ -257,15 +267,15 @@
 
   <h3 class="sous-titre-section">Le protagoniste et ses 7 skins</h3>
   <p>Le joueur choisit l'apparence de sa cape : rouge (par défaut), gris, rose, vert, bleu, blanc ou noir.</p>
-  <img src="assets/img/motrilem/heros_skins.png" alt="Les 7 skins du protagoniste : rouge, gris, rose, vert, bleu, blanc et noir" class="pixel planche-skins" data-agrandir>
+  <img src="assets/img/motrilem/heros_skins.png" alt="Les 7 skins du protagoniste : rouge, gris, rose, vert, bleu, blanc et noir" class="pixel planche-skins" data-agrandir loading="lazy">
 
   <h3 class="sous-titre-section">Objets du monde</h3>
   <div class="cartes">
     <div class="carte carte-fiche" tabindex="0" role="button" aria-haspopup="dialog">
       <div class="duo-sprites">
-        <img src="assets/img/motrilem/statue_0.png" alt="Statue d'ange non activée" class="pixel" width="96">
+        <img src="assets/img/motrilem/statue_0.png" alt="Statue d'ange non activée" class="pixel" width="96" loading="lazy">
         <span aria-hidden="true">→</span>
-        <img src="assets/img/motrilem/statue_3.png" alt="Statue d'ange activée, ailes déployées" class="pixel" width="96">
+        <img src="assets/img/motrilem/statue_3.png" alt="Statue d'ange activée, ailes déployées" class="pixel" width="96" loading="lazy">
       </div>
       <h3>Statue d'ange</h3>
       <p>Point de sauvegarde. Elle déploie ses ailes la première fois qu'on l'utilise et les garde ensuite.</p>
@@ -275,7 +285,7 @@
       </div>
     </div>
     <div class="carte carte-fiche" tabindex="0" role="button" aria-haspopup="dialog">
-      <img src="assets/img/motrilem/eclat_vie.png" alt="Éclat de vie" class="pixel" width="52">
+      <img src="assets/img/motrilem/eclat_vie.png" alt="Éclat de vie" class="pixel" width="52" loading="lazy">
       <h3>Éclat de vie</h3>
       <p>Caché dans le monde : chaque éclat augmente la vie maximale de 20.</p>
       <div class="carte-detail" hidden data-etiquette="En jeu">
@@ -284,7 +294,7 @@
       </div>
     </div>
     <div class="carte carte-fiche" tabindex="0" role="button" aria-haspopup="dialog">
-      <img src="assets/img/motrilem/urne.png" alt="Urne" class="pixel" width="40">
+      <img src="assets/img/motrilem/urne.png" alt="Urne" class="pixel" width="40" loading="lazy">
       <h3>Urne</h3>
       <p>Objet cassable du décor ; elle ne réapparaît qu'après une sauvegarde.</p>
       <div class="carte-detail" hidden data-etiquette="En jeu">
@@ -296,38 +306,38 @@
 </section>
 
 <section class="fenetre apparition">
-  <h2>Sketch design : premières versions</h2>
+  <h2>Croquis : premières versions</h2>
   <p>Les premiers croquis des personnages, avant les sprites définitifs du jeu.</p>
   <div class="cartes">
     <div class="carte carte-fiche" tabindex="0" role="button" aria-haspopup="dialog">
-      <img src="assets/img/motrilem/MC.png" alt="Premier croquis du protagoniste" class="pixel" width="70">
+      <img src="assets/img/motrilem/MC.png" alt="Premier croquis du protagoniste" class="pixel" width="70" loading="lazy">
       <h3>Le protagoniste</h3>
       <p>Première version du protagoniste.</p>
-      <div class="carte-detail" hidden data-etiquette="Sketch design">
+      <div class="carte-detail" hidden data-etiquette="Croquis">
         <p>Premier design du protagoniste. La version du jeu reprend la cape à capuche et les yeux lumineux, dans un sprite plus grand et entièrement animé.</p>
       </div>
     </div>
     <div class="carte carte-fiche" tabindex="0" role="button" aria-haspopup="dialog">
-      <img src="assets/img/motrilem/ennemy.png" alt="Premier croquis du moustique piqueur" width="80">
+      <img src="assets/img/motrilem/ennemy.png" alt="Premier croquis du moustique piqueur" width="80" loading="lazy">
       <h3>Moustique piqueur</h3>
       <p>Premier design du moustique.</p>
-      <div class="carte-detail" hidden data-etiquette="Sketch design">
+      <div class="carte-detail" hidden data-etiquette="Croquis">
         <p>Premier design du moustique piqueur. La version du jeu le reprend avec une animation de vol de 7 images.</p>
       </div>
     </div>
     <div class="carte carte-fiche" tabindex="0" role="button" aria-haspopup="dialog">
-      <img src="assets/img/motrilem/slime.png" alt="Premier croquis du slime" class="pixel" width="64">
+      <img src="assets/img/motrilem/slime.png" alt="Premier croquis du slime" class="pixel" width="64" loading="lazy">
       <h3>Slime</h3>
       <p>Première version du slime.</p>
-      <div class="carte-detail" hidden data-etiquette="Sketch design">
+      <div class="carte-detail" hidden data-etiquette="Croquis">
         <p>Premier slime, bleu et plus petit. La version du jeu est verte, plus détaillée, avec des images de repos et de saut.</p>
       </div>
     </div>
     <div class="carte carte-fiche" tabindex="0" role="button" aria-haspopup="dialog">
-      <img src="assets/img/motrilem/Boss1.png" alt="Premier croquis de Séraphel" width="150">
+      <img src="assets/img/motrilem/Boss1.png" alt="Premier croquis de Séraphel" width="150" loading="lazy">
       <h3>Séraphel</h3>
       <p>Premier design du boss, avant le découpage du corps et des ailes pour l'animation.</p>
-      <div class="carte-detail" hidden data-etiquette="Sketch design">
+      <div class="carte-detail" hidden data-etiquette="Croquis">
         <p>Premier design de Séraphel, dessiné en une seule image. Pour le jeu, il a été découpé en un corps et trois ailes séparées : chaque aile pivote autour de son point d'attache, ce qui permet d'animer les battements.</p>
       </div>
     </div>
@@ -496,8 +506,8 @@
 </section>
 
 <nav class="donjons-voisins apparition" aria-label="Autres projets">
-  <a href="projet-minijeux.html" data-portail>
-    <small>← Projet précédent</small><strong>Mini-Jeux</strong>
+  <a href="projet-test.html" data-portail>
+    <small>← Projet précédent</small><strong>Test</strong>
   </a>
   <a href="projet-lacosina.html" data-portail>
     <small>Projet suivant →</small><strong>La Cosina</strong>
@@ -509,7 +519,7 @@
 <footer class="pied">
   <div class="pied-cercle" aria-hidden="true"></div>
   <p>© 2026 Arranga Evan — BUT Informatique, IUT du Limousin</p>
-  <p><button type="button" class="lien-donnees">Données et cookies</button> · <button type="button" class="bouton-animations" aria-pressed="false">Animations : complètes</button></p>
+  <p><a href="https://github.com/Xulungu" target="_blank" rel="noopener">GitHub ↗</a> · <button type="button" class="lien-donnees">Données et cookies</button> · <button type="button" class="bouton-animations" aria-pressed="false">Animations : complètes</button></p>
 </footer>
 
 <!-- Notifications (formulaire de contact) -->

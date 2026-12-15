@@ -3,7 +3,7 @@
 <footer class="pied">
   <div class="pied-cercle" aria-hidden="true"></div>
   <p>© <?= date('Y') ?> <?= e(SITE['nom']) ?> — <?= e(SITE['formation']) ?>, <?= e(SITE['ecole']) ?></p>
-  <p><button type="button" class="lien-donnees">Données et cookies</button> · <button type="button" class="bouton-animations" aria-pressed="false">Animations : complètes</button></p>
+  <p><a href="<?= e(SITE['github']) ?>" target="_blank" rel="noopener">GitHub ↗</a> · <button type="button" class="lien-donnees">Données et cookies</button> · <button type="button" class="bouton-animations" aria-pressed="false">Animations : complètes</button></p>
 </footer>
 
 <!-- Notifications (formulaire de contact) -->

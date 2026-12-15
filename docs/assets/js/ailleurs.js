@@ -3,7 +3,6 @@
    Les effets et les textes sont originaux (aucun personnage, image ou réplique
    des jeux n'est reproduit). Ils sont répartis entre les deux grimoires (listes SORTS et DEMONS de sorts.js).
      gaster         -> le site « plante » : glitchs, écran noir, symboles, redémarrage
-     determination  -> l'âme se brise (GAME OVER), se reforme, et le portfolio est sauvegardé
      sans           -> tout le site passe en Comic Sans
      toby           -> un petit chien blanc traverse la page et vole le titre
      spamton        -> des publicités [[Incroyables]] envahissent l'écran
@@ -12,12 +11,13 @@
      papyrus        -> tout le site passe en police Papyrus
      jevil          -> le chaos : la page tourne, des cartes volent
      mettaton       -> show télévisé : projecteurs, confettis, audience
-     noelle         -> neige et guirlandes ; un clic lance un éclat de glace
+     noelle         -> beaucoup de neige, guirlande et boules de Noël ; Noelle tente une blague (Fahahaha !)
      ralsei         -> soins pour toute la page, et un gâteau
      berdly         -> notes pédantes, QI qui grimpe, plumes bleues
      susie          -> Rude Buster : une vague d'énergie violette frappe la page
    Sorts sombres, réservés au grimoire maudit :
      omega, knight, roaring, genocide, kris
+     noelle (maudit) -> Snowgrave : la charge, la neige engloutit l'écran, des colonnes de glace, la cible gelée puis brisée
    ========================================================================== */
 (function () {
   "use strict";
@@ -149,88 +149,6 @@
       setTimeout(() => s.remove(), 1800);
       fini();
     });
-  });
-
-  // ==================================================================
-  // DETERMINATION : l'âme se brise… puis se reforme, et on sauvegarde
-  // ==================================================================
-  function menuSauvegarde() {
-    const m = document.createElement("div");
-    m.className = "rpg-sauvegarde";
-    m.setAttribute("role", "status");
-    const s = Math.floor(performance.now() / 1000);
-    const temps = `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
-    const lieu = (document.querySelector("main h1")?.innerText || "Portfolio").split("\n").pop().trim();
-    m.innerHTML = `<div class="rpg-ligne"><span>EVAN</span><span>NV 2</span><span>${temps}</span></div><p></p><div class="rpg-choix"><span class="actif">Sauvegarder</span><span>Retour</span></div>`;
-    m.querySelector("p").textContent = `Portfolio — ${lieu}`;
-    document.body.append(m);
-    return m;
-  }
-  const determination = unique("determination", (fini) => {
-    policePixel();
-    const DUREE = reduit ? 4 : 10.5;
-    const [cv, ctx] = toile("sort-determination");
-    const L = cv.width, H = cv.height, cx = L / 2, cy = H / 2 - 40;
-    const eclats = Array.from({ length: 8 }, () => ({ vx: alea(-180, 180), vy: alea(-300, -90), r: 0, vr: alea(-9, 9) }));
-    const pos = (e, dt) => ({ x: cx + e.vx * dt, y: cy + e.vy * dt + 260 * dt * dt });
-    let menu = null;
-    setTimeout(() => dialogue("* Ce n'est pas encore fini…  Gardez votre DÉTERMINATION !", { duree: 2900 }), reduit ? 0 : 3700);
-    setTimeout(() => { menu = menuSauvegarde(); }, reduit ? 800 : 7300);
-    setTimeout(() => { if (menu) { menu.classList.add("faite"); menu.querySelector("p").textContent = "Fichier sauvegardé."; } }, reduit ? 1800 : 8700);
-    boucle((t) => {
-      ctx.clearRect(0, 0, L, H);
-      const voile = lisse(t / 0.5) * (1 - lisse((t - (DUREE - 0.6)) / 0.6));
-      ctx.fillStyle = `rgba(0,0,0,${0.95 * voile})`;
-      ctx.fillRect(0, 0, L, H);
-      ctx.globalAlpha = voile;
-      if (reduit || t > 7) {
-        // l'âme reformée brille, avec le point de sauvegarde
-        const b = 1 + Math.max(0, Math.sin(t * 6)) * 0.08;
-        ctx.shadowColor = "#ff2020"; ctx.shadowBlur = 25;
-        dessinerCoeur(ctx, cx, cy, 52 * b, "#ff1a1a");
-        ctx.shadowBlur = 0;
-        const sx = cx + 120, sc = 0.8 + 0.3 * Math.sin(t * 8);
-        ctx.fillStyle = "#ffec5a";
-        ctx.beginPath();
-        for (let i = 0; i < 8; i++) { const r = i % 2 ? 6 * sc : 18 * sc, a = (i / 8) * Math.PI * 2 - Math.PI / 2; ctx.lineTo(sx + Math.cos(a) * r, cy + Math.sin(a) * r); }
-        ctx.fill();
-      } else if (t < 1.3) {
-        dessinerCoeur(ctx, cx, cy, 52 * (1 + Math.max(0, Math.sin(t * 6)) * 0.06), "#ff1a1a");
-      } else if (t < 2.1) {
-        // l'âme se fend, puis les deux moitiés s'écartent
-        const ecart = t > 1.8 ? (t - 1.8) * 30 : 0;
-        const tr = t < 1.8 ? (Math.random() - 0.5) * 3 : 0;
-        for (const s of [-1, 1]) {
-          ctx.save();
-          ctx.beginPath(); ctx.rect(s < 0 ? 0 : cx, 0, cx, H); ctx.clip();
-          dessinerCoeur(ctx, cx + s * ecart + tr, cy, 52, "#ff1a1a");
-          ctx.restore();
-        }
-        ctx.strokeStyle = "#000"; ctx.lineWidth = 4;
-        ctx.beginPath(); ctx.moveTo(cx, cy - 26); ctx.lineTo(cx - 6, cy - 12); ctx.lineTo(cx + 5, cy - 2); ctx.lineTo(cx - 4, cy + 10); ctx.lineTo(cx, cy + 24); ctx.stroke();
-      } else {
-        // éclats qui tombent, puis qui reviennent en arrière
-        const retour = lisse((t - 6.2) / 0.8);
-        for (const e of eclats) {
-          const p = pos(e, Math.min(t, 3.6) - 2.1);
-          const x = p.x + (cx - p.x) * retour, y = p.y + (cy - p.y) * retour;
-          ctx.save(); ctx.translate(x, y); ctx.rotate(e.vr * Math.min(t, 3.6) * (1 - retour));
-          ctx.fillStyle = "#ff1a1a";
-          ctx.fillRect(-5, -5, 6, 6); ctx.fillRect(1, -1, 4, 4); ctx.fillRect(-3, 1, 4, 4);
-          ctx.restore();
-        }
-        // GAME OVER
-        const go = lisse((t - 2.7) / 0.9) * (1 - lisse((t - 5.8) / 0.5));
-        if (go > 0) {
-          ctx.fillStyle = `rgba(255,255,255,${go})`;
-          ctx.font = `${Math.round(Math.min(L / 7, 130))}px 'VT323', monospace`;
-          ctx.textAlign = "center"; ctx.textBaseline = "middle";
-          ctx.fillText("GAME", cx, H * 0.3);
-          ctx.fillText("OVER", cx, H * 0.3 + Math.min(L / 7, 130) * 0.85);
-        }
-      }
-      ctx.globalAlpha = 1;
-    }, DUREE, () => { cv.remove(); if (menu) menu.remove(); fini(); });
   });
 
   // ==================================================================
@@ -614,33 +532,66 @@
   });
 
   // ==================================================================
-  // NOELLE : la neige et les guirlandes (un clic lance un éclat de glace)
+  // NOELLE : la neige tombe et Noelle tente une blague (avec son rire)
   // ==================================================================
+  // Chaque blague : la question, puis la chute (affichée après une petite pause).
+  const BLAGUES = [
+    ["Quel est le plat préféré des bonhommes de neige ?", "Les flocons d'avoine !"],
+    ["Comment appelle-t-on un chat tombé dans la peinture le soir de Noël ?", "Un chat-peint de Noël !"],
+    ["Que fait un flocon de neige quand il est triste ?", "Il fond en larmes !"],
+    ["Pourquoi les bonhommes de neige ne se disputent jamais ?", "Parce qu'ils gardent leur sang-froid !"],
+    ["Que dit un bonhomme de neige à un autre bonhomme de neige ?", "« Ça sent la carotte, non ? »"],
+    ["Que dit le Père Noël quand il jardine ?", "Houx, houx, houx !"],
+    ["Pourquoi le sapin ne sait pas coudre ?", "Parce qu'il perd toujours ses aiguilles !"],
+  ];
   const noelle = unique("noelle", (fini) => {
-    const DUREE = reduit ? 4 : 10;
+    const DUREE = reduit ? 6 : 12;
+    const [question, chute] = BLAGUES[Math.floor(Math.random() * BLAGUES.length)];
+    dialogue(`* ${question}`, { duree: 4600 });
+    setTimeout(() => dialogue(`* ${chute}  Fahahaha !`, { duree: 5200 }), 4900);
+    if (reduit) { setTimeout(fini, DUREE * 1000); return; }
     const [cv, ctx] = toile("sort-noelle");
     const L = cv.width, H = cv.height;
-    const flocons = Array.from({ length: leger() ? 90 : 220 }, () => ({ x: alea(0, L), y: alea(-H, 0), v: alea(30, 110), r: alea(1, 4), ph: alea(0, 6) }));
+    // beaucoup de neige : petits flocons lents au fond, gros flocons plus rapides devant
+    const flocons = Array.from({ length: leger() ? 220 : 560 }, () => {
+      const r = Math.random() < 0.8 ? alea(1, 3) : alea(3, 6);
+      return { x: alea(0, L), y: alea(-H, H), r, v: 25 + r * 22, ph: alea(0, 6) };
+    });
+    // guirlande lumineuse sous l'en-tête
     const ampoules = Array.from({ length: Math.round(L / 46) }, (_, i) => ({ i, c: ["#ff4d4d", "#ffd84d", "#4dff88", "#4dc3ff", "#ff7af5"][i % 5] }));
-    dialogue("* Oh ! Euh… il neige ? C'est… c'est plutôt joli, non ?", { duree: 3000 });
-    const glace = (e) => { if (window.Magie) window.Magie.explosion(e.clientX, e.clientY, 22, ["cyan", "blanc"], 6); };
-    window.addEventListener("pointerdown", glace);
-    setTimeout(() => notifier("Cliquez n'importe où : un éclat de glace !"), 1200);
+    // boules de Noël suspendues en haut de l'écran, qui se balancent
+    const nBoules = Math.max(4, Math.round(L / 170));
+    const boules = Array.from({ length: nBoules }, (_, i) => ({
+      x: (i + 0.5) * L / nBoules + alea(-30, 30), fil: alea(110, 200), r: alea(13, 20), ph: alea(0, 6),
+      c: ["#e8283c", "#ffcc33", "#2fbf71", "#3d8bff", "#d04dff"][i % 5],
+    }));
+    let neigeAuSol = 0;
     boucle((t, dt) => {
       ctx.clearRect(0, 0, L, H);
       const vis = lisse(t / 0.8) * (1 - lisse((t - (DUREE - 1)) / 1));
-      // guirlande lumineuse sous l'en-tête
-      const y0 = 88;
       ctx.globalAlpha = vis;
+      // boules : un pendule (l'angle oscille), un fil, la boule et son reflet
+      for (const b of boules) {
+        const a = Math.sin(t * 1.4 + b.ph) * 0.12 * lisse(t / 1.2);
+        const bx = b.x + Math.sin(a) * b.fil, by = Math.cos(a) * b.fil * lisse(t / 1.2);
+        ctx.strokeStyle = "rgba(255, 255, 255, 0.5)"; ctx.lineWidth = 1;
+        ctx.beginPath(); ctx.moveTo(b.x, 0); ctx.lineTo(bx, by - b.r); ctx.stroke();
+        ctx.fillStyle = "#d9b44a"; ctx.fillRect(bx - 4, by - b.r - 5, 8, 6);
+        const g = ctx.createRadialGradient(bx - b.r * 0.35, by - b.r * 0.35, 1, bx, by, b.r);
+        g.addColorStop(0, "#fff"); g.addColorStop(0.25, b.c); g.addColorStop(1, "#1a0508");
+        ctx.fillStyle = g; ctx.beginPath(); ctx.arc(bx, by, b.r, 0, Math.PI * 2); ctx.fill();
+      }
+      // guirlande
+      const y0 = 88;
       ctx.strokeStyle = "#2b4a2b"; ctx.lineWidth = 2;
       ctx.beginPath();
       for (let x = 0; x <= L; x += 8) { const k = (x % 230) / 230; ctx.lineTo(x, y0 + Math.sin(k * Math.PI) * 26); }
       ctx.stroke();
       for (const a of ampoules) {
         const x = a.i * 46 + 23, k = (x % 230) / 230, y = y0 + Math.sin(k * Math.PI) * 26 + 6;
-        const on = Math.sin(t * 4 + a.i * 1.7) > -0.3;
-        ctx.fillStyle = on ? a.c : "#333";
-        ctx.shadowColor = a.c; ctx.shadowBlur = on ? 14 : 0;
+        const allumee = Math.sin(t * 4 + a.i * 1.7) > -0.3;
+        ctx.fillStyle = allumee ? a.c : "#333";
+        ctx.shadowColor = a.c; ctx.shadowBlur = allumee ? 14 : 0;
         ctx.beginPath(); ctx.ellipse(x, y, 5, 8, 0, 0, Math.PI * 2); ctx.fill();
         ctx.shadowBlur = 0;
       }
@@ -648,12 +599,362 @@
       ctx.fillStyle = "#fff";
       for (const f of flocons) {
         f.y += f.v * dt; f.x += Math.sin(t + f.ph) * 15 * dt;
-        if (f.y > H + 5) { f.y = -5; f.x = alea(0, L); }
-        ctx.globalAlpha = vis * 0.85;
+        if (f.y > H - neigeAuSol) { f.y = -5; f.x = alea(0, L); }
+        ctx.globalAlpha = vis * (f.r > 3 ? 0.95 : 0.7);
         ctx.beginPath(); ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2); ctx.fill();
       }
+      // la neige s'entasse en bas de l'écran
+      neigeAuSol = Math.min(46, neigeAuSol + dt * 6);
+      ctx.globalAlpha = vis;
+      ctx.beginPath(); ctx.moveTo(0, H);
+      for (let x = 0; x <= L + 20; x += 20) ctx.lineTo(x, H - neigeAuSol + Math.sin(x * 0.02) * 6 + Math.sin(x * 0.051) * 4);
+      ctx.lineTo(L, H); ctx.fill();
       ctx.globalAlpha = 1;
-    }, DUREE, () => { window.removeEventListener("pointerdown", glace); cv.remove(); fini(); });
+    }, DUREE, () => { cv.remove(); fini(); });
+  });
+
+  // ==================================================================
+  // NOELLE (grimoire maudit) : Snowgrave, le sort qui ne laisse aucune chance
+  //  0   s  « Regarde ce qu'il se passe… » : la page s'assombrit, le givre gagne les bords
+  //  3,6 s  la charge : le froid converge en spirale vers le curseur, un sceau de glace tourne, tout tremble
+  //  5,4 s  la libération : éclair blanc, onde de choc, l'écran est englouti par la neige
+  //  5,7 s  les colonnes de glace s'abattent l'une après l'autre, un flocon géant tourne derrière la cible
+  //  8,5 s  tout devient blanc, la cible est prise dans un cristal, le temps se fige, les dégâts tombent
+  // 10,6 s  le cristal se fissure puis vole en éclats ; il ne reste que la neige
+  // ==================================================================
+  /** Étoile à quatre branches (les étincelles). */
+  function etoile(ctx, x, y, r) {
+    ctx.beginPath();
+    for (let i = 0; i < 8; i++) { const a = (i / 8) * Math.PI * 2, d = i % 2 ? r * 0.22 : r; ctx.lineTo(x + Math.cos(a) * d, y + Math.sin(a) * d); }
+    ctx.fill();
+  }
+  /** Flocon à six bras (chaque bras porte deux paires de branches) ; k = part déjà tracée (0 → 1). */
+  function flocon(ctx, x, y, R, k, rot) {
+    ctx.save(); ctx.translate(x, y); ctx.rotate(rot);
+    for (let b = 0; b < 6; b++) {
+      ctx.rotate(Math.PI / 3);
+      const r = R * k;
+      ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(r, 0);
+      for (const f of [0.45, 0.72]) if (r > R * f) {
+        const lb = R * 0.22 * Math.min(1, (r - R * f) / (R * 0.15));
+        ctx.moveTo(R * f, 0); ctx.lineTo(R * f + lb * 0.7, -lb);
+        ctx.moveTo(R * f, 0); ctx.lineTo(R * f + lb * 0.7, lb);
+      }
+      ctx.stroke();
+    }
+    ctx.restore();
+  }
+  const snowgrave = unique("snowgrave", (fini) => {
+    policePixel();
+    const PHRASE = "* Regarde ce qu'il se passe quand je lance un sort que je ne maîtrise pas !";
+    if (reduit) { dialogue(PHRASE, { duree: 3600 }); setTimeout(fini, 3700); return; }
+    const DUREE = 15;
+    const [cv, ctx] = toile("sort-snowgrave");
+    const L = cv.width, H = cv.height, diag = Math.hypot(L, H);
+    const k = (t, a, b) => lisse((t - a) / (b - a)); // 0 avant a, 1 après b, en douceur entre les deux
+
+    // --- la cible : l'élément visible sous le curseur (le plus petit), sinon le grand titre
+    const visibles = elementsVisibles(250, true);
+    const sous = visibles.filter((el) => { const r = el.getBoundingClientRect(); return souris.x >= r.left && souris.x <= r.right && souris.y >= r.top && souris.y <= r.bottom; });
+    const cible = sous.sort((a, b) => a.getBoundingClientRect().width - b.getBoundingClientRect().width)[0] || document.querySelector("main h1") || visibles[0];
+    const rc = cible ? cible.getBoundingClientRect() : { left: L / 2 - 100, top: H / 2 - 80, width: 200, height: 160 };
+    const cx = Math.min(L - 80, Math.max(80, rc.left + rc.width / 2)), cy = Math.min(H - 90, Math.max(90, rc.top + rc.height / 2));
+    const cw = Math.min(300, Math.max(130, rc.width + 40)), ch = Math.min(400, Math.max(rc.height + 70, cw * 1.3));
+
+    // --- les éléments de la page (ressort : ils sont secoués, soufflés, puis reviennent)
+    const els = prendre(leger() ? 120 : 300).map((e) => {
+      const r = e.el.getBoundingClientRect();
+      return { ...e, x: r.left + r.width / 2, y: r.top + r.height / 2, ph: alea(0, 6), ox: 0, oy: 0, vx: 0, vy: 0 };
+    });
+    function pousser(x, y, force, portee) { // une onde repousse les éléments proches
+      for (const e of els) {
+        const dx = e.x - x, dy = e.y - y, d = Math.hypot(dx, dy) || 1;
+        if (d > portee) continue;
+        const f = force * (1 - d / portee);
+        e.vx += (dx / d) * f; e.vy += (dy / d) * f;
+      }
+    }
+
+    // --- le givre pousse depuis les bords (branches récursives)
+    const givre = [];
+    function branche(x, y, a, long, prof) {
+      const pts = [[x, y]];
+      for (let i = 0; i < 6; i++) { a += alea(-0.45, 0.45); x += Math.cos(a) * long / 6; y += Math.sin(a) * long / 6; pts.push([x, y]); }
+      givre.push({ pts, prof });
+      if (prof < 2) for (let j = 0; j < 2; j++) { const p = pts[2 + j * 2]; branche(p[0], p[1], a + (j ? 0.9 : -0.9), long * 0.5, prof + 1); }
+    }
+    for (let i = 0; i < (leger() ? 14 : 26); i++) {
+      const u = Math.random();
+      const [x, y, a] = [[u * L, 0, Math.PI / 2], [u * L, H, -Math.PI / 2], [0, u * H, 0], [L, u * H, Math.PI]][i % 4];
+      branche(x, y, a + alea(-0.4, 0.4), alea(110, 230), 0);
+    }
+
+    // --- les particules
+    const flocons = Array.from({ length: leger() ? 180 : 420 }, () => ({ x: alea(0, L), y: alea(0, H), r: alea(2.5, 11), a: alea(0.35, 1), v: alea(30, 80), ph: alea(0, 6) }));
+    const spirale = Array.from({ length: leger() ? 90 : 220 }, () => ({ a: alea(0, Math.PI * 2), d: alea(160, diag * 0.5), w: alea(2, 4), v: alea(140, 320), r: alea(1, 2.6) }));
+    const eclats = [], anneaux = [];
+    function briser(x, y, n, vitesse, taille) {
+      for (let i = 0; i < n; i++) {
+        const a = alea(0, Math.PI * 2), v = alea(vitesse * 0.3, vitesse);
+        eclats.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - vitesse * 0.3, r: alea(0, 6), vr: alea(-10, 10), s: alea(taille * 0.4, taille), vie: alea(1.2, 2.4) });
+      }
+    }
+    // colonnes : la principale sur la cible, puis une rafale de gauche à droite
+    const colonnes = [{ x: cx, w: Math.min(440, Math.max(200, cw * 1.4)), t0: 5.7, duree: 2.6 }];
+    const nb = Math.max(4, Math.round(L / 260));
+    for (let i = 0; i < nb; i++) {
+      const x = (i + 0.5) * L / nb + alea(-40, 40);
+      if (Math.abs(x - cx) > 160) colonnes.push({ x, w: alea(110, 190), t0: 6.0 + i * 0.22, duree: 1.3 });
+    }
+    // fissures du cristal : du centre vers les bords, en zigzag
+    const fissures = Array.from({ length: 9 }, (_, i) => {
+      let a = (i / 9) * Math.PI * 2 + alea(-0.2, 0.2), x = 0, y = 0;
+      return Array.from({ length: 6 }, () => { a += alea(-0.5, 0.5); x += Math.cos(a) * cw * 0.1; y += Math.sin(a) * ch * 0.1; return [x, y]; });
+    });
+    // le cristal : hexagone pointu en haut et en bas
+    const dx0 = cw / 2, dy0 = ch / 2, pointe = dy0 * 0.32;
+    const sommets = [[0, -dy0], [dx0, -dy0 + pointe], [dx0, dy0 - pointe], [0, dy0], [-dx0, dy0 - pointe], [-dx0, -dy0 + pointe]];
+
+    let foyer = { x: souris.x, y: souris.y };
+    let secousse = 0, prec = 0, brise = false;
+    const evenements = [
+      [3.6, () => { foyer = { x: souris.x, y: souris.y }; }],
+      [5.4, () => { secousse = 26; trembler(900); anneaux.push({ x: foyer.x, y: foyer.y, t0: 5.4, v: diag * 1.4, l: 40 }); pousser(foyer.x, foyer.y, 900, diag); }],
+      ...colonnes.map((c) => [c.t0, () => { secousse = Math.max(secousse, c === colonnes[0] ? 22 : 10); briser(c.x, H, c === colonnes[0] ? 50 : 18, 900, 16); pousser(c.x, H * 0.6, 500, c.w * 2); }]),
+      [8.5, () => { secousse = 30; trembler(800); anneaux.push({ x: cx, y: cy, t0: 8.5, v: diag, l: 28 }); }],
+      [10.6, () => {
+        brise = true; secousse = 34; trembler(1000);
+        anneaux.push({ x: cx, y: cy, t0: 10.6, v: diag * 1.2, l: 50 });
+        pousser(cx, cy, 1400, diag);
+        // le cristal éclate en triangles : centre + bords découpés en 12 points
+        const bord = sommets.flatMap((p, i) => { const q = sommets[(i + 1) % 6]; return [p, [(p[0] + q[0]) / 2, (p[1] + q[1]) / 2]]; });
+        bord.forEach((p, i) => {
+          const q = bord[(i + 1) % bord.length], mx = (p[0] + q[0]) / 3, my = (p[1] + q[1]) / 3, d = Math.hypot(mx, my) || 1;
+          eclats.push({ x: cx + mx, y: cy + my, vx: (mx / d) * alea(300, 700), vy: (my / d) * alea(300, 700) - 200, r: 0, vr: alea(-6, 6), forme: [[-mx, -my], [p[0] - mx, p[1] - my], [q[0] - mx, q[1] - my]], vie: 2.6 });
+        });
+        briser(cx, cy, 120, 1200, 14);
+      }],
+    ];
+    dialogue(PHRASE, { duree: 3500, haut: true });
+    setTimeout(() => dialogue("* … Il ne reste que la neige.", { duree: 2800, haut: true }), 11800);
+
+    boucle((t, dtReel) => {
+      for (const [quand, faire] of evenements) if (prec < quand && t >= quand) faire();
+      prec = t;
+      const fige = t > 8.75 && t < 9.65;          // le temps s'arrête une seconde après la congélation
+      const dt = fige ? 0 : dtReel;
+      const fin = 1 - k(t, DUREE - 1.6, DUREE);
+      const charge = k(t, 3.6, 5.4) * (t < 5.4 ? 1 : 0);
+      secousse = Math.max(charge * 7, secousse * Math.pow(0.04, dtReel));
+      ctx.setTransform(1, 0, 0, 1, 0, 0);
+      ctx.clearRect(0, 0, L, H);
+      ctx.setTransform(1, 0, 0, 1, alea(-1, 1) * secousse, alea(-1, 1) * secousse); // tout le dessin tremble
+
+      // 1. la page s'assombrit (le calme avant la tempête)
+      const nuit = k(t, 0, 3) * (1 - k(t, 5.4, 5.6));
+      if (nuit > 0) { ctx.fillStyle = `rgba(3, 8, 26, ${0.45 * nuit + 0.3 * charge})`; ctx.fillRect(-60, -60, L + 120, H + 120); }
+
+      // 2. la neige engloutit l'écran : dégradé gris clair → bleu-violet → indigo, gros flocons
+      const champ = k(t, 5.4, 5.6) * fin;
+      const gris = k(t, 11, 13);
+      if (champ > 0) {
+        const g = ctx.createLinearGradient(0, 0, 0, H);
+        g.addColorStop(0, `rgba(${215 - 60 * gris}, ${222 - 60 * gris}, ${238 - 50 * gris}, ${0.62 * champ})`);
+        g.addColorStop(0.55, `rgba(${88 - 20 * gris}, ${78 - 10 * gris}, ${172 - 70 * gris}, ${0.72 * champ})`);
+        g.addColorStop(1, `rgba(${28 + 20 * gris}, ${18 + 20 * gris}, ${108 - 50 * gris}, ${0.88 * champ})`);
+        ctx.fillStyle = g; ctx.fillRect(-60, -60, L + 120, H + 120);
+        const vent = (1 - k(t, 5.4, 9)) * 1400;  // la rafale du début se calme peu à peu
+        const c = Math.round(255 - 70 * gris);
+        for (const f of flocons) {
+          f.x += (vent * (0.4 + f.r / 14)) * dt; f.y += (f.v + vent * 0.25) * dt + Math.sin(t * 0.8 + f.ph) * 12 * dt;
+          if (f.x > L + 20) { f.x = -20; f.y = alea(0, H); }
+          if (f.y > H + 14) { f.y = -14; f.x = alea(0, L); }
+          ctx.fillStyle = `rgba(${c}, ${c}, ${Math.min(255, c + 6)}, ${f.a * champ})`;
+          ctx.beginPath();
+          const etire = vent > 300 ? Math.min(5, vent / 300) : 1; // une rafale étire les flocons
+          ctx.ellipse(f.x, f.y, f.r * etire, f.r * (etire > 1 ? 0.55 : 1), 0.2, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+
+      // 3. le givre sur les bords
+      const givreVis = k(t, 0.3, 4) * (1 - k(t, 5.6, 6.6)); // il annonce le froid, puis la neige le recouvre
+      if (givreVis > 0) {
+        ctx.strokeStyle = `rgba(210, 240, 255, ${0.8 * givreVis})`;
+        ctx.shadowColor = "#9fe3ff"; ctx.shadowBlur = 6;
+        for (const br of givre) {
+          const p = Math.max(0, Math.min(1, givreVis * 1.6 - br.prof * 0.3));
+          if (!p) continue;
+          ctx.lineWidth = 2.2 - br.prof * 0.6;
+          ctx.beginPath(); ctx.moveTo(br.pts[0][0], br.pts[0][1]);
+          for (let i = 1; i <= Math.max(1, Math.floor(p * 6)); i++) ctx.lineTo(br.pts[i][0], br.pts[i][1]);
+          ctx.stroke();
+        }
+        ctx.shadowBlur = 0;
+      }
+
+      // 4. le flocon géant tourne derrière la cible
+      const geant = k(t, 6, 7.4) * (1 - k(t, 8.5, 8.8));
+      if (geant > 0) {
+        ctx.strokeStyle = `rgba(225, 245, 255, ${0.75 * geant})`; ctx.lineWidth = 6; ctx.lineCap = "round";
+        ctx.shadowColor = "#7fd1ff"; ctx.shadowBlur = 30;
+        flocon(ctx, cx, cy, Math.min(L, H) * 0.42 * (0.7 + 0.3 * geant), geant, t * 0.6);
+        ctx.beginPath(); ctx.arc(cx, cy, Math.min(L, H) * 0.47 * geant, 0, Math.PI * 2); ctx.lineWidth = 2; ctx.stroke();
+        ctx.shadowBlur = 0;
+      }
+
+      // 5. les colonnes de glace : elles montent du sol en 0,25 s, scintillent, puis s'éteignent
+      for (const c of colonnes) {
+        const vie = (t - c.t0) / c.duree;
+        if (vie < 0 || vie > 1) continue;
+        const force = Math.min(1, vie * 8) * (1 - lisse((vie - 0.7) / 0.3));
+        const haut = H * (1 - lisse((t - c.t0) / 0.25));
+        for (let b = 0; b < 4; b++) {
+          const lk = c.w * (1 - b * 0.2) + alea(-12, 12);
+          const gc = ctx.createLinearGradient(c.x - lk / 2, 0, c.x + lk / 2, 0);
+          gc.addColorStop(0, "rgba(120, 180, 255, 0)");
+          gc.addColorStop(0.2, `rgba(150, 205, 255, ${0.45 * force})`);
+          gc.addColorStop(0.5, `rgba(240, 250, 255, ${0.8 * force})`);
+          gc.addColorStop(0.8, `rgba(150, 205, 255, ${0.45 * force})`);
+          gc.addColorStop(1, "rgba(120, 180, 255, 0)");
+          ctx.fillStyle = gc;
+          ctx.fillRect(c.x - lk / 2, haut, lk, H - haut);
+        }
+        // paillettes qui filent vers le haut
+        ctx.fillStyle = `rgba(255, 255, 255, ${force})`;
+        for (let i = 0; i < (leger() ? 14 : 34); i++) {
+          const y = H - ((t * alea(900, 1500) + i * 97) % (H - haut + 1));
+          const x = c.x + alea(-0.45, 0.45) * c.w;
+          if (Math.random() < 0.12) etoile(ctx, x, y, alea(5, 12)); else { ctx.beginPath(); ctx.arc(x, y, alea(1, 4), 0, Math.PI * 2); ctx.fill(); }
+        }
+      }
+
+      // 6. les éclats de glace (bases des colonnes, puis le cristal brisé)
+      for (const e of eclats) {
+        e.vie -= dt; e.vy += 900 * dt; e.x += e.vx * dt; e.y += e.vy * dt; e.r += e.vr * dt;
+        if (e.vie <= 0) continue;
+        ctx.save(); ctx.translate(e.x, e.y); ctx.rotate(e.r);
+        ctx.globalAlpha = Math.min(1, e.vie) * fin;
+        if (e.forme) {
+          ctx.beginPath(); e.forme.forEach(([x, y]) => ctx.lineTo(x, y)); ctx.closePath();
+          ctx.fillStyle = "rgba(160, 215, 255, 0.75)"; ctx.fill();
+          ctx.strokeStyle = "rgba(255, 255, 255, 0.9)"; ctx.lineWidth = 2; ctx.stroke();
+        } else {
+          ctx.fillStyle = "rgba(220, 242, 255, 0.95)";
+          ctx.beginPath(); ctx.moveTo(0, -e.s); ctx.lineTo(e.s * 0.35, 0); ctx.lineTo(0, e.s); ctx.lineTo(-e.s * 0.35, 0); ctx.closePath(); ctx.fill();
+        }
+        ctx.restore();
+      }
+      ctx.globalAlpha = 1;
+
+      // 7. la charge : le froid converge en spirale, un sceau tourne, un cœur de glace grossit
+      if (t > 3.6 && t < 5.5) {
+        const c = Math.min(1, charge + (t >= 5.4 ? 1 : 0));
+        for (const p of spirale) {
+          p.a += p.w * dtReel * (1 + c * 2); p.d = Math.max(0, p.d - p.v * dtReel * (1 + c * 3));
+          if (p.d < 6) { p.d = alea(200, diag * 0.5); p.a = alea(0, Math.PI * 2); }
+          const x = foyer.x + Math.cos(p.a) * p.d, y = foyer.y + Math.sin(p.a) * p.d;
+          ctx.strokeStyle = `rgba(200, 240, 255, ${0.25 + 0.6 * c})`; ctx.lineWidth = p.r;
+          ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(foyer.x + Math.cos(p.a - 0.12) * (p.d + 18), foyer.y + Math.sin(p.a - 0.12) * (p.d + 18)); ctx.stroke();
+        }
+        // sceau : deux cercles et un hexagramme qui tournent en sens contraires
+        const R = 70 + 110 * c;
+        ctx.strokeStyle = `rgba(190, 235, 255, ${0.9 * c})`; ctx.lineWidth = 2.5; ctx.shadowColor = "#8fdcff"; ctx.shadowBlur = 18;
+        ctx.beginPath(); ctx.arc(foyer.x, foyer.y, R, 0, Math.PI * 2); ctx.stroke();
+        ctx.beginPath(); ctx.arc(foyer.x, foyer.y, R * 0.82, 0, Math.PI * 2); ctx.stroke();
+        for (const sens of [1, -1]) {
+          ctx.beginPath();
+          for (let i = 0; i <= 3; i++) { const a = t * 1.8 * sens * (1 + c * 3) + (i / 3) * Math.PI * 2 + (sens < 0 ? Math.PI / 3 : 0); ctx.lineTo(foyer.x + Math.cos(a) * R * 0.82, foyer.y + Math.sin(a) * R * 0.82); }
+          ctx.stroke();
+        }
+        flocon(ctx, foyer.x, foyer.y, R * 0.55, c, -t * 2.5);
+        const coeur = ctx.createRadialGradient(foyer.x, foyer.y, 0, foyer.x, foyer.y, 18 + 50 * c);
+        coeur.addColorStop(0, "rgba(255, 255, 255, 1)"); coeur.addColorStop(0.4, `rgba(170, 225, 255, ${0.8 * c})`); coeur.addColorStop(1, "rgba(80, 160, 255, 0)");
+        ctx.fillStyle = coeur; ctx.beginPath(); ctx.arc(foyer.x, foyer.y, 18 + 50 * c, 0, Math.PI * 2); ctx.fill();
+        ctx.shadowBlur = 0;
+      }
+
+      // 8. les ondes de choc
+      for (const o of anneaux) {
+        const v = t - o.t0, r = v * o.v, a = 1 - v / 1.1;
+        if (a <= 0) continue;
+        ctx.strokeStyle = `rgba(230, 248, 255, ${a})`; ctx.lineWidth = o.l * a;
+        ctx.beginPath(); ctx.arc(o.x, o.y, r, 0, Math.PI * 2); ctx.stroke();
+      }
+
+      // 9. le cristal : il enferme la cible, se fige, se fissure, puis éclate
+      if (t > 8.5 && !brise) {
+        const e = 1 + 0.15 * (1 - k(t, 8.5, 8.9));
+        const forme = (f) => { ctx.beginPath(); sommets.forEach(([x, y]) => ctx.lineTo(cx + x * f * e, cy + y * f * e)); ctx.closePath(); };
+        const gx = ctx.createLinearGradient(cx - dx0, cy - dy0, cx + dx0, cy + dy0);
+        gx.addColorStop(0, "rgba(205, 238, 255, 0.8)"); gx.addColorStop(0.5, "rgba(120, 190, 245, 0.6)"); gx.addColorStop(1, "rgba(60, 130, 220, 0.75)");
+        ctx.shadowColor = "#bfe9ff"; ctx.shadowBlur = 40;
+        ctx.fillStyle = gx; forme(1); ctx.fill();
+        ctx.shadowBlur = 0;
+        ctx.fillStyle = "rgba(235, 250, 255, 0.35)"; forme(0.72); ctx.fill();
+        ctx.strokeStyle = "rgba(255, 255, 255, 0.95)"; ctx.lineWidth = 3; forme(1); ctx.stroke();
+        ctx.strokeStyle = "rgba(255, 255, 255, 0.5)"; ctx.lineWidth = 1.5; forme(0.72); ctx.stroke();
+        ctx.beginPath(); sommets.forEach(([x, y]) => { ctx.moveTo(cx + x * e, cy + y * e); ctx.lineTo(cx + x * 0.72 * e, cy + y * 0.72 * e); }); ctx.stroke();
+        // les fissures se propagent du centre avant l'éclatement
+        const fis = k(t, 9.7, 10.55);
+        if (fis > 0) {
+          ctx.strokeStyle = "rgba(255, 255, 255, 0.95)"; ctx.lineWidth = 2;
+          for (const f of fissures) {
+            ctx.beginPath(); ctx.moveTo(cx, cy);
+            for (let i = 0; i < Math.ceil(fis * f.length); i++) ctx.lineTo(cx + f[i][0], cy + f[i][1]);
+            ctx.stroke();
+          }
+        }
+      }
+
+      // 10. les dégâts : un nombre énorme qui tombe sur la cible
+      const degats = k(t, 8.9, 9.05) * (1 - k(t, 11.6, 12.2));
+      if (degats > 0) {
+        const pop = 1 + 0.7 * (1 - k(t, 8.9, 9.2));
+        ctx.save();
+        ctx.translate(cx, cy - ch / 2 - 30 - k(t, 9.2, 12.2) * 40);
+        ctx.scale(pop, pop);
+        ctx.globalAlpha = degats;
+        ctx.font = `${Math.round(Math.min(110, L / 9))}px 'VT323', monospace`;
+        ctx.textAlign = "center"; ctx.textBaseline = "middle";
+        ctx.lineWidth = 8; ctx.strokeStyle = "#0b2a6b"; ctx.strokeText("99999", 0, 0);
+        ctx.shadowColor = "#7fd1ff"; ctx.shadowBlur = 24; ctx.fillStyle = "#f2fbff"; ctx.fillText("99999", 0, 0);
+        ctx.restore();
+      }
+
+      // le nom du sort éclate en même temps que la libération, puis s'efface
+      const titre = k(t, 5.4, 5.5) * (1 - k(t, 6.4, 7));
+      if (titre > 0) {
+        ctx.save();
+        ctx.translate(L / 2, H * 0.42);
+        const z = 1 + 0.35 * (1 - k(t, 5.4, 6.2));
+        ctx.scale(z, z);
+        ctx.globalAlpha = titre;
+        ctx.font = `800 ${Math.round(Math.min(130, L / 8))}px Cinzel, serif`;
+        ctx.letterSpacing = "10px";
+        ctx.textAlign = "center"; ctx.textBaseline = "middle";
+        const gt = ctx.createLinearGradient(0, -60, 0, 60);
+        gt.addColorStop(0, "#ffffff"); gt.addColorStop(0.6, "#bfe9ff"); gt.addColorStop(1, "#5aa8ff");
+        ctx.lineWidth = 6; ctx.strokeStyle = "#0b2a6b"; ctx.strokeText("SNOWGRAVE", 0, 0);
+        ctx.shadowColor = "#7fd1ff"; ctx.shadowBlur = 40; ctx.fillStyle = gt; ctx.fillText("SNOWGRAVE", 0, 0);
+        ctx.restore();
+      }
+
+      // 11. les éclairs blancs : la libération, la congélation, l'éclatement
+      const flash = Math.max(1 - k(t, 5.4, 5.9), k(t, 8.25, 8.5) * (1 - k(t, 8.5, 9)), t >= 10.6 ? 1 - k(t, 10.6, 11.1) : 0);
+      if (flash > 0 && t > 5.4) {
+        ctx.setTransform(1, 0, 0, 1, 0, 0);
+        ctx.fillStyle = `rgba(240, 250, 255, ${flash * 0.92})`; ctx.fillRect(0, 0, L, H);
+      }
+
+      // les éléments de la page : ils tremblent pendant la charge, sont soufflés puis reviennent (ressort amorti)
+      if (!fige) for (const e of els) {
+        e.vx += (-e.ox * 40 - e.vx * 7) * dtReel; e.vy += (-e.oy * 40 - e.vy * 7) * dtReel;
+        e.ox += e.vx * dtReel; e.oy += e.vy * dtReel;
+        const j = charge * 3;
+        e.el.style.transform = `translate(${(e.ox + Math.sin(t * 50 + e.ph) * j).toFixed(1)}px, ${(e.oy + Math.cos(t * 43 + e.ph) * j).toFixed(1)}px)`;
+      }
+    }, DUREE, () => { rendre(els); cv.remove(); fini(); });
   });
 
   // ==================================================================
@@ -1370,7 +1671,7 @@
     }, DUREE, () => { racine.classList.remove("sans-controle"); cv.remove(); fini(); });
   });
 
-  window.Sorts.enregistrerDemons({ omega, knight, roaring, genocide, kris, chara, gaster });
+  window.Sorts.enregistrerDemons({ omega, knight, roaring, genocide, kris, chara, gaster, snowgrave });
 
-  window.Sorts.enregistrerAilleurs({ determination, sans, toby, spamton, temmie, papyrus, jevil, mettaton, noelle, ralsei, berdly, susie });
+  window.Sorts.enregistrerAilleurs({ sans, toby, spamton, temmie, papyrus, jevil, mettaton, noelle, ralsei, berdly, susie });
 })();

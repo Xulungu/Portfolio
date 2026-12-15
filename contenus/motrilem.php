@@ -25,9 +25,9 @@
   <h2>Univers et histoire</h2>
   <div class="lore">
     <div class="lore-sprites" aria-hidden="true">
-      <img src="<?= e(image('motrilem', 'mage_lumiere.png')) ?>" alt="" class="pixel flotte" width="60">
-      <img src="<?= e(image('motrilem', 'livre_ouvert.png')) ?>" alt="" class="pixel flotte lent" width="102">
-      <img src="<?= e(image('motrilem', 'mage_ombre.png')) ?>" alt="" class="pixel flotte" width="60">
+      <img src="<?= e(image('motrilem', 'mage_lumiere.png')) ?>" alt="" class="pixel flotte" width="60" loading="lazy">
+      <img src="<?= e(image('motrilem', 'livre_ouvert.png')) ?>" alt="" class="pixel flotte lent" width="102" loading="lazy">
+      <img src="<?= e(image('motrilem', 'mage_ombre.png')) ?>" alt="" class="pixel flotte" width="60" loading="lazy">
     </div>
     <div>
       <p>
@@ -61,17 +61,17 @@
   <p>Au début du jeu, le joueur choisit une affinité sur un écran de cartes animé. Le choix est définitif et change toute la façon de combattre :</p>
   <div class="cartes">
     <div class="carte element-feu">
-      <img src="<?= e(image('motrilem', 'icone_feu.png')) ?>" alt="" class="pixel" width="48">
+      <img src="<?= e(image('motrilem', 'icone_feu.png')) ?>" alt="" class="pixel" width="48" loading="lazy">
       <h3>Feu</h3>
       <p>Boule de feu qui explose en petite zone et fait brûler l'ennemi (dégâts sur la durée).</p>
     </div>
     <div class="carte element-foudre">
-      <img src="<?= e(image('motrilem', 'icone_foudre.png')) ?>" alt="" class="pixel" width="48">
+      <img src="<?= e(image('motrilem', 'icone_foudre.png')) ?>" alt="" class="pixel" width="48" loading="lazy">
       <h3>Foudre</h3>
       <p>Éclair très rapide qui rebondit sur deux ennemis proches.</p>
     </div>
     <div class="carte element-glace">
-      <img src="<?= e(image('motrilem', 'icone_glace.png')) ?>" alt="" class="pixel" width="48">
+      <img src="<?= e(image('motrilem', 'icone_glace.png')) ?>" alt="" class="pixel" width="48" loading="lazy">
       <h3>Glace</h3>
       <p>Éclat qui ralentit ; trois coups rapprochés gèlent complètement l'ennemi.</p>
     </div>
@@ -118,7 +118,7 @@
       </div>
     </div>
     <div class="carte carte-fiche" tabindex="0" role="button" aria-haspopup="dialog">
-      <img src="<?= e(image('motrilem', 'slime_jeu.png')) ?>" alt="Slime" class="pixel" width="99">
+      <img src="<?= e(image('motrilem', 'slime_jeu.png')) ?>" alt="Slime" class="pixel" width="99" loading="lazy">
       <h3>Slimes</h3>
       <p>Ennemis de base du marécage, qu'on peut aussi vaincre en les écrasant.</p>
       <div class="carte-detail" hidden data-etiquette="En jeu">
@@ -127,7 +127,7 @@
       </div>
     </div>
     <div class="carte carte-fiche" tabindex="0" role="button" aria-haspopup="dialog">
-      <img src="<?= e(image('motrilem', 'slime_jeu.png')) ?>" alt="Le Gros Gluant" class="pixel" width="150">
+      <img src="<?= e(image('motrilem', 'slime_jeu.png')) ?>" alt="Le Gros Gluant" class="pixel" width="150" loading="lazy">
       <h3>Le Gros Gluant</h3>
       <p>Mini-boss : un slime 2,3 fois plus grand, en arène fermée. Bonds, ondes de choc au sol, crachats de glu et appels de petits slimes. Il garde un éclat de vie.</p>
       <div class="carte-detail" hidden data-etiquette="En jeu">
@@ -154,15 +154,15 @@
 
   <h3 class="sous-titre-section">Le protagoniste et ses 7 skins</h3>
   <p>Le joueur choisit l'apparence de sa cape : rouge (par défaut), gris, rose, vert, bleu, blanc ou noir.</p>
-  <img src="<?= e(image('motrilem', 'heros_skins.png')) ?>" alt="Les 7 skins du protagoniste : rouge, gris, rose, vert, bleu, blanc et noir" class="pixel planche-skins" data-agrandir>
+  <img src="<?= e(image('motrilem', 'heros_skins.png')) ?>" alt="Les 7 skins du protagoniste : rouge, gris, rose, vert, bleu, blanc et noir" class="pixel planche-skins" data-agrandir loading="lazy">
 
   <h3 class="sous-titre-section">Objets du monde</h3>
   <div class="cartes">
     <div class="carte carte-fiche" tabindex="0" role="button" aria-haspopup="dialog">
       <div class="duo-sprites">
-        <img src="<?= e(image('motrilem', 'statue_0.png')) ?>" alt="Statue d'ange non activée" class="pixel" width="96">
+        <img src="<?= e(image('motrilem', 'statue_0.png')) ?>" alt="Statue d'ange non activée" class="pixel" width="96" loading="lazy">
         <span aria-hidden="true">→</span>
-        <img src="<?= e(image('motrilem', 'statue_3.png')) ?>" alt="Statue d'ange activée, ailes déployées" class="pixel" width="96">
+        <img src="<?= e(image('motrilem', 'statue_3.png')) ?>" alt="Statue d'ange activée, ailes déployées" class="pixel" width="96" loading="lazy">
       </div>
       <h3>Statue d'ange</h3>
       <p>Point de sauvegarde. Elle déploie ses ailes la première fois qu'on l'utilise et les garde ensuite.</p>
@@ -172,7 +172,7 @@
       </div>
     </div>
     <div class="carte carte-fiche" tabindex="0" role="button" aria-haspopup="dialog">
-      <img src="<?= e(image('motrilem', 'eclat_vie.png')) ?>" alt="Éclat de vie" class="pixel" width="52">
+      <img src="<?= e(image('motrilem', 'eclat_vie.png')) ?>" alt="Éclat de vie" class="pixel" width="52" loading="lazy">
       <h3>Éclat de vie</h3>
       <p>Caché dans le monde : chaque éclat augmente la vie maximale de 20.</p>
       <div class="carte-detail" hidden data-etiquette="En jeu">
@@ -181,7 +181,7 @@
       </div>
     </div>
     <div class="carte carte-fiche" tabindex="0" role="button" aria-haspopup="dialog">
-      <img src="<?= e(image('motrilem', 'urne.png')) ?>" alt="Urne" class="pixel" width="40">
+      <img src="<?= e(image('motrilem', 'urne.png')) ?>" alt="Urne" class="pixel" width="40" loading="lazy">
       <h3>Urne</h3>
       <p>Objet cassable du décor ; elle ne réapparaît qu'après une sauvegarde.</p>
       <div class="carte-detail" hidden data-etiquette="En jeu">
@@ -193,38 +193,38 @@
 </section>
 
 <section class="fenetre apparition">
-  <h2>Sketch design : premières versions</h2>
+  <h2>Croquis : premières versions</h2>
   <p>Les premiers croquis des personnages, avant les sprites définitifs du jeu.</p>
   <div class="cartes">
     <div class="carte carte-fiche" tabindex="0" role="button" aria-haspopup="dialog">
-      <img src="<?= e(image('motrilem', 'MC.png')) ?>" alt="Premier croquis du protagoniste" class="pixel" width="70">
+      <img src="<?= e(image('motrilem', 'MC.png')) ?>" alt="Premier croquis du protagoniste" class="pixel" width="70" loading="lazy">
       <h3>Le protagoniste</h3>
       <p>Première version du protagoniste.</p>
-      <div class="carte-detail" hidden data-etiquette="Sketch design">
+      <div class="carte-detail" hidden data-etiquette="Croquis">
         <p>Premier design du protagoniste. La version du jeu reprend la cape à capuche et les yeux lumineux, dans un sprite plus grand et entièrement animé.</p>
       </div>
     </div>
     <div class="carte carte-fiche" tabindex="0" role="button" aria-haspopup="dialog">
-      <img src="<?= e(image('motrilem', 'ennemy.png')) ?>" alt="Premier croquis du moustique piqueur" width="80">
+      <img src="<?= e(image('motrilem', 'ennemy.png')) ?>" alt="Premier croquis du moustique piqueur" width="80" loading="lazy">
       <h3>Moustique piqueur</h3>
       <p>Premier design du moustique.</p>
-      <div class="carte-detail" hidden data-etiquette="Sketch design">
+      <div class="carte-detail" hidden data-etiquette="Croquis">
         <p>Premier design du moustique piqueur. La version du jeu le reprend avec une animation de vol de 7 images.</p>
       </div>
     </div>
     <div class="carte carte-fiche" tabindex="0" role="button" aria-haspopup="dialog">
-      <img src="<?= e(image('motrilem', 'slime.png')) ?>" alt="Premier croquis du slime" class="pixel" width="64">
+      <img src="<?= e(image('motrilem', 'slime.png')) ?>" alt="Premier croquis du slime" class="pixel" width="64" loading="lazy">
       <h3>Slime</h3>
       <p>Première version du slime.</p>
-      <div class="carte-detail" hidden data-etiquette="Sketch design">
+      <div class="carte-detail" hidden data-etiquette="Croquis">
         <p>Premier slime, bleu et plus petit. La version du jeu est verte, plus détaillée, avec des images de repos et de saut.</p>
       </div>
     </div>
     <div class="carte carte-fiche" tabindex="0" role="button" aria-haspopup="dialog">
-      <img src="<?= e(image('motrilem', 'Boss1.png')) ?>" alt="Premier croquis de Séraphel" width="150">
+      <img src="<?= e(image('motrilem', 'Boss1.png')) ?>" alt="Premier croquis de Séraphel" width="150" loading="lazy">
       <h3>Séraphel</h3>
       <p>Premier design du boss, avant le découpage du corps et des ailes pour l'animation.</p>
-      <div class="carte-detail" hidden data-etiquette="Sketch design">
+      <div class="carte-detail" hidden data-etiquette="Croquis">
         <p>Premier design de Séraphel, dessiné en une seule image. Pour le jeu, il a été découpé en un corps et trois ailes séparées : chaque aile pivote autour de son point d'attache, ce qui permet d'animer les battements.</p>
       </div>
     </div>

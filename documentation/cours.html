@@ -288,7 +288,7 @@ document.documentElement.classList.add("monarque");</code></pre>
 <table class="stack"><thead><tr><th>Objet</th><th>Créé par</th><th>Utilisé pour</th></tr></thead><tbody>
 <tr><td><code>window.Magie</code></td><td>magie.js</td><td>explosions et ondes de particules</td></tr>
 <tr><td><code>window.notifier</code></td><td>interface.js</td><td>les notifications en haut à droite</td></tr>
-<tr><td><code>window.EasterEggs</code></td><td>interface.js</td><td>thèmes, arise, monika</td></tr>
+<tr><td><code>window.EasterEggs</code></td><td>interface.js</td><td>thèmes, arise</td></tr>
 <tr><td><code>window.Sorts</code></td><td>sorts.js</td><td>lancer un sort, grimoire, outils partagés</td></tr>
 </tbody></table>
 <p>L'<b>ordre de chargement</b> compte : les scripts de <code>bas.php</code> s'exécutent dans l'ordre où ils sont écrits. <code>demons.js</code> vient après <code>sorts.js</code>, donc il peut utiliser <code>window.Sorts</code> ; l'inverse est impossible au chargement.</p>
@@ -368,7 +368,7 @@ p.el.style.transform = \`translate(\${p.x}px, \${p.y}px)\`;</code></pre>
 { id: "c9", titre: "Mémoire du navigateur et modes", but: "Savoir ce qui est gardé, où, combien de temps, et comment marchent sans, papyrus et temmie.", html: `
 <table class="stack"><thead><tr><th>Mémoire</th><th>Durée</th><th>Ce que le site y met</th></tr></thead><tbody>
 <tr><td><code>sessionStorage</code></td><td>jusqu'à la fermeture de l'onglet</td><td>thème, sorts découverts, grimoire maudit, modes actifs, transition</td></tr>
-<tr><td><code>localStorage</code></td><td>jusqu'à ce qu'on l'efface</td><td>réglage des animations, choix du bandeau cookies, sauvegarde du grimoire si acceptée</td></tr>
+<tr><td><code>localStorage</code></td><td>jusqu'à ce qu'on l'efface</td><td>réglage des animations</td></tr>
 </tbody></table>
 <pre><code>try { sessionStorage.setItem("theme", "monarque"); } catch (e) { /* stockage refusé */ }</code></pre>
 <p>Toujours dans un <code>try</code> : certains navigateurs en navigation privée lancent une erreur.</p>
@@ -384,7 +384,7 @@ function sans() {
 }</code></pre>
 <p><code>enregistrerMode</code> réactive le mode s'il était dans la liste <code>modes</code> : c'est ce qui le fait survivre au changement de page. Et chronos appelle <code>toutRetablir()</code>, qui désactive tous les modes.</p>
 <div class="retenir"><b>À retenir :</b> onglet = <code>sessionStorage</code>, durable = <code>localStorage</code> (avec accord pour le grimoire). Ce qui change l'apparence se remet dans le <code>&lt;head&gt;</code> pour éviter le flash.</div>`,
-  q: { e: "Tu actives arise, tu fermes l'onglet, tu rouvres le site. Le thème violet est-il encore là ?", c: ["Oui, il est dans localStorage", "Non, il était dans sessionStorage, effacé à la fermeture de l'onglet", "Oui, seulement si tu as accepté le bandeau cookies"], b: 1, x: "Le thème est rangé dans <b>sessionStorage</b> (clé theme). Le bandeau cookies ne concerne que le <b>grimoire</b>." } },
+  q: { e: "Tu actives arise, tu fermes l'onglet, tu rouvres le site. Le thème violet est-il encore là ?", c: ["Oui, il est dans localStorage", "Non, il était dans sessionStorage, effacé à la fermeture de l'onglet", "Oui, seulement s'il était actif depuis plus d'une minute"], b: 1, x: "Le thème est rangé dans <b>sessionStorage</b> (clé theme), effacé à la fermeture de l'onglet. Seul le réglage des animations va dans <b>localStorage</b>." } },
 ];
 
 const QUIZ = [

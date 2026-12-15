@@ -27,7 +27,7 @@ Pour vérifier la version qui sera en ligne : `php outils/build.php`, puis ouvri
 |---|---|
 | Nom, formation, école, lien GitHub | `includes/config.php`, constante `SITE` |
 | Accueil, « À propos », contact | `index.php` |
-| Titre, résumé, technos, statut d'un projet | `data/projets.php` |
+| Titre, résumé, technos, statut d'un projet | `admin.php` (ou `data/projets.json`) |
 | Texte détaillé d'un projet | `contenus/<id>.php` |
 | Compétences, AC, technologies | `data/competences.php` |
 | Description ou indice d'un sort dans le grimoire | `assets/js/sorts.js`, listes `SORTS` / `DEMONS` |
@@ -38,20 +38,32 @@ Dans les textes PHP entre apostrophes `'…'`, une apostrophe s'écrit `\'` : `'
 
 ## Ajouter un projet
 
-1. **`data/projets.php`** : copier un bloc de projet existant, changer la clé (l'identifiant, en minuscules sans espace, par exemple `monjeu`) et tous les champs.
-   L'ordre dans le tableau = l'ordre d'affichage.
-2. **Images** : créer `assets/img/monjeu/` et y mettre au moins l'image de couverture (nom indiqué dans `couverture`).
-   Préférer le format `.webp` (plus léger) ; pour du pixel art, mettre `'pixel' => true`.
-3. **`contenus/monjeu.php`** : copier un fichier de contenu existant (par exemple `contenus/latice.php`) et réécrire les sections.
-   Garder la section `id="analyse"` (« Analyse réflexive ») : la partie enseignants y renvoie.
-4. **Compétences et AC** : remplir `competences` et `ac` dans `data/projets.php`.
+Le plus simple : **l'admin**. Dans le dossier du portfolio, `php -S localhost:8000`, puis http://localhost:8000/admin.php.
+
+1. **+ Nouveau projet** : choisir l'identifiant (en minuscules sans espace, par exemple `monjeu` : il donne l'adresse `projet-monjeu.html`
+   et le dossier `assets/img/monjeu/`), remplir la fiche, envoyer les images (la première sert de couverture si on n'en choisit pas).
+   Préférer le format `.webp` (plus léger) ; cocher « pixel art » pour des images en pixels.
+2. **Pour les enseignants** : une phrase par compétence mobilisée, et une ligne par AC (`AC11.01 = ce que le projet démontre`).
    Si un AC n'existe pas encore dans `data/competences.php`, l'ajouter dans `AC_LIBELLES` **et** dans la liste `ac` de sa compétence.
-   Tout le reste (cartes de compétences, tableau des enseignants, statistiques) se met à jour tout seul.
-5. Publier (voir en bas). `build.php` crée tout seul `docs/projet-monjeu.html`.
+3. **Contenu de la page** : une section par fenêtre. Pour mettre des images dans une section, coche-les (avec une légende si tu veux) :
+   les images envoyées n'apparaissent dans les sections qu'après un premier « Enregistrer ».
+   Garder une section « Analyse réflexive » : la partie enseignants y renvoie.
+4. **Enregistrer**, puis **Régénérer le site**, puis publier (voir en bas).
+5. Les flèches ↑ ↓ à gauche rangent les projets (l'ordre de l'accueil). Dans la page d'un projet, les ↑ ↓ et « Retirer » de chaque section
+   rangent ou retirent les sections (pris en compte à l'enregistrement).
+
+## Supprimer un projet
+
+Dans l'admin, page du projet, cadre rouge en bas : « Supprimer ». Coche la case pour effacer aussi ses images et sa page (définitif),
+sinon elles restent dans le dossier. Puis « Régénérer le site » : sa page disparaît aussi de `docs/`.
+
+À la main, c'est la même chose dans `data/projets.json` (un objet par projet, dans l'ordre d'affichage) ;
+pour une page très personnalisée, on peut aussi écrire `contenus/monjeu.php` en HTML (copier `contenus/latice.php`) :
+s'il existe, il remplace les sections.
 
 ## Marquer un projet comme terminé
 
-`data/projets.php` : `'statut' => 'Terminé'` (au lieu de `'En cours'`). La pastille passe du vert clignotant au style « fini ».
+Dans l'admin : Statut → « Terminé ». La pastille passe du vert clignotant au style « fini ».
 
 ## Ajouter une technologie
 

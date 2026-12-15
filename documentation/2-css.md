@@ -1,7 +1,6 @@
-# 2. Le CSS : `style.css` et `consentement.css`
+# 2. Le CSS : `style.css`
 
 Tout le style du site est dans **`assets/css/style.css`** (environ 1 400 lignes).
-`assets/css/consentement.css` ne contient que le bandeau et le panneau « Données et cookies ».
 
 Le fichier est découpé en blocs séparés par des commentaires repérables :
 
@@ -65,7 +64,7 @@ Tous les éléments qui utilisent `var(--cyan)` deviennent violets d'un coup, sa
 | animations | les `@keyframes` partagées (`tourne`, `clignote`, `tremblement`…) |
 | responsive | adaptations pour les petits écrans (`@media (max-width: …)`) |
 | sprites du jeu, fiches des cartes | page Motrilem |
-| easter eggs : monarque, monika, surcharge | thèmes et effets des premiers easter eggs |
+| easter eggs : monarque, surcharge | thèmes et effets des premiers easter eggs |
 | espace enseignants | la partie « Pour les enseignants » |
 | animations légères | ce qu'on coupe en mode léger |
 | sorts | tout ce qui sert aux sorts (`sorts.js`, `demons.js`, `ailleurs.js`) et au grimoire |
@@ -115,13 +114,44 @@ Plus le `z-index` est grand, plus l'élément est devant. Les grands repères du
 | 1400 | voile du void (inverse les couleurs de tout ce qui est en dessous) |
 | 1500 | notifications |
 | 2500 | canvas des sorts (`.sort-canvas`) |
-| 2600 et plus | boîtes de dialogue, grimoire (~3500), bandeau cookies (3600) |
+| 2600 et plus | boîtes de dialogue, grimoire (~3500) |
 
 `pointer-events: none` est mis sur tous les calques d'effets : la souris passe au travers et on peut continuer à cliquer sur la page.
 
+### Le mode clair et les variables de couleur
+
+Pour que le mode clair et les thèmes changent **tout** le site, les couleurs écrites en dur ont été remplacées par des variables :
+
+- `color-mix(in srgb, var(--cyan) 35%, transparent)` remplace `rgba(79, 216, 255, 0.35)` : c'est la même couleur à 35 %,
+  mais elle suit `--cyan`, donc le thème. Même chose pour `--azur`, `--bleu`, `--violet` et `--violet-clair`.
+- `--blanc` : les titres et textes forts (blanc en sombre, bleu nuit en clair).
+- `--nuit-1` à `--nuit-7` : les fonds des panneaux, des cartes et de l'en-tête (presque noirs en sombre, blancs en clair).
+- `--reflet` : les voiles très légers des jauges et des tableaux.
+
+Le bloc `html.clair` est **à la fin du fichier** : à force égale, la dernière règle gagne, donc il l'emporte sur les thèmes
+pour le fond et le texte. Les règles `html.clair.emeraude`, `html.clair.monarque`… (deux classes, donc plus fortes)
+foncent la couleur de chaque thème pour qu'elle reste lisible sur fond clair. Les lueurs (`text-shadow`) sont retirées
+en clair : elles sont faites pour un fond noir.
+
+### Pourquoi `isolation: isolate` sur `body`
+
+Le fond de particules (`#mana`), le voile et le décor des thèmes de saison sont en `z-index: -1` : ils doivent passer **derrière** le contenu.
+Mais `<html>` a lui-même un fond : dans ce cas, le fond dégradé du `body` est peint **par-dessus** tout ce qui est en `z-index: -1`, qui devient invisible.
+`isolation: isolate` fait du `body` un calque à part : ses enfants en `-1` sont alors peints juste au-dessus de son fond, et toujours sous le contenu.
+
+### Les thèmes de saison (Noël, Halloween)
+
+`html.noel` et `html.halloween` changent les variables et le fond, comme les autres thèmes. En plus, `interface.js` crée un décor
+(`.decor-saison`) avec deux calques, affichés seulement avec la bonne classe :
+
+- `.decor-neige` : des flocons dessinés avec six `radial-gradient` (un petit rond blanc chacun) dans une tuile de 300 × 300 px répétée ;
+  l'animation `neige-fond` décale la tuile vers le bas (`background-position`), donc toute la neige descend.
+- `.decor-citrouilles` : trois citrouilles en SVG posées en bas de l'écran ; leur visage (`.visage`) vacille avec `steps(6)` comme une bougie.
+- `.pere-noel` : le traîneau traverse l'écran de droite à gauche (`traineau`, 16 s) pendant que le SVG monte et descend (`hoche`).
+
 ### Les thèmes de couleur
 
-Quatre thèmes peuvent être posés sur `<html>` : `monarque` (arise, violet), `monika` (vert), `neant` (void), `enfer` (sanguis, rouge sang).
+Trois thèmes peuvent être posés sur `<html>` : `monarque` (arise, violet), `neant` (void), `enfer` (sanguis, rouge sang).
 Deux mécanismes :
 
 1. on change les variables (`--cyan`, `--texte`…) et le fond du `body` ;
@@ -157,8 +187,11 @@ Ce bloc s'applique seulement si le visiteur a demandé « moins d'animations » 
 
 ### Le responsive
 
-Quelques `@media (max-width: 960px)`, `560px`… à la fin des grands blocs : les grilles passent en une colonne, le menu devient un menu burger,
+Quelques `@media (max-width: 1180px)`, `960px`, `560px`… à la fin des grands blocs : les grilles passent en une colonne, le menu devient un menu burger,
 les tailles de texte baissent. Le grimoire passe aussi en une seule colonne qui défile (`@media (max-width: 760px)`).
+Le menu complet s'affiche jusqu'à 1 180 px de large (la plupart des ordinateurs portables) ; en dessous, il passe dans le menu burger.
+Sur téléphone, la colonne des codes AC du tableau des enseignants reste collée à gauche (`position: sticky; left: 0`) pendant qu'on fait défiler le tableau.
+Les chiffres du profil utilisent `repeat(4, minmax(0, 1fr))` : quatre colonnes vraiment égales, même quand un mot est long (`minmax(0, …)` autorise la colonne à être plus étroite que son texte, et `hyphens: auto` coupe le mot proprement).
 
 ---
 
@@ -175,9 +208,3 @@ C'est la plus grosse partie « sorts » du fichier (bloc `grimoire (« spellbook
   `backface-visibility: hidden` cache la face arrière d'un élément retourné ; le verso est pré-tourné de 180° pour apparaître quand la feuille passe de l'autre côté.
 - États pendant les animations : `.eveil` (livre fermé), `.ouvert`, `.trouble`, `.pousse` (la cinquième feuille pousse), `.benediction`, `.fletrit`.
 
----
-
-## `consentement.css`
-
-Le bandeau du bas (`.consentement-bandeau`), le panneau détaillé (`.consentement-panneau`) et son fond sombre.
-Les couleurs y sont écrites en dur (et pas avec `var(--cyan)`), pour que le bandeau garde le même aspect quel que soit le thème actif.

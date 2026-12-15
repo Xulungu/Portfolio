@@ -1,7 +1,7 @@
 <?php
 /**
  * Génère une version statique (HTML) du portfolio dans le dossier docs/,
- * pour l'héberger sur GitHub Pages (qui n'exécute pas le PHP).
+ * publiée par Netlify (qui n'exécute pas le PHP, voir netlify.toml).
  *
  * Utilisation (depuis le dossier du portfolio) :
  *     php outils/build.php
@@ -42,18 +42,42 @@ function rendre(string $page): string
     return shell_exec($cmd) ?? '';
 }
 
+/** Efface un dossier et son contenu (seulement dans docs/, qui est entièrement régénéré). */
+function vider(string $dossier): void
+{
+    if (!is_dir($dossier)) return;
+    foreach (scandir($dossier) as $f) {
+        if ($f === '.' || $f === '..') continue;
+        is_dir("$dossier/$f") ? vider("$dossier/$f") : unlink("$dossier/$f");
+    }
+    rmdir($dossier);
+}
+
 @mkdir($sortie, 0777, true);
+// docs/assets est refait de zéro : les images d'un projet supprimé ne restent pas en ligne
+vider($sortie . '/assets');
 copier($racine . '/assets', $sortie . '/assets');
 
 $pages = ['index' => 'index.html'];
 foreach (array_keys(PROJETS) as $id) {
     $pages[$id] = 'projet-' . $id . '.html';
 }
+$pages['introuvable'] = '404.html'; // page servie par Netlify pour une adresse inconnue
+
+// la page d'un projet supprimé ne doit pas rester en ligne
+foreach (glob($sortie . '/projet-*.html') as $ancienne) {
+    if (!in_array(basename($ancienne), $pages, true)) unlink($ancienne);
+}
 
 foreach ($pages as $page => $fichier) {
     $html = rendre($page);
     // les paramètres ?v=... ne servent qu'en PHP
     $html = preg_replace('/(\.(?:css|js))\?v=\d+/', '$1', $html);
+    // la page 404 peut s'afficher à n'importe quelle adresse (/un/dossier/inconnu) :
+    // ses liens doivent partir de la racine du site, sinon le CSS et les images ne se chargent pas
+    if ($fichier === '404.html') {
+        $html = preg_replace('#\b(href|src)="(?!https?:|//|/|\#|data:|mailto:)#', '$1="/', $html);
+    }
     file_put_contents($sortie . '/' . $fichier, $html);
     echo "✓ docs/$fichier\n";
 }

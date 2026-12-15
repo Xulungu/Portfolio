@@ -17,8 +17,9 @@ require __DIR__ . '/includes/haut.php';
       <span class="lueur" data-glitch="<?= e(SITE['nom']) ?>"><?= e(SITE['nom']) ?></span>
     </h1>
     <p class="eveil-intro">
-      Étudiant en <?= SITE['annee'] ?>ᵉ année de <?= e(SITE['formation']) ?> à l'<?= e(SITE['ecole']) ?>.
-      Je conçois des applications, des interfaces et des jeux vidéo, et je cherche à progresser à chaque projet.
+      Étudiant en <?= SITE['annee'] ?>ᵉ année de <?= e(SITE['formation']) ?> à l'<?= e(SITE['ecole']) ?>,
+      je développe des applications web en PHP et JavaScript, des logiciels en Java et des jeux vidéo sous Unity.
+      Je soigne autant l'interface que le code qui la fait tourner.
     </p>
     <div class="boutons">
       <a href="#donjons" class="bouton bouton-principal"><span>Voir mes projets</span></a>
@@ -50,7 +51,7 @@ require __DIR__ . '/includes/haut.php';
 <!-- ============================================================ PROJETS -->
 <section class="bloc" id="projets">
   <?= titre_section('Réalisations', 'Projets') ?>
-  <p class="bloc-intro apparition">Une sélection de projets universitaires et personnels, en Java, Python, C# et PHP.</p>
+  <p class="bloc-intro apparition">Projets universitaires et personnels : applications web en PHP et JavaScript, logiciels en Java et en Python, et un jeu vidéo en C# sous Unity.</p>
   <div class="portails">
     <?php foreach (PROJETS as $id => $p): ?>
       <?= carte_projet($id, $p) ?>
@@ -187,23 +188,24 @@ require __DIR__ . '/includes/haut.php';
     <article class="fenetre apparition">
       <h3>Parcours</h3>
       <p>
-        Étudiant passionné par le développement logiciel, j'aime créer des projets variés :
-        interfaces graphiques, jeux vidéo, scripts Python, applications Java et projets Unity.
+        En <?= SITE['annee'] ?>ᵉ année de <?= e(SITE['formation']) ?> à l'<?= e(SITE['ecole']) ?>, j'ai mené des projets très différents :
+        un jeu de plateau en JavaFX à trois, une application web de questionnaires à cinq, un site de recettes en PHP (MVC),
+        et un metroidvania que je développe seul sous Unity.
       </p>
     </article>
     <article class="fenetre apparition">
       <h3>Ce qui me motive</h3>
       <p>
-        Je cherche à comprendre un projet dans sa globalité. J'accorde une grande importance à la cohérence visuelle,
-        à la fluidité d'un parcours et à la qualité technique. J'aime explorer de nouvelles technologies,
-        expérimenter, corriger, améliorer et repousser les limites de ce que je sais faire.
+        Comprendre un projet dans sa globalité, de l'analyse du besoin jusqu'aux finitions. J'accorde autant d'importance
+        à la cohérence visuelle et à la fluidité d'un parcours qu'à la qualité du code. J'aime explorer de nouvelles
+        technologies, expérimenter, corriger et améliorer jusqu'à ce que le résultat tienne la route.
       </p>
     </article>
     <article class="fenetre apparition">
       <h3>Objectif</h3>
       <p>
-        Devenir un développeur polyvalent, capable de créer des projets complets, immersifs et bien construits,
-        tout en continuant à apprendre et à affiner mes compétences.
+        Devenir un développeur polyvalent, capable de mener un projet complet, immersif et bien construit
+        de bout en bout, en continuant à apprendre à chaque nouveau projet.
       </p>
     </article>
   </div>
@@ -215,7 +217,8 @@ require __DIR__ . '/includes/haut.php';
   <div class="contact">
     <?= cercle_magique('contact-cercle') ?>
     <form id="formulaire-contact" class="fenetre apparition" action="<?= e(SITE['formspree']) ?>" method="POST" novalidate>
-      <p>Une question sur un projet, une proposition de stage ou de collaboration ? Écrivez-moi.</p>
+      <p>Une question sur un projet, une proposition de stage ou de collaboration ? Écrivez-moi.
+        Mon code est aussi sur <a href="<?= e(SITE['github']) ?>" target="_blank" rel="noopener">GitHub ↗</a>.</p>
       <label>Nom
         <input type="text" id="nom" name="name" autocomplete="name" required>
       </label>
@@ -226,7 +229,7 @@ require __DIR__ . '/includes/haut.php';
         <textarea id="message" name="message" rows="5" required></textarea>
       </label>
       <!-- Piège anti-robots : ce champ doit rester vide -->
-      <input type="text" name="_gotcha" class="piege" tabindex="-1" autocomplete="off">
+      <input type="text" name="_gotcha" class="piege" tabindex="-1" autocomplete="off" aria-hidden="true">
       <button type="submit" class="bouton bouton-principal"><span>Envoyer le message</span></button>
     </form>
   </div>

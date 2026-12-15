@@ -1,17 +1,18 @@
 <?php
 /**
  * Page d'un projet. Exemple : projet.php?id=motrilem
- * Les infos viennent de data/projets.php, le contenu détaillé de contenus/<id>.php.
+ * Les infos viennent de data/projets.json, le contenu détaillé de contenus/<id>.php
+ * ou, pour un projet ajouté avec admin.php, de ses sections.
  */
 require __DIR__ . '/includes/config.php';
 
 $id = $id ?? ($_GET['id'] ?? '');
 if (!isset(PROJETS[$id])) {
     http_response_code(404);
-    $titrePage = 'Projet introuvable';
+    $titrePage = 'Page introuvable';
     require __DIR__ . '/includes/haut.php';
     echo '<section class="bloc introuvable">' . cercle_magique('eveil-cercle')
-       . '<p class="systeme-ligne">&gt; Ce projet n\'existe pas.</p>'
+       . '<p class="systeme-ligne">&gt; Cette page n\'existe pas.</p>'
        . '<a class="bouton bouton-principal" href="' . e(lien_accueil('projets')) . '"><span>Retour aux projets</span></a></section>';
     require __DIR__ . '/includes/bas.php';
     exit;
@@ -20,6 +21,7 @@ if (!isset(PROJETS[$id])) {
 $p = PROJETS[$id];
 $titrePage = $p['titre'] . ' — ' . $p['sous_titre'];
 $description = $p['resume'];
+$apercu = image($id, $p['couverture']);
 
 // Projets précédent / suivant
 $ids = array_keys(PROJETS);
@@ -44,7 +46,7 @@ require __DIR__ . '/includes/haut.php';
     <p><?= e($p['resume']) ?></p>
   </div>
   <figure class="donjon-image apparition">
-    <img src="<?= e(image($id, $p['couverture'])) ?>" alt="Aperçu du projet <?= e($p['titre']) ?>" class="<?= $p['pixel'] ? 'pixel' : '' ?>" data-agrandir>
+    <img src="<?= e($apercu) ?>"<?= dimensions($apercu) ?> alt="Aperçu du projet <?= e($p['titre']) ?>" class="<?= $p['pixel'] ? 'pixel' : '' ?>" data-agrandir>
   </figure>
 </section>
 
@@ -63,7 +65,11 @@ require __DIR__ . '/includes/haut.php';
 </aside>
 
 <div class="donjon-contenu">
-  <?php require __DIR__ . '/contenus/' . $id . '.php'; ?>
+  <?php
+  // page faite à la main (contenus/<id>.php) ou, à défaut, sections saisies dans admin.php
+  if (is_file(__DIR__ . '/contenus/' . $id . '.php')) require __DIR__ . '/contenus/' . $id . '.php';
+  else echo sections_projet($id, $p['sections'] ?? []);
+  ?>
 </div>
 
 <section class="espace-prof apparition" id="enseignants" aria-labelledby="titre-enseignants">

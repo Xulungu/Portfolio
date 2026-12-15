@@ -9,12 +9,15 @@ Le fonctionnement de tout le code est expliqué en détail dans le dossier [`doc
 ```
 index.php              Page d'accueil (profil, projets, compétences, technologies, à propos, contact)
 projet.php             Page d'un projet : projet.php?id=motrilem
+admin.php              Administration des projets (seulement sur ton PC, jamais en ligne)
+admin.bat              Lance l'admin (double-clic, Windows)
 includes/
   config.php           Infos du site + fonctions (liens, rangs calculés, statistiques)
   composants.php       Composants réutilisés (cercle magique, carte projet, badge de rang…)
   haut.php / bas.php   Début et fin de chaque page
 data/
-  projets.php          Liste des projets (infos, technos, compétences, AC)
+  projets.json         Les projets (infos, technos, compétences, AC, sections), modifiés par admin.php
+  projets.php          Lit projets.json et en fait la constante PROJETS
   competences.php      Les 6 compétences du BUT, les AC, l'inventaire des technos
 contenus/              Contenu détaillé de chaque projet
 assets/
@@ -24,14 +27,32 @@ assets/
   js/contact.js        Envoi du formulaire (Formspree)
   img/<projet>/        Images de chaque projet
 outils/build.php       Génère la version statique dans docs/
-docs/                  Version statique (HTML) pour GitHub Pages
+docs/                  Version statique (HTML) publiée par Netlify
 ```
 
-## Ajouter un projet
+## Ajouter ou modifier un projet (admin)
 
-1. Ajouter une entrée dans `data/projets.php` (titre, technos, compétences, AC…).
-2. Mettre ses images dans `assets/img/<id>/`.
-3. Écrire son contenu dans `contenus/<id>.php`.
+Sur ton PC : double-clic sur **`admin.bat`** (dans le dossier du portfolio). Il lance PHP et ouvre http://localhost:8000/admin.php.
+Pour l'arrêter, fermer la fenêtre noire. Sans `admin.bat`, depuis le dossier du portfolio :
+
+```
+php -d upload_max_filesize=64M -d post_max_size=256M -S localhost:8000
+```
+
+Les `-d` montent les limites d'envoi de PHP : par défaut, il refuse les images de plus de 2 Mo. On peut y ajouter, modifier, ranger (↑ ↓) et retirer les projets,
+envoyer leurs images, choisir la couverture, remplir la partie enseignants (compétences, AC) et écrire le contenu
+de la page en sections. Le bouton « Régénérer le site » refait `docs/` ; il reste à envoyer sur GitHub :
+
+```
+git add data assets contenus docs
+git commit -m "Projets"
+git push
+```
+
+L'admin n'existe pas en ligne : Netlify ne publie que `docs/` et n'exécute pas le PHP.
+Elle refuse aussi toute connexion qui ne vient pas de ce PC.
+
+Les projets déjà là gardent leur page écrite à la main (`contenus/<id>.php`), modifiable en HTML depuis l'admin.
 
 Le nombre de preuves par compétence, les statistiques et les liens entre AC et projets se mettent à jour tout seuls.
 
@@ -45,9 +66,12 @@ puis ouvrir http://localhost:8000.
 
 ## Mettre en ligne
 
+- **Netlify** (utilisé actuellement, pas de PHP) : lancer `php outils/build.php`, committer le dossier `docs/`
+  et pousser sur GitHub. Netlify publie `docs/` (voir `netlify.toml`), y compris la page `404.html`.
 - **Hébergeur PHP** (serveur de l'IUT, AlwaysData, InfinityFree…) : envoyer le dossier tel quel.
-- **GitHub Pages** (pas de PHP) : lancer `php outils/build.php`, committer le dossier `docs/`,
-  puis dans *Settings → Pages* choisir la branche `main` et le dossier `/docs`.
+
+Pour que les liens partagés (LinkedIn, Discord…) affichent une image d'aperçu, renseigner l'adresse
+publique du site dans `SITE['url']` (`includes/config.php`), puis relancer le build.
 
 
 ## Easter eggs
@@ -59,7 +83,6 @@ Taper au clavier, n'importe où sur le site (hors formulaire).
 | Mot | Effet |
 |---|---|
 | `arise` | tout le site passe au violet (retaper pour revenir au bleu) |
-| `monika` | boîte de dialogue « Just Monika » et thème vert émeraude |
 | `ignis` | explosions de flammes en chaîne |
 | `glacies` | l'écran gèle, se fissure puis vole en éclats |
 | `fulgur` | le curseur se charge, la foudre frappe, puis une décharge traverse la page |
@@ -70,13 +93,13 @@ Taper au clavier, n'importe où sur le site (hors formulaire).
 | `void` | une faille aspire l'interface, qui revient dans une dimension alternative (retaper pour revenir) |
 | `chronos` | le temps s'arrête puis remonte en arrière : annule toutes les modifications du site (thèmes, polices, Temmie, lévitation…) |
 | `levitas` | antigravité : tous les éléments flottent, on les attrape et on les lance à la souris (retaper ou Échap pour que tout retombe à sa place) |
-| `determination` | l'âme se brise (GAME OVER), se reforme, puis le portfolio est sauvegardé |
 | `sans` | tout le site passe en Comic Sans (reste jusqu'à ce qu'on retape le mot) |
 | `toby` | un petit chien traverse la page et vole le titre, puis le rapporte |
 | `temmie` | tout le texte du site est « temmifié » (lEttRes aU HasArD), les titres tremblent ; reste jusqu'à ce qu'on retape le mot |
 | `papyrus` | tout le site passe en police Papyrus, jusqu'à ce qu'on retape le mot. Nyeh heh heh ! |
 | `mettaton` | show télévisé : projecteurs, confettis, bandeau « en direct » et audience |
-| `noelle` | neige et guirlandes ; un clic lance un éclat de glace |
+| `noelle` | il neige à gros flocons (la neige s'entasse en bas), guirlande et boules de Noël, et Noelle tente une blague de Noël au hasard… Fahahaha ! |
+| `aqua` | une averse, puis l'eau monte et inonde le portfolio (vagues, bulles, éléments qui flottent) avant de se retirer |
 | `ralsei` | soins pour toute la page, et un gâteau |
 | `berdly` | notes pédantes, QI qui grimpe, plumes bleues |
 | `susie` | Rude Buster : une vague violette frappe la page |
@@ -103,9 +126,12 @@ Taper au clavier, n'importe où sur le site (hors formulaire).
 | `chara` | des entailles rouges fissurent l'écran une à une, l'écran éclate en morceaux, puis un sourire rouge « =) » apparaît dans le noir |
 | `spamton` | des publicités [[Incroyables]] envahissent l'écran (en fermer une en ouvre deux) |
 | `jevil` | le chaos : les éléments tournent sur eux-mêmes, des cartes volent |
+| `noelle` | Snowgrave : « Regarde ce qu'il se passe… », le froid se concentre en spirale sur le curseur, puis tout se libère (éclair, onde de choc, « SNOWGRAVE ») : la neige engloutit l'écran, des colonnes de glace s'abattent, l'élément visé est gelé dans un cristal (99999), le temps se fige, puis le cristal vole en éclats |
 | code Konami | le sceau du démon (emplacement mystérieux) |
 
-Les modifications d'arise, monika, void, sanguis, sans, papyrus et temmie restent d'une page à l'autre jusqu'à ce qu'on retape le mot ; `chronos` les annule toutes.
+Les modifications d'arise, void, sanguis, sans, papyrus et temmie restent d'une page à l'autre jusqu'à ce qu'on retape le mot ; `chronos` les annule toutes.
+Le mot `noelle` existe dans les deux grimoires : le grimoire maudit lance sa propre version (Snowgrave).
+Le nom d'un sort maudit ne s'affiche en grand au lancement que pour les plus spectaculaires : omega, knight, roaring, reality.exe et le sceau du démon.
 
 Chaque grimoire refuse les sorts de l'autre. Les clins d'œil à Undertale et Deltarune sont répartis entre les deux.
 
@@ -118,10 +144,17 @@ Les mots se règlent dans `assets/js/interface.js` (liste `MOTS`). Les effets so
 `assets/js/glacies.js`, `assets/js/sorts.js` (sorts, grimoire : listes `SORTS` et `DEMONS`), `assets/js/demons.js` et `assets/js/ailleurs.js`.
 Le grimoire garde les sorts découverts et son état maudit le temps de la session (onglet ouvert).
 
-## Données et cookies
+## Données
 
-Le site ne dépose aucun cookie. À la première visite, un bandeau propose de garder le grimoire
-(sorts découverts, état maudit) d'une visite à l'autre dans le navigateur (`localStorage`).
-Refusé, il n'est gardé que le temps de l'onglet. Le choix se change à tout moment avec le lien
-« Données et cookies » du pied de page (`assets/js/consentement.js`). Le réglage des animations
-est aussi gardé dans le navigateur s'il est modifié.
+Le site ne dépose aucun cookie. Le bandeau « Données et cookies » demande si l'on peut garder les préférences
+(thème, mode clair) et la progression d'une visite à l'autre (`localStorage`). Sinon, elles ne durent que le temps de l'onglet
+(`sessionStorage`). Les textes du bandeau ne parlent pas des sorts, pour qu'ils restent secrets.
+
+## Paramètres d'affichage
+
+Le bouton à droite de l'en-tête ouvre les paramètres : mode sombre ou clair, et thème de couleur
+(Mana, Émeraude, Rose, Ambre, Noël, Halloween, et les thèmes des sorts arise, void et sanguis, bloqués tant que le sort n'a pas été découvert).
+
+- **Noël** : neige en fond, et un traîneau du père Noël passe derrière le contenu de temps en temps.
+- **Halloween** : des citrouilles éclairées en bas de l'écran.
+- En **décembre**, le thème Noël se met tout seul, en **octobre** Halloween, tant que le visiteur n'a pas choisi un autre thème.

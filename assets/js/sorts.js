@@ -10,6 +10,7 @@
                    (retaper pour revenir)
      chronos    -> le temps s'arrête puis remonte en arrière
      levitas    -> antigravité : les éléments flottent et se déplacent à la souris
+     aqua       -> une averse, puis l'eau monte et inonde la page avant de se retirer
      spellbook  -> ouvre le grimoire à quatre feuilles (sorts découverts)
      diabolus   -> une cinquième feuille pousse : le grimoire devient maudit,
                    seuls les sorts démoniaques (assets/js/demons.js) répondent (retaper pour le refermer)
@@ -37,22 +38,22 @@
     { id: "void", nom: "Void", mot: "void", element: "Néant", couleur: "#c084fc", desc: "Une faille aspire l'interface, qui revient dans une dimension alternative.", indice: "Le vide, dans la langue d'aujourd'hui." },
     { id: "chronos", nom: "Chronos", mot: "chronos", element: "Temps", couleur: "#f5d68a", desc: "Le temps s'arrête, puis remonte en arrière : toutes les modifications du site sont annulées.", indice: "Le dieu qui dévore les heures." },
     { id: "levitas", nom: "Levitas", mot: "levitas", element: "Gravité", couleur: "#b9f0ff", desc: "Tout perd son poids : les éléments flottent et s'attrapent à la souris pour être lancés (retaper pour rétablir la gravité).", indice: "La légèreté, dans la langue des anciens." },
-    { id: "monika", nom: "Just Monika", mot: "monika", element: "Cœur", couleur: "#f387b4", desc: "Une présidente de club s'invite, et tout passe au vert émeraude.", indice: "Just…" },
     // clins d'œil à Undertale et Deltarune (effets dans assets/js/ailleurs.js)
-    { id: "determination", nom: "Détermination", mot: "determination", element: "Âme", couleur: "#ff2020", desc: "L'âme se brise (GAME OVER), se reforme, puis le portfolio est sauvegardé.", indice: "Ce qui pousse à continuer malgré tout (en anglais)." },
     { id: "sans", nom: "Sans", mot: "sans", element: "Os", couleur: "#5aa0ff", desc: "Tout le site passe en Comic Sans (retaper pour revenir). heh.", indice: "Un squelette farceur, plus fort qu'il n'en a l'air." },
     { id: "toby", nom: "Toby", mot: "toby", element: "Chien", couleur: "#f2f2f2", desc: "Un petit chien blanc traverse la page et vole le titre.", indice: "Le créateur… ou son chien." },
     { id: "temmie", nom: "Temmie", mot: "temmie", element: "tEm", couleur: "#f5e6c8", desc: "TOuT lE tExtE dU sItE eSt tEmmIFié !! (retaper pour revenir)", indice: "hOI !! (elle veut aller à l'école)" },
     { id: "papyrus", nom: "Papyrus", mot: "papyrus", element: "Spaghettis", couleur: "#ff8a1f", desc: "Le site entier passe dans une police… très particulière (retaper pour revenir). Nyeh heh heh !", indice: "Un grand squelette, et une police d'écriture." },
     { id: "mettaton", nom: "Mettaton", mot: "mettaton", element: "Spectacle", couleur: "#ff5fa2", desc: "Le portfolio devient un show télévisé : projecteurs, confettis et audience.", indice: "Une star de la télé, en métal." },
-    { id: "noelle", nom: "Noelle", mot: "noelle", element: "Glace", couleur: "#9fe3ff", desc: "La neige tombe, des guirlandes s'allument ; un clic lance un éclat de glace.", indice: "Une renne timide qui maîtrise la glace." },
+    { id: "noelle", nom: "Noelle", mot: "noelle", element: "Glace", couleur: "#9fe3ff", desc: "Il neige à gros flocons, guirlande et boules de Noël s'allument, et Noelle tente une blague… Fahahaha !", indice: "Une renne timide qui maîtrise la glace." },
     { id: "ralsei", nom: "Ralsei", mot: "ralsei", element: "Soin", couleur: "#5dff8f", desc: "Toute la page récupère des PV… et un gâteau tombe du ciel.", indice: "Un prince tout doux qui soigne et cuisine." },
     { id: "berdly", nom: "Berdly", mot: "berdly", element: "Intelligence", couleur: "#4da3ff", desc: "Des notes pédantes couvrent la page et un QI grimpe sans fin.", indice: "L'oiseau le plus intelligent (selon lui)." },
     { id: "susie", nom: "Susie", mot: "susie", element: "Rude Buster", couleur: "#c04dff", desc: "Une vague d'énergie violette traverse la page et frappe tout sur son passage.", indice: "Une grande violette à la hache." },
+    { id: "aqua", nom: "Aqua", mot: "aqua", element: "Eau", couleur: "#30c9f4", desc: "Une averse tombe, l'eau monte et inonde le portfolio, puis se retire.", indice: "L'eau, dans la langue des anciens." },
     { id: "surcharge", nom: "Surcharge de mana", mot: "↑ ↑ ↓ ↓ ← → ← → B A", element: "Mana", couleur: "#4fd8ff", mystere: true, desc: "Un cercle magique se charge puis explose.", indice: "Emplacement mystérieux." },
   ];
 
   // Sorts du grimoire maudit : d'autres mots, d'autres effets (assets/js/demons.js)
+  // banniere: true -> le nom du sort s'affiche en grand au lancement (réservé aux sorts les plus spectaculaires)
   const DEMONS = [
     { id: "sanguis", nom: "Sanguis", mot: "sanguis", element: "Sang", couleur: "#c4142b", desc: "Du sang coule du haut de l'écran, puis le site prend la couleur du sang (retaper pour l'effacer).", indice: "Ce qui coule dans les veines, dans la langue des anciens." },
     { id: "inferno", nom: "Inferno", mot: "inferno", element: "Flammes noires", couleur: "#ff4a1c", desc: "Un mur de flammes infernales monte du bas de l'écran puis retombe en braises.", indice: "Le plus brûlant des neuf cercles." },
@@ -62,17 +63,18 @@
     { id: "spiritus", nom: "Spiritus", mot: "spiritus", element: "Esprits", couleur: "#bfe9ff", desc: "Des esprits pâles traversent l'écran et fuient votre curseur.", indice: "Le dernier souffle des morts." },
     { id: "possessio", nom: "Possessio", mot: "possessio", element: "Possession", couleur: "#9b1d3a", desc: "La page est possédée : les textes se retournent et des voix murmurent.", indice: "Quand un démon prend le contrôle." },
     { id: "ruina", nom: "Ruina", mot: "ruina", element: "Météores", couleur: "#ff5a36", desc: "Une pluie de météores s\'abat sur la page, puis un météore géant s\'écrase et souffle tout sur son passage.", indice: "Ce qui reste quand tout s'effondre." },
-    { id: "omega", nom: "Omega", mot: "omega", element: "Corruption", couleur: "#5cc26b", desc: "La forme ultime de la fleur : tuyaux, yeux, télé qui grésille, mâchoires… et votre sauvegarde écrasée.", indice: "Une fleur devenue toute-puissante, sous sa forme ultime." },
-    { id: "knight", nom: "Knight", mot: "knight", element: "Ténèbres", couleur: "#e8e8ff", desc: "L\'épée du Chevalier ouvre une fontaine de ténèbres qui engloutit l\'écran… jusqu\'à ce qu\'une lame le fende en deux.", indice: "Un chevalier qui ouvre des fontaines." },
-    { id: "roaring", nom: "Roaring", mot: "roaring", element: "Fin du monde", couleur: "#9aa0ff", desc: "Des fontaines de ténèbres jaillissent, et au loin, des titans immenses se lèvent et rugissent.", indice: "Quand les ténèbres rugissent." },
+    { id: "omega", banniere: true, nom: "Omega", mot: "omega", element: "Corruption", couleur: "#5cc26b", desc: "La forme ultime de la fleur : tuyaux, yeux, télé qui grésille, mâchoires… et votre sauvegarde écrasée.", indice: "Une fleur devenue toute-puissante, sous sa forme ultime." },
+    { id: "knight", banniere: true, nom: "Knight", mot: "knight", element: "Ténèbres", couleur: "#e8e8ff", desc: "L\'épée du Chevalier ouvre une fontaine de ténèbres qui engloutit l\'écran… jusqu\'à ce qu\'une lame le fende en deux.", indice: "Un chevalier qui ouvre des fontaines." },
+    { id: "roaring", banniere: true, nom: "Roaring", mot: "roaring", element: "Fin du monde", couleur: "#9aa0ff", desc: "Des fontaines de ténèbres jaillissent, et au loin, des titans immenses se lèvent et rugissent.", indice: "Quand les ténèbres rugissent." },
     { id: "genocide", nom: "Génocide", mot: "genocide", element: "Poussière", couleur: "#bdbdbd", desc: "Chaque élément de la page reçoit une entaille rouge et tombe en poussière grise.", indice: "La route sans pitié (en anglais)." },
     { id: "kris", nom: "Kris", mot: "kris", element: "Âme", couleur: "#ff2a2a", desc: "L'âme est arrachée et enfermée dans une cage : vous perdez le contrôle du curseur.", indice: "Ce n'est pas vous qui décidez." },
     { id: "gaster", nom: "Gaster", mot: "gaster", element: "Anomalie", couleur: "#d9d9d9", desc: "Le site plante, des symboles étranges s'affichent sur un écran noir, puis tout redémarre.", indice: "Un savant que personne ne se rappelle." },
     { id: "chara", nom: "Chara", mot: "chara", element: "Inquiétant", couleur: "#d10f2a", desc: "Dans le noir, des entailles rouges brisent l'écran une à une… puis un sourire apparaît.", indice: "Le tout premier humain tombé." },
     { id: "spamton", nom: "Spamton", mot: "spamton", element: "[[Affaires]]", couleur: "#ff4fd8", desc: "Des publicités [[Incroyables]] envahissent l'écran.", indice: "Un vendeur de [[Bonnes Affaires]]." },
     { id: "jevil", nom: "Jevil", mot: "jevil", element: "Chaos", couleur: "#9b4dff", desc: "Le chaos s'empare de la page : tout tourne et des cartes volent.", indice: "Un bouffon qui peut tout faire." },
-    { id: "reality.exe", nom: "reality.exe", mot: "reality.exe", element: "Réalité", couleur: "#00ff9c", desc: "La réalité du portfolio se corrompt : pixels, textes qui déraillent, écran qui se brise… jusqu'au noir.", indice: "Le programme qui fait tourner le monde (n'oubliez pas l'extension)." },
-    { id: "sigillum", nom: "Sceau du démon", mot: "↑ ↑ ↓ ↓ ← → ← → B A", element: "Sceau", couleur: "#ff1f3d", mystere: true, desc: "Un sceau de sang se trace sur l'écran, et le démon ouvre les yeux.", indice: "Emplacement mystérieux." },
+    { id: "snowgrave", nom: "Noelle", mot: "noelle", element: "Snowgrave", couleur: "#7fd1ff", desc: "Le froid se concentre, puis tout se libère : la neige engloutit l'écran, des colonnes de glace s'abattent, et ce que vous visez finit gelé… puis brisé.", indice: "La même renne timide… poussée beaucoup trop loin." },
+    { id: "reality.exe", banniere: true, nom: "reality.exe", mot: "reality.exe", element: "Réalité", couleur: "#00ff9c", desc: "La réalité du portfolio se corrompt : pixels, textes qui déraillent, écran qui se brise… jusqu'au noir.", indice: "Le programme qui fait tourner le monde (n'oubliez pas l'extension)." },
+    { id: "sigillum", banniere: true, nom: "Sceau du démon", mot: "↑ ↑ ↓ ↓ ← → ← → B A", element: "Sceau", couleur: "#ff1f3d", mystere: true, desc: "Un sceau de sang se trace sur l'écran, et le démon ouvre les yeux.", indice: "Emplacement mystérieux." },
   ];
 
 
@@ -142,7 +144,7 @@
   // On découpe la page en blocs : un bloc assez petit est pris en entier (une carte, un titre,
   // un paragraphe, l'en-tête…), un bloc trop grand est découpé en ses enfants. Ainsi, tout ce qui
   // est à l'écran est emporté par les animations.
-  const EXCLUS = "script, style, noscript, canvas, .sort-canvas, .grimoire, .grimoire-fond, .notifications, .rpg-dialogue, .spam, .page-transition, .visionneuse, .voile-theme, .overdrive-scan, .overdrive-hud, .banniere-demon, .show-bandeau, .toby, .latice-fin, .consentement-bandeau, .consentement-panneau, .consentement-fond";
+  const EXCLUS = "script, style, noscript, canvas, .sort-canvas, .grimoire, .grimoire-fond, .notifications, .rpg-dialogue, .spam, .page-transition, .visionneuse, .voile-theme, .overdrive-scan, .overdrive-hud, .banniere-demon, .show-bandeau, .toby, .latice-fin, .consentement-bandeau, .consentement-panneau, .consentement-fond, .parametres-panneau";
   /** Découpe la page en éléments à animer. Par défaut toute la page, même ce qui est hors de l'écran ;
       ecran = true : seulement ce qui est affiché (pour les effets dessinés par-dessus l'écran). */
   function elementsVisibles(max = 400, ecran = false) {
@@ -455,6 +457,106 @@
       }
       if (flash > 0.01) { ctx.fillStyle = `rgba(220, 235, 255, ${flash})`; ctx.fillRect(0, 0, L, H); }
     }, reduit ? 0.01 : DUREE, () => { cv.remove(); if (reduit) notifier("Fulgur : la foudre gronde au loin."); fini(); });
+  });
+
+  // ==================================================================
+  // AQUA : l'averse, puis l'inondation
+  // La pluie tombe, l'eau monte du bas de l'écran jusqu'à noyer presque toute la page :
+  // vagues, bulles, reflets ; les éléments immergés flottent. Puis l'eau se retire.
+  // ==================================================================
+  const aqua = unique("aqua", (fini) => {
+    if (reduit) { notifier("Il pleut… (animations réduites)"); fini(); return; }
+    const DUREE = 14;
+    const [cv, ctx] = toile();
+    const L = cv.width, H = cv.height;
+    const gouttes = Array.from({ length: leger() ? 150 : 400 }, () => ({ x: alea(0, L), y: alea(-H, 0), v: alea(600, 900) }));
+    const bulles = [], ronds = [];
+    const s0 = window.scrollY;
+    // éléments de la page : on garde leur position de départ pour savoir s'ils sont sous l'eau
+    const els = prendre(leger() ? 150 : 350).map((e) => {
+      const r = e.el.getBoundingClientRect();
+      return { ...e, x: r.left + r.width / 2, y: r.top + r.height / 2, ph: alea(0, 6), dx: 0, dy: 0, rot: 0 };
+    });
+
+    // hauteur de l'eau : monte de 1,5 s à 7 s, reste, puis redescend de 10 s à 13 s
+    const niveau = (t) => H - (H * 0.86) * lisse((t - 1.5) / 5.5) * (1 - lisse((t - 10) / 3));
+    // la surface ondule : trois vagues de tailles et de vitesses différentes
+    const surface = (x, t, n) => n + 10 * Math.sin(x * 0.012 + t * 2.2) + 6 * Math.sin(x * 0.027 - t * 3.1) + 4 * Math.sin(x * 0.05 + t * 1.3);
+
+    setTimeout(() => notifier("L'eau monte… le portfolio est inondé !"), 2500);
+    boucle((t, dt) => {
+      ctx.clearRect(0, 0, L, H);
+      const n = niveau(t);
+      // 1. la pluie (s'arrête quand la page est noyée) ; chaque goutte fait un rond en touchant l'eau
+      const pluie = lisse(t / 0.5) * (1 - lisse((t - 7) / 1.5));
+      ctx.strokeStyle = `rgba(150, 200, 255, ${0.6 * pluie})`;
+      ctx.lineWidth = 1.5;
+      for (const g of gouttes) {
+        g.y += g.v * dt;
+        const sy = surface(g.x, t, n);
+        if (g.y > sy) {
+          if (pluie > 0.2 && sy < H && Math.random() < 0.25) ronds.push({ x: g.x, y: sy, r: 1, vie: 1 });
+          g.y = alea(-60, 0);
+        }
+        ctx.beginPath(); ctx.moveTo(g.x, g.y); ctx.lineTo(g.x - 2, g.y + 14); ctx.stroke();
+      }
+      if (n >= H - 1) return;
+      // 2. le corps de l'eau, du bleu clair à la surface au bleu profond en bas
+      ctx.beginPath();
+      ctx.moveTo(0, H);
+      for (let x = 0; x <= L + 16; x += 16) ctx.lineTo(x, surface(x, t, n));
+      ctx.lineTo(L, H);
+      ctx.closePath();
+      const eau = ctx.createLinearGradient(0, n - 20, 0, H);
+      eau.addColorStop(0, "rgba(70, 180, 255, 0.32)");
+      eau.addColorStop(1, "rgba(8, 50, 130, 0.62)");
+      ctx.fillStyle = eau;
+      ctx.fill();
+      // reflets qui dansent sous l'eau
+      ctx.save(); ctx.clip();
+      ctx.strokeStyle = "rgba(190, 235, 255, 0.10)"; ctx.lineWidth = 3;
+      for (let k = 0; k < 9; k++) {
+        ctx.beginPath();
+        for (let x = 0; x <= L; x += 24) ctx.lineTo(x, n + 50 + k * 80 + 14 * Math.sin(x * 0.02 + t * (1.2 + k * 0.1) + k));
+        ctx.stroke();
+      }
+      ctx.restore();
+      // la ligne de surface, plus claire
+      ctx.strokeStyle = "rgba(210, 245, 255, 0.85)"; ctx.lineWidth = 2;
+      ctx.beginPath();
+      for (let x = 0; x <= L + 16; x += 16) ctx.lineTo(x, surface(x, t, n));
+      ctx.stroke();
+      // 3. les ronds de pluie à la surface
+      ctx.lineWidth = 1;
+      for (const r of ronds) {
+        r.r += 30 * dt; r.vie -= dt * 1.6;
+        ctx.strokeStyle = `rgba(220, 245, 255, ${Math.max(0, r.vie) * 0.7})`;
+        ctx.beginPath(); ctx.ellipse(r.x, r.y, r.r, r.r * 0.3, 0, 0, Math.PI * 2); ctx.stroke();
+      }
+      ronds.splice(0, ronds.length, ...ronds.filter((r) => r.vie > 0));
+      // 4. les bulles remontent en ondulant et éclatent à la surface
+      if (bulles.length < (leger() ? 50 : 130) && Math.random() < 0.6) bulles.push({ x: alea(0, L), y: H + 10, r: alea(2, 7), v: alea(40, 120), ph: alea(0, 6) });
+      ctx.strokeStyle = "rgba(220, 245, 255, 0.6)"; ctx.lineWidth = 1.2;
+      for (const b of bulles) {
+        b.y -= b.v * dt; b.x += Math.sin(t * 3 + b.ph) * 20 * dt;
+        if (b.y < surface(b.x, t, n)) { b.mort = true; ronds.push({ x: b.x, y: b.y, r: b.r, vie: 0.6 }); continue; }
+        ctx.beginPath(); ctx.arc(b.x, b.y, b.r, 0, Math.PI * 2); ctx.stroke();
+      }
+      bulles.splice(0, bulles.length, ...bulles.filter((b) => !b.mort));
+      // 5. les éléments sous l'eau flottent : poussée vers le haut, balancement, légère rotation
+      const defil = window.scrollY - s0;
+      for (const e of els) {
+        const prof = e.y - defil - surface(e.x, t, n);  // > 0 : l'élément est sous l'eau
+        const k = lisse(prof / 120);
+        const cibleY = -Math.min(prof * 0.15, 30) * k + Math.sin(t * 1.6 + e.ph) * 8 * k;
+        const cibleX = Math.sin(t * 0.9 + e.ph) * 12 * k;
+        const cibleR = Math.sin(t * 1.1 + e.ph) * 3 * k;
+        // on rejoint la cible en douceur (l'eau freine les mouvements)
+        const f = 1 - Math.pow(0.08, dt);
+        e.dx += (cibleX - e.dx) * f; e.dy += (cibleY - e.dy) * f; e.rot += (cibleR - e.rot) * f;
+        e.el.style.transform = `translate(${e.dx.toFixed(1)}px, ${e.dy.toFixed(1)}px) rotate(${e.rot.toFixed(2)}deg)`;
+      }
+    }, DUREE, () => { rendre(els); cv.remove(); notifier("L'eau s'est retirée."); fini(); });
   });
 
   // ==================================================================
@@ -1412,7 +1514,7 @@
   }
 
   // ------------------------------------------------------------------ modes qui restent (police, textes…)
-  // Comme les thèmes (arise, monika…), certains sorts changent le site jusqu'à ce qu'on les retape,
+  // Comme les thèmes (arise, void…), certains sorts changent le site jusqu'à ce qu'on les retape,
   // même en changeant de page (sessionStorage « modes »). Chronos les annule tous.
   const MODES = {};
   function lireModes() { try { return JSON.parse(sessionStorage.getItem("modes")) || []; } catch (e) { return []; } }
@@ -1447,11 +1549,13 @@
   }
 
   // ------------------------------------------------------------------ point d'entrée
-  const ACTIONS = { overdrive, umbra, fulgur, zephyr, terra, void: voidSort, chronos, levitas };
+  const ACTIONS = { overdrive, umbra, fulgur, zephyr, terra, void: voidSort, chronos, levitas, aqua };
   const ACTIONS_DEMONS = {}; // remplies par assets/js/demons.js
   const ACTIONS_AILLEURS = {}; // remplies par assets/js/ailleurs.js
-  const ANCIENS = { ignis: "ignis", glacies: "glacies", arise: "domaine", monika: "monika", surcharge: "surcharge" };
+  const ANCIENS = { ignis: "ignis", glacies: "glacies", arise: "domaine", surcharge: "surcharge" };
   function lancerSort(id) {
+    // un même mot peut avoir deux sorts (« noelle ») : le grimoire maudit prend sa propre version
+    if (estMaudit()) id = (DEMONS.find((s) => s.mot === id) || { id }).id;
     const demon = DEMONS.some((s) => s.id === id);
     const normal = SORTS.some((s) => s.id === id);
     if (!demon && !normal) return false;
@@ -1461,7 +1565,9 @@
     if (demon) {
       const action = ACTIONS_DEMONS[id] || ACTIONS_AILLEURS[id];
       if (!action) return false;
-      banniere(DEMONS.find((s) => s.id === id).nom);
+      // le nom en grand au milieu de l'écran : seulement pour les sorts les plus spectaculaires (banniere: true)
+      const sort = DEMONS.find((s) => s.id === id);
+      if (sort.banniere) banniere(sort.nom);
       action();
       decouvrir(id);
       return true;

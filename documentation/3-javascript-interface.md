@@ -40,22 +40,18 @@ Ce qui est disponible pour les autres fichiers : `window.Perf.legere()` (vrai si
 
 ## `consentement.js` — « Données et cookies »
 
-Le site ne dépose **aucun cookie**. Le bandeau sert à demander si l'on peut garder le **grimoire** (sorts découverts, état maudit)
-d'une visite à l'autre.
+Le site ne dépose **aucun cookie**. Le bandeau demande si l'on peut garder les **préférences** (thème, mode clair)
+et la **progression** d'une visite à l'autre. Ses textes ne parlent jamais des sorts : ils doivent rester secrets.
 
 - La clé `consentement-stockage` de `localStorage` vaut `"oui"`, `"non"` ou n'existe pas (pas encore choisi → le bandeau s'affiche).
-- **Accepter** : `sauvegarder()` copie `grimoire` et `grimoire-maudit` de `sessionStorage` vers `localStorage`.
-  Cette copie est refaite à chaque fois qu'on quitte la page (`pagehide`) ou qu'on change d'onglet (`visibilitychange`),
-  pour que la sauvegarde suive le grimoire.
-- **Refuser** : `effacerDonnees()` supprime ces clés de `localStorage`. Le grimoire ne vit plus que le temps de l'onglet.
-- **La reprise** au retour se fait dans le petit script du `<head>` (`haut.php`) : si le consentement vaut `"oui"` et que l'onglet n'a pas encore de grimoire,
-  on recopie `localStorage` → `sessionStorage`. Comme ce script s'exécute avant tous les autres, les sorts trouvent le grimoire déjà en place.
-- `ouvrirPanneau()` crée le panneau détaillé (le lien du pied de page). Le panneau se ferme avec la croix, un clic sur le fond ou Échap.
-
-Le HTML du bandeau et du panneau est fabriqué avec des **gabarits de texte** (les accents graves `` ` `` permettent d'écrire du HTML sur plusieurs lignes
-et d'y insérer des valeurs avec `${…}`).
-
----
+- `GARDE = ["grimoire", "grimoire-maudit", "theme", "mode"]` : les clés gardées avec l'accord du visiteur.
+- **Accepter** : `sauvegarder()` copie ces clés de `sessionStorage` vers `localStorage`.
+  Cette copie est refaite à chaque fois qu'on quitte la page (`pagehide`) ou qu'on change d'onglet (`visibilitychange`).
+- **Refuser** : `effacerDonnees()` supprime ces clés de `localStorage`. Tout ne vit plus que le temps de l'onglet.
+- **La reprise** au retour se fait dans le petit script du `<head>` (`haut.php`) : si le consentement vaut `"oui"`, on recopie
+  `localStorage` → `sessionStorage` **une fois par onglet** (la clé `reprise` le note). Comme ce script s'exécute avant tout le reste,
+  le thème et le mode clair sont posés sur `<html>` avant l'affichage : pas de flash de la mauvaise couleur.
+- `ouvrirPanneau()` crée le panneau détaillé (le lien du pied de page). Il se ferme avec la croix, un clic sur le fond ou Échap.
 
 ## `magie.js` — le fond de particules
 
@@ -188,15 +184,41 @@ if (mot) { saisie = ""; S.lancer(mot); }               // on vide et on lance le
 ### Les thèmes de couleur
 
 ```js
-const THEMES = ["monarque", "monika", "neant", "enfer"];
+const THEMES = ["monarque", "neant", "enfer", "emeraude", "rose", "ambre"];
+const THEMES_SORTS = ["monarque", "neant", "enfer"];
 function basculerTheme(nom) { … }
 ```
 
 `basculerTheme` retire tous les thèmes de `<html>`, pose le nouveau (ou rien s'il était déjà actif : ça fait un interrupteur),
 l'enregistre dans `sessionStorage` (`theme`) pour les autres pages, et prévient `Magie.theme()` pour la couleur des particules.
-`effacerTheme()` (utilisé par chronos) retire le thème actif.
+`effacerTheme()` (utilisé par chronos) retire le thème actif **s'il vient d'un sort** : un thème choisi dans les paramètres reste.
 
-Les premiers easter eggs sont écrits ici : `domaine()` (arise), `monika()`, `surcharge()` (Konami), et les raccourcis `ignis()` / `glacies()`
+### Les thèmes de saison
+
+- **En décembre et en octobre**, le petit script du `<head>` (`haut.php`) pose `noel` ou `halloween` tout seul, **si aucun thème n'a été choisi**
+  (`sessionStorage` « theme » vaut `null`). C'est pour ça que `basculerTheme()` écrit `"aucun"` quand on retire un thème au lieu d'effacer la clé :
+  sinon, choisir « Mana » en décembre ne tiendrait que jusqu'à la page suivante.
+- Le **décor** (neige, citrouilles) est créé une fois ; c'est le CSS qui l'affiche selon la classe du thème.
+- Le **traîneau** : un `setInterval` d'une seconde regarde si le thème Noël est actif et si l'heure du prochain passage est arrivée.
+  Si oui, il ajoute un `.pere-noel` à une hauteur au hasard et programme le passage suivant dans 25 à 55 s.
+  `animationend` le retire de la page quand il a fini de traverser. Rien ne passe si l'onglet est caché ou si les animations sont réduites.
+
+### Les paramètres d'affichage (bouton en haut à droite)
+
+Le bouton `.bouton-parametres` est écrit dans `haut.php` ; le panneau, lui, est fabriqué en JavaScript (il ne sert à rien sans JS).
+
+- `CHOIX_THEMES` décrit chaque thème : son `id` (la classe posée sur `<html>`, `null` pour Mana), son nom, sa pastille de couleur,
+  et pour les thèmes des sorts, le `sort` qui le débloque (`arise`, `void`, `sanguis`).
+- `afficherParametres()` redessine le panneau à chaque ouverture : il relit le grimoire (`sessionStorage` « grimoire ») pour savoir
+  quels thèmes sont débloqués. Un thème bloqué est un bouton `disabled` qui affiche « 🔒 ??? » : on ne révèle pas le sort.
+- Choisir un thème appelle `basculerTheme()`, la même fonction que les sorts : le thème est enregistré et les particules changent de couleur.
+  Choisir Mana bascule le thème actuel, ce qui le retire.
+- **Mode clair** : la classe `clair` sur `<html>` et la clé `mode` dans `sessionStorage`. Tout le reste est du CSS (voir [2-css.md](2-css.md)).
+- Les boutons ont `role="radio"` et `aria-checked` : un lecteur d'écran annonce « bouton radio, coché ».
+- Le panneau se ferme avec Échap ou un clic ailleurs. Ce clic est testé avec `e.composedPath()` et pas `panneau.contains(e.target)` :
+  quand on clique un thème, le panneau est redessiné, et le bouton cliqué n'est déjà plus dedans au moment où le clic arrive au document.
+
+Les premiers easter eggs sont écrits ici : `domaine()` (arise), `surcharge()` (Konami), et les raccourcis `ignis()` / `glacies()`
 qui appellent `window.Ignis` / `window.Glacies`. Tout est exporté dans `window.EasterEggs`.
 
 ---

@@ -355,12 +355,12 @@
   // ------------------------------------------------------------------ easter eggs
   // Taper au clavier (en dehors des champs du formulaire) :
   //   « arise »  -> Domaine du Monarque : tout le site passe au violet (retaper pour en sortir)
-  //   « monika » -> Just Monika : boîte de dialogue, et le site passe au vert émeraude (retaper pour en sortir)
   //   Code Konami (↑ ↑ ↓ ↓ ← → ← → B A) -> surcharge de mana
   //   Les autres sorts et le grimoire (« spellbook ») sont dans assets/js/sorts.js
   (function () {
     const racine = document.documentElement;
-    const THEMES = ["monarque", "monika", "neant", "enfer"];
+    const THEMES = ["monarque", "neant", "enfer", "emeraude", "rose", "ambre", "noel", "halloween"];
+    const THEMES_SORTS = ["monarque", "neant", "enfer"]; // ceux qui viennent d'un sort (arise, void, sanguis)
     let saisie = "";
     let konami = [];
     const KONAMI = ["ArrowUp", "ArrowUp", "ArrowDown", "ArrowDown", "ArrowLeft", "ArrowRight", "ArrowLeft", "ArrowRight", "b", "a"];
@@ -379,17 +379,133 @@
       racine.classList.add("theme-transition");
       THEMES.forEach((t) => racine.classList.remove(t));
       if (actif) racine.classList.add(nom);
-      if (actif) memoire.ecrire("theme", nom); else memoire.effacer("theme");
+      // « aucun » et pas rien : sinon le thème de saison (décembre, octobre) reviendrait à la page suivante
+      memoire.ecrire("theme", actif ? nom : "aucun");
       if (window.Magie) window.Magie.theme(actif ? nom : null);
       setTimeout(() => racine.classList.remove("theme-transition"), 1400);
       return actif;
     }
 
-    /** Retire le thème actif (chronos). Renvoie true s'il y en avait un. */
+    /** Retire le thème venu d'un sort (chronos). Un thème choisi dans les paramètres reste. Renvoie true s'il y en avait un. */
     function effacerTheme() {
       const t = themeActuel();
-      if (t) basculerTheme(t);
-      return !!t;
+      if (!THEMES_SORTS.includes(t)) return false;
+      basculerTheme(t);
+      return true;
+    }
+
+    // Thèmes de saison : décor fixe derrière le contenu (neige pour Noël, citrouilles pour Halloween),
+    // affiché seulement quand la classe du thème est sur <html> (voir style.css), et un traîneau qui passe de temps en temps.
+    // En décembre et en octobre, le thème de saison se met tout seul (script en tête de page, haut.php).
+    const CITROUILLE = `<svg viewBox="0 0 100 90" aria-hidden="true"><ellipse cx="30" cy="56" rx="22" ry="30" fill="#d9650a"/><ellipse cx="70" cy="56" rx="22" ry="30" fill="#d9650a"/><ellipse cx="50" cy="56" rx="25" ry="32" fill="#ff8c1a"/><path d="M47 25 Q45 12 54 5 L58 9 Q52 14 53 25 Z" fill="#4f6f25"/><g class="visage"><path d="M29 47 L41 47 L35 37 Z M59 47 L71 47 L65 37 Z M46 57 L54 57 L50 50 Z M27 64 L35 70 L42 64 L50 71 L58 64 L65 70 L73 64 Q50 84 27 64 Z"/></g></svg>`;
+    const TRAINEAU = `<svg viewBox="0 0 280 80" aria-hidden="true">
+      <path d="M40 22 Q100 30 168 46" stroke="#d6b27a" stroke-width="1.5" fill="none"/>
+      ${[0, 46, 92].map((x, i) => `<g transform="translate(${x} ${i % 2 ? 4 : 0})">
+        <ellipse cx="24" cy="20" rx="13" ry="6.5" fill="#8b5a2b"/>
+        <path d="M13 18 L8 10 L2 10 L1 13 L7 14 L12 21 Z" fill="#8b5a2b"/>
+        <path d="M7 10 L5 3 M5.5 5 L2.5 3.5 M8.5 10 L11 3 M10 5.5 L13.5 4.5" stroke="#e2c08f" stroke-width="1.4" fill="none"/>
+        <path d="M16 24 L11 31 M19 25 L18 32 M30 24 L35 30 M33 23 L39 27" stroke="#5c3a1a" stroke-width="2.2" stroke-linecap="round"/>
+        <circle cx="1.8" cy="11.8" r="1.9" fill="${i === 0 ? "#ff3b3b" : "#3b2412"}"/></g>`).join("")}
+      <circle cx="232" cy="30" r="15" fill="#7a4a24"/><rect x="214" y="30" width="12" height="11" fill="#2fbf71"/><rect x="236" y="34" width="11" height="9" fill="#3d8bff"/>
+      <path d="M163 40 L236 40 Q252 40 249 55 L244 64 L167 64 Q158 64 160 53 Z" fill="#c8102e" stroke="#f3d27a" stroke-width="2"/>
+      <path d="M160 70 L246 70 Q258 70 257 58" stroke="#e8c25a" stroke-width="3" fill="none" stroke-linecap="round"/>
+      <path d="M172 64 L170 70 M236 64 L238 70" stroke="#e8c25a" stroke-width="2.5"/>
+      <ellipse cx="200" cy="34" rx="14" ry="12" fill="#d0142c"/><rect x="186" y="36" width="28" height="4" fill="#222"/>
+      <circle cx="194" cy="21" r="6" fill="#f2c9a0"/><path d="M187 22 Q194 35 201 22 Z" fill="#fff"/>
+      <path d="M187 13 Q190 3 203 4 L210 1 L204 12 Z" fill="#d0142c"/><circle cx="210" cy="2" r="3" fill="#fff"/><rect x="186" y="11" width="18" height="4" rx="2" fill="#fff"/>
+      <path d="M188 30 L178 20" stroke="#d0142c" stroke-width="5" stroke-linecap="round"/><circle cx="177" cy="19" r="3" fill="#fff"/></svg>`;
+    const decor = document.createElement("div");
+    decor.className = "decor-saison";
+    decor.setAttribute("aria-hidden", "true");
+    decor.innerHTML = `<div class="decor-neige"></div><div class="decor-citrouilles">${CITROUILLE.repeat(3)}</div>`;
+    document.body.append(decor);
+    let prochainTraineau = performance.now() + 5000;
+    setInterval(() => {
+      if (reduit || document.hidden || !racine.classList.contains("noel") || performance.now() < prochainTraineau) return;
+      prochainTraineau = performance.now() + 25000 + Math.random() * 30000; // le prochain passage, dans 25 à 55 s
+      const traineau = document.createElement("div");
+      traineau.className = "pere-noel";
+      traineau.setAttribute("aria-hidden", "true");
+      traineau.style.top = (12 + Math.random() * 30) + "vh";
+      traineau.innerHTML = TRAINEAU;
+      document.body.append(traineau);
+      traineau.addEventListener("animationend", (e) => { if (e.target === traineau) traineau.remove(); });
+    }, 1000);
+
+    // Paramètres d'affichage (bouton en haut à droite) : mode clair/sombre et thème --------
+    // Les thèmes des sorts restent bloqués (« ??? ») tant que le sort n'est pas dans le grimoire.
+    const CHOIX_THEMES = [
+      { id: null, nom: "Mana", couleur: "#4fd8ff" },
+      { id: "emeraude", nom: "Émeraude", couleur: "#3ddc8c" },
+      { id: "rose", nom: "Rose", couleur: "#ff6eb4" },
+      { id: "ambre", nom: "Ambre", couleur: "#ffb43c" },
+      { id: "noel", nom: "Noël", couleur: "#ff4d5e" },
+      { id: "halloween", nom: "Halloween", couleur: "#ff8c1a" },
+      { id: "monarque", nom: "Monarque", couleur: "#a77bff", sort: "arise" },
+      { id: "neant", nom: "Néant", couleur: "#c084fc", sort: "void" },
+      { id: "enfer", nom: "Sang", couleur: "#ff2a3d", sort: "sanguis" },
+    ];
+    const boutonParam = $(".bouton-parametres");
+    if (boutonParam) {
+      const panneau = document.createElement("div");
+      panneau.id = "parametres";
+      panneau.className = "parametres-panneau";
+      panneau.hidden = true;
+      panneau.innerHTML = `
+        <p class="parametres-titre" id="param-mode">Mode</p>
+        <div class="parametres-modes" role="radiogroup" aria-labelledby="param-mode">
+          <button type="button" role="radio" data-mode="sombre">☾ Sombre</button>
+          <button type="button" role="radio" data-mode="clair">☀ Clair</button>
+        </div>
+        <p class="parametres-titre" id="param-theme">Thème</p>
+        <div class="parametres-themes" role="radiogroup" aria-labelledby="param-theme"></div>`;
+      document.body.append(panneau);
+      const zoneThemes = panneau.querySelector(".parametres-themes");
+
+      /** Redessine le panneau : thème et mode actuels, thèmes débloqués (ils changent aussi en tapant un sort). */
+      function afficherParametres() {
+        let decouverts = [];
+        try { decouverts = JSON.parse(sessionStorage.getItem("grimoire")) || []; } catch (e) { /* stockage indisponible */ }
+        const actuel = themeActuel();
+        zoneThemes.innerHTML = "";
+        for (const t of CHOIX_THEMES) {
+          const libre = !t.sort || decouverts.includes(t.sort);
+          const b = document.createElement("button");
+          b.type = "button";
+          b.setAttribute("role", "radio");
+          b.setAttribute("aria-checked", String(actuel === t.id));
+          b.disabled = !libre;
+          b.style.setProperty("--pastille", t.couleur);
+          b.innerHTML = libre ? `<span class="pastille" aria-hidden="true"></span>${t.nom}` : `<span class="pastille verrou" aria-hidden="true">🔒</span>???`;
+          if (!libre) b.title = "Pas encore débloqué";
+          b.addEventListener("click", () => {
+            const avant = themeActuel();
+            if (avant !== t.id) basculerTheme(t.id || avant); // basculer le thème actuel le retire (retour à Mana)
+            afficherParametres();
+          });
+          zoneThemes.append(b);
+        }
+        const clair = racine.classList.contains("clair");
+        panneau.querySelectorAll("[data-mode]").forEach((b) => b.setAttribute("aria-checked", String((b.dataset.mode === "clair") === clair)));
+      }
+      panneau.querySelectorAll("[data-mode]").forEach((b) => b.addEventListener("click", () => {
+        const clair = b.dataset.mode === "clair";
+        racine.classList.add("theme-transition");
+        racine.classList.toggle("clair", clair);
+        if (clair) memoire.ecrire("mode", "clair"); else memoire.effacer("mode");
+        setTimeout(() => racine.classList.remove("theme-transition"), 1400);
+        afficherParametres();
+      }));
+
+      const ouvrir = (oui) => {
+        panneau.hidden = !oui;
+        boutonParam.setAttribute("aria-expanded", String(oui));
+        if (oui) afficherParametres();
+      };
+      boutonParam.addEventListener("click", () => ouvrir(panneau.hidden));
+      // composedPath : le bouton cliqué peut avoir été redessiné (retiré du panneau) avant que le clic n'arrive ici
+      document.addEventListener("click", (e) => { const chemin = e.composedPath(); if (!panneau.hidden && !chemin.includes(panneau) && !chemin.includes(boutonParam)) ouvrir(false); });
+      document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !panneau.hidden) { ouvrir(false); boutonParam.focus(); } });
     }
 
     // Domaine du Monarque -------------------------------------------------
@@ -405,51 +521,6 @@
       } else {
         notifier("Le domaine se dissipe.");
       }
-    }
-
-    // Just Monika ---------------------------------------------------------
-    let monikaOuverte = false;
-    function monika() {
-      if (monikaOuverte) return;
-      monikaOuverte = true;
-      const logo = $(".logo-texte strong");
-      const nomOriginal = logo ? logo.textContent : "";
-
-      racine.classList.add("glitch-monika");
-      setTimeout(() => racine.classList.remove("glitch-monika"), 900);
-      // le site passe au vert émeraude pendant le glitch
-      let vert = false;
-      setTimeout(() => { vert = basculerTheme("monika"); }, 450);
-      if (logo) setTimeout(() => { if (vert) logo.textContent = "Just Monika"; }, 460);
-
-      const boite = document.createElement("div");
-      boite.className = "monika-boite";
-      boite.setAttribute("role", "dialog");
-      boite.innerHTML = '<span class="monika-nom">Monika</span><p class="monika-texte"></p><span class="monika-suite" aria-hidden="true">▼</span>';
-      setTimeout(() => {
-        const phrase = vert ? "Just Monika. ♥" : "Tu me quittes déjà ? ♥";
-        document.body.append(boite);
-        if (window.Magie && !reduit) window.Magie.explosion(window.innerWidth / 2, window.innerHeight - 120, 40, ["rose", "blanc"], 7);
-        const texte = $(".monika-texte", boite);
-        let i = 0;
-        const id = setInterval(() => {
-          texte.textContent = phrase.slice(0, ++i);
-          if (i >= phrase.length) clearInterval(id);
-        }, reduit ? 1 : 80);
-      }, 900);
-
-      function fermer() {
-        if (!boite.isConnected) return;
-        boite.classList.add("sortie");
-        setTimeout(() => boite.remove(), 400);
-        if (logo) logo.textContent = nomOriginal;
-        monikaOuverte = false;
-        document.removeEventListener("keydown", surEchap);
-      }
-      function surEchap(e) { if (e.key === "Escape") fermer(); }
-      boite.addEventListener("click", fermer);
-      document.addEventListener("keydown", surEchap);
-      setTimeout(fermer, 8000);
     }
 
     // Ignis : explosions de flammes en chaîne (moteur dans assets/js/ignis.js)
@@ -521,20 +592,20 @@
       saisie = (saisie + e.key.toLowerCase()).slice(-14);
       const S = window.Sorts;
       // sorts déjà présents ici, et nouveaux sorts (assets/js/sorts.js)
-      const MOTS = ["arise", "monika", "ignis", "glacies", "overdrive", "umbra", "fulgur", "zephyr", "terra", "void", "chronos", "levitas",
+      const MOTS = ["arise", "ignis", "glacies", "overdrive", "umbra", "fulgur", "zephyr", "terra", "void", "chronos", "levitas", "aqua",
         // sorts du grimoire maudit (assets/js/demons.js)
         "sanguis", "inferno", "catena", "oculus", "lamina", "spiritus", "possessio", "ruina", "reality.exe",
         // sorts venus d'ailleurs (assets/js/ailleurs.js)
-        "gaster", "determination", "sans", "toby", "spamton", "chara", "temmie", "papyrus", "jevil", "mettaton", "noelle", "ralsei", "berdly", "susie",
+        "gaster", "sans", "toby", "spamton", "chara", "temmie", "papyrus", "jevil", "mettaton", "noelle", "ralsei", "berdly", "susie",
         // sorts sombres du grimoire maudit (assets/js/ailleurs.js)
         "omega", "knight", "roaring", "genocide", "kris"];
       const mot = MOTS.find((m) => saisie.endsWith(m));
-      if (mot) { saisie = ""; if (S) S.lancer(mot); else ({ arise: domaine, monika, ignis, glacies })[mot]?.(); return; }
+      if (mot) { saisie = ""; if (S) S.lancer(mot); else ({ arise: domaine, ignis, glacies })[mot]?.(); return; }
       if (saisie.endsWith("spellbook")) { saisie = ""; if (S) S.ouvrirGrimoire(); }
       else if (saisie.endsWith("diabolus")) { saisie = ""; if (S) S.diabolus(); }
     });
 
-    window.EasterEggs = { domaine, monika, surcharge, ignis, glacies, basculerTheme, effacerTheme };
+    window.EasterEggs = { domaine, surcharge, ignis, glacies, basculerTheme, effacerTheme };
 
     // Un indice pour les curieux qui ouvrent la console
     console.log("%c✦ Ce site cache quelques secrets… essaie de taper certains mots au clavier.", "color:#4fd8ff;font-size:14px;font-weight:bold");

@@ -752,7 +752,7 @@
   const INTRUS = ["ERROR", "null", "undefined", "NaN", "0xDEAD", "404", "help", "it sees you", "laisse-moi sortir"];
   const PIXELS = ["#ff00ff", "#00ffff", "#00ff66", "#ffffff", "#000000", "#ff2d55"];
   const BOUTONS = "a, button, [role='button'], summary";
-  const HORS_REALITE = "script, style, noscript, textarea, .grimoire, .notifications, .banniere-demon, .consentement-bandeau, .consentement-panneau, [class^='reality-']";
+  const HORS_REALITE = "script, style, noscript, textarea, .grimoire, .notifications, .banniere-demon, .consentement-bandeau, .consentement-panneau, .parametres-panneau, [class^='reality-']";
   const realityExe = unique("reality.exe", (fini) => {
     // le sort se souvient du nombre de lancers (le temps de l'onglet, comme le grimoire)
     let fois = 1;

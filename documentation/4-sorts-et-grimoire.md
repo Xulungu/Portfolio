@@ -21,8 +21,8 @@ Exemple : on tape `zephyr`.
    - un sort de `DEMONS` lancé sans grimoire maudit → « Rien ne se passe… » ;
    - un sort de `SORTS` lancé avec le grimoire maudit → « Le grimoire maudit refuse ce sort. »
 4. Il cherche la fonction du sort, dans cet ordre :
-   `ACTIONS` (sorts de ce fichier) → `ACTIONS_AILLEURS` (remplie par `ailleurs.js`) → `ANCIENS` (easter eggs de `interface.js` : ignis, glacies, arise, monika, surcharge).
-   Pour un sort démoniaque : `ACTIONS_DEMONS` (rempli par `demons.js`) puis `ACTIONS_AILLEURS`, et une **bannière** rouge affiche d'abord son nom.
+   `ACTIONS` (sorts de ce fichier) → `ACTIONS_AILLEURS` (remplie par `ailleurs.js`) → `ANCIENS` (easter eggs de `interface.js` : ignis, glacies, arise, surcharge).
+   Pour un sort démoniaque : `ACTIONS_DEMONS` (rempli par `demons.js`) puis `ACTIONS_AILLEURS`, et, si le sort a `banniere: true` dans `DEMONS` (les plus spectaculaires : omega, knight, roaring, reality.exe, le sceau), une **bannière** rouge affiche d'abord son nom en grand. Pour les autres, rien n'annonce le sort : l'effet commence directement.
 5. Il exécute la fonction, puis `decouvrir("zephyr")` inscrit le sort dans le grimoire.
 
 ```js
@@ -172,6 +172,19 @@ Les étapes sont chronométrées avec des constantes (`DUREE`, `BASCULE`…) et 
 | **chronos** | classe `chronos` sur `<html>` et `Magie.geler(true)` : tout se fige. Une horloge (chiffres romains, `ROMAINS`) part de l'heure réelle ; les aiguilles s'arrêtent, hésitent, puis tournent à l'envers de plus en plus vite, avec du sable qui remonte. À 4,6 s : on dégèle et **`toutRetablir()`** annule toutes les modifications (thèmes, modes, lévitation). |
 | **levitas** | voir ci-dessous, c'est le plus « physique ». |
 
+### `aqua` : l'inondation
+
+- `niveau(t)` donne la hauteur de l'eau : `lisse()` la fait monter de 1,5 s à 7 s jusqu'à 86 % de l'écran, puis redescendre de 10 s à 13 s.
+- `surface(x, t, n)` additionne **trois sinus** de tailles et de vitesses différentes : la surface ondule sans jamais se répéter de façon visible.
+- L'eau est un chemin (`lineTo` tous les 16 px le long de la surface, puis les coins du bas) rempli d'un dégradé bleu clair → bleu profond.
+  Le canvas est **au-dessus** de la page : ce qui est sous l'eau paraît bleu, sans rien changer aux éléments.
+- `ctx.clip()` limite les reflets (des vagues claires) à l'intérieur de l'eau.
+- Une goutte de pluie qui touche la surface crée un **rond** (une ellipse qui grandit et s'efface) ; les bulles montent en ondulant et
+  éclatent en rond à la surface.
+- Les éléments de la page (`prendre()`) **flottent** : pour chacun, `prof` = sa profondeur sous la surface. Plus il est profond,
+  plus il est poussé vers le haut et balancé. Il rejoint cette cible en douceur (`1 - Math.pow(0.08, dt)`), comme freiné par l'eau.
+  À la fin, `rendre()` remet tout en place.
+
 ### `levitas` : de la physique simple
 
 Chaque élément reçoit un « corps » : position `x, y`, vitesse `vx, vy`, rotation `rot`, vitesse de rotation `vrot`.
@@ -265,6 +278,17 @@ window.Sorts.enregistrerMode("papyrus", {
 - `toutRetablir()` (chronos) : désactive tous les modes, arrête la lévitation et efface le thème actif.
 
 ---
+
+## Un mot, deux sorts (`noelle`)
+
+`noelle` existe dans les deux grimoires. Au début de `lancerSort()` :
+
+```js
+if (estMaudit()) id = (DEMONS.find((s) => s.mot === id) || { id }).id;
+```
+
+En mode maudit, on cherche dans `DEMONS` un sort dont le **mot** est celui tapé : `noelle` devient `snowgrave`.
+Pour les autres mots, rien ne change (leur `id` est leur mot). Le grimoire normal garde sa Noelle, le maudit a la sienne.
 
 ## `window.Sorts` : ce que le fichier rend disponible
 

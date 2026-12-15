@@ -4,9 +4,14 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Portfolio — Arranga Evan</title>
-  <meta name="description" content="Portfolio d&#039;Arranga Evan, étudiant en 2ᵉ année de BUT Informatique.">
+  <meta name="description" content="Portfolio d&#039;Arranga Evan, étudiant en 2ᵉ année de BUT Informatique : applications web, logiciels et jeux vidéo, compétences du BUT et contact.">
   <meta name="theme-color" content="#05060f">
-  <script>document.documentElement.classList.add("js");try{if(localStorage.getItem("consentement-stockage")==="oui"&&!sessionStorage.getItem("grimoire")){["grimoire","grimoire-maudit"].forEach(function(k){var v=localStorage.getItem(k);if(v)sessionStorage.setItem(k,v);});}}catch(e){}try{if(sessionStorage.getItem("transition"))document.documentElement.classList.add("arrivee");var t=sessionStorage.getItem("theme");if(t==="monarque"||t==="monika"||t==="neant"||t==="enfer")document.documentElement.classList.add(t);if(sessionStorage.getItem("grimoire-maudit"))document.documentElement.classList.add("maudit");var m=JSON.parse(sessionStorage.getItem("modes")||"[]");if(m.indexOf("papyrus")>-1)document.documentElement.classList.add("papyrus");if(m.indexOf("sans")>-1)document.documentElement.classList.add("comic");}catch(e){}</script>
+  <!-- Aperçu quand on partage un lien (LinkedIn, Discord, messageries…) -->
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="fr_FR">
+  <meta property="og:title" content="Portfolio — Arranga Evan">
+  <meta property="og:description" content="Portfolio d&#039;Arranga Evan, étudiant en 2ᵉ année de BUT Informatique : applications web, logiciels et jeux vidéo, compétences du BUT et contact.">
+      <script>document.documentElement.classList.add("js");try{if(localStorage.getItem("consentement-stockage")==="oui"&&!sessionStorage.getItem("reprise")){sessionStorage.setItem("reprise","1");["grimoire","grimoire-maudit","theme","mode"].forEach(function(k){var v=localStorage.getItem(k);if(v)sessionStorage.setItem(k,v);});}}catch(e){}try{if(sessionStorage.getItem("transition"))document.documentElement.classList.add("arrivee");var t=sessionStorage.getItem("theme");if(t===null){var mo=new Date().getMonth();t=mo===11?"noel":mo===9?"halloween":null;}if(["monarque","neant","enfer","emeraude","rose","ambre","noel","halloween"].indexOf(t)>-1)document.documentElement.classList.add(t);if(sessionStorage.getItem("mode")==="clair")document.documentElement.classList.add("clair");if(sessionStorage.getItem("grimoire-maudit"))document.documentElement.classList.add("maudit");var m=JSON.parse(sessionStorage.getItem("modes")||"[]");if(m.indexOf("papyrus")>-1)document.documentElement.classList.add("papyrus");if(m.indexOf("sans")>-1)document.documentElement.classList.add("comic");}catch(e){}</script>
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>✦</text></svg>">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -47,6 +52,11 @@
     <a href="index.html#contact" class="menu-cta">Contact</a>
   </nav>
 
+  <!-- Paramètres d'affichage : thème et mode clair (panneau construit par assets/js/interface.js) -->
+  <button class="bouton-parametres" type="button" aria-label="Paramètres d'affichage" aria-expanded="false" aria-controls="parametres">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18"/><circle cx="8" cy="6" r="2.2"/><circle cx="16" cy="12" r="2.2"/><circle cx="10" cy="18" r="2.2"/></svg>
+  </button>
+
   <!-- Barre de progression : se remplit en faisant défiler la page -->
   <div class="barre-mp" aria-hidden="true"><span class="barre-mp-label">MP</span><div class="barre-mp-fond"><div class="barre-mp-remplie"></div></div></div>
 </header>
@@ -84,8 +94,9 @@
       <span class="lueur" data-glitch="Arranga Evan">Arranga Evan</span>
     </h1>
     <p class="eveil-intro">
-      Étudiant en 2ᵉ année de BUT Informatique à l'IUT du Limousin.
-      Je conçois des applications, des interfaces et des jeux vidéo, et je cherche à progresser à chaque projet.
+      Étudiant en 2ᵉ année de BUT Informatique à l'IUT du Limousin,
+      je développe des applications web en PHP et JavaScript, des logiciels en Java et des jeux vidéo sous Unity.
+      Je soigne autant l'interface que le code qui la fait tourner.
     </p>
     <div class="boutons">
       <a href="#donjons" class="bouton bouton-principal"><span>Voir mes projets</span></a>
@@ -106,10 +117,10 @@
     <div class="jauge jauge-mp"><span>BUT</span><div><i style="--valeur:67%"></i></div><b>2ᵉ / 3 ans</b></div>
 
     <ul class="statut-chiffres">
-      <li><strong data-compteur="5">0</strong><span>Projets</span></li>
+      <li><strong data-compteur="6">0</strong><span>Projets</span></li>
       <li><strong data-compteur="26">0</strong><span>AC validés</span></li>
       <li><strong data-compteur="6">0</strong><span>Compétences</span></li>
-      <li><strong data-compteur="13">0</strong><span>Technologies</span></li>
+      <li><strong data-compteur="11">0</strong><span>Technologies</span></li>
     </ul>
   </aside>
 </section>
@@ -120,13 +131,13 @@
   <span class="titre-etiquette">[ Réalisations ]</span>
   <h2 data-glitch="Projets">Projets</h2>
   <span class="titre-trait" aria-hidden="true"></span>
-</header>  <p class="bloc-intro apparition">Une sélection de projets universitaires et personnels, en Java, Python, C# et PHP.</p>
+</header>  <p class="bloc-intro apparition">Projets universitaires et personnels : applications web en PHP et JavaScript, logiciels en Java et en Python, et un jeu vidéo en C# sous Unity.</p>
   <div class="portails">
           
 <article class="portail apparition rang-a">
   <a href="projet-motrilem.html" class="portail-lien" data-portail>
     <div class="portail-image">
-      <img src="assets/img/motrilem/couverture.png" alt="Aperçu du projet Motrilem" class=" pixel" loading="lazy">
+      <img src="assets/img/motrilem/couverture.png" width="200" height="200" alt="Aperçu du projet Motrilem" class=" pixel" loading="lazy">
       <div class="portail-vortex" aria-hidden="true"></div>
       <span class="portail-statut statut-actif">En cours</span>
     </div>
@@ -143,7 +154,7 @@
 <article class="portail apparition rang-b">
   <a href="projet-lacosina.html" class="portail-lien" data-portail>
     <div class="portail-image">
-      <img src="assets/img/lacosina/couverture.webp" alt="Aperçu du projet La Cosina" class="" loading="lazy">
+      <img src="assets/img/lacosina/couverture-carte.webp" width="720" height="450" alt="Aperçu du projet La Cosina" class="" loading="lazy">
       <div class="portail-vortex" aria-hidden="true"></div>
       <span class="portail-statut statut-fini">Terminé</span>
     </div>
@@ -160,7 +171,7 @@
 <article class="portail apparition rang-b">
   <a href="projet-sae.html" class="portail-lien" data-portail>
     <div class="portail-image">
-      <img src="assets/img/sae/couverture.webp" alt="Aperçu du projet Questionnaires IUT" class="" loading="lazy">
+      <img src="assets/img/sae/couverture-carte.webp" width="720" height="405" alt="Aperçu du projet Questionnaires IUT" class="" loading="lazy">
       <div class="portail-vortex" aria-hidden="true"></div>
       <span class="portail-statut statut-fini">Terminé</span>
     </div>
@@ -168,7 +179,7 @@
       <p class="portail-cadre">SAE — BUT 2 · 5 personnes</p>
       <h3>Questionnaires IUT</h3>
       <p class="portail-sous">Application web de questionnaires (SAE)</p>
-      <p>Remplacer les questionnaires papier de fin de stage : création par les enseignants, réponse en ligne par les étudiants, administration.</p>
+      <p>Application web qui remplace les questionnaires papier de fin de stage : les enseignants les créent, les étudiants y répondent en ligne, un administrateur gère le tout.</p>
       <ul class="puces-tech"><li>HTML</li><li>CSS</li><li>JavaScript</li><li>MySQL</li><li>Git</li></ul>
       <span class="portail-entrer">Voir le projet <span aria-hidden="true">→</span></span>
     </div>
@@ -177,7 +188,7 @@
 <article class="portail apparition rang-c">
   <a href="projet-latice.html" class="portail-lien" data-portail>
     <div class="portail-image">
-      <img src="assets/img/latice/couverture.webp" alt="Aperçu du projet Latice" class="" loading="lazy">
+      <img src="assets/img/latice/couverture-carte.webp" width="720" height="526" alt="Aperçu du projet Latice" class="" loading="lazy">
       <div class="portail-vortex" aria-hidden="true"></div>
       <span class="portail-statut statut-fini">Terminé</span>
     </div>
@@ -194,7 +205,7 @@
 <article class="portail apparition rang-d">
   <a href="projet-minijeux.html" class="portail-lien" data-portail>
     <div class="portail-image">
-      <img src="assets/img/minijeux/couverture.webp" alt="Aperçu du projet Mini-Jeux" class="" loading="lazy">
+      <img src="assets/img/minijeux/couverture.webp" width="860" height="860" alt="Aperçu du projet Mini-Jeux" class="" loading="lazy">
       <div class="portail-vortex" aria-hidden="true"></div>
       <span class="portail-statut statut-fini">Terminé</span>
     </div>
@@ -204,6 +215,23 @@
       <p class="portail-sous">Application Python en terminal</p>
       <p>Trois mini-jeux jouables en terminal, avec comptes joueurs, scores sauvegardés et bots.</p>
       <ul class="puces-tech"><li>Python</li><li>Git</li></ul>
+      <span class="portail-entrer">Voir le projet <span aria-hidden="true">→</span></span>
+    </div>
+  </a>
+</article>          
+<article class="portail apparition rang-s">
+  <a href="projet-test.html" class="portail-lien" data-portail>
+    <div class="portail-image">
+      <img src="assets/img/test/lilian_triplet.jpg" width="2604" height="4624" alt="Aperçu du projet Test" class=" pixel" loading="lazy">
+      <div class="portail-vortex" aria-hidden="true"></div>
+      <span class="portail-statut statut-fini">Terminé</span>
+    </div>
+    <div class="portail-corps">
+      <p class="portail-cadre">tst · Solo</p>
+      <h3>Test</h3>
+      <p class="portail-sous">un Test</p>
+      <p>jvbdhjzefgkjedfbkejfhvbskejfvb zkejf vbkzjefvbkjefvbkjsefhvbkjrezhfvb</p>
+      <ul class="puces-tech"><li>oui</li></ul>
       <span class="portail-entrer">Voir le projet <span aria-hidden="true">→</span></span>
     </div>
   </a>
@@ -229,7 +257,7 @@
             <small>Compétence C1</small>
             <strong>Réaliser un développement d&#039;application</strong>
           </span>
-          <span class="badge-rang rang-s"><small>Preuves</small>5</span>
+          <span class="badge-rang rang-s"><small>Preuves</small>6</span>
         </button>
 
         <div class="competence-barre"><i></i></div>
@@ -303,7 +331,7 @@
                       </ul>
           <p class="competence-preuves">
             <em>Projets associés :</em>
-            Motrilem, La Cosina, Questionnaires IUT, Latice, Mini-Jeux          </p>
+            Motrilem, La Cosina, Questionnaires IUT, Latice, Mini-Jeux, Test          </p>
         </div></div>
       </article>
           <article class="competence apparition element-foudre" style="--progression:100%">
@@ -370,14 +398,14 @@
             TP Linux          </p>
         </div></div>
       </article>
-          <article class="competence apparition element-glace" style="--progression:80%">
+          <article class="competence apparition element-glace" style="--progression:100%">
         <button class="competence-entete" aria-expanded="false">
           <span class="competence-rune" aria-hidden="true">◈</span>
           <span class="competence-noms">
             <small>Compétence C4</small>
             <strong>Gérer des données</strong>
           </span>
-          <span class="badge-rang rang-a"><small>Preuves</small>4</span>
+          <span class="badge-rang rang-s"><small>Preuves</small>5</span>
         </button>
 
         <div class="competence-barre"><i></i></div>
@@ -416,7 +444,7 @@
                       </ul>
           <p class="competence-preuves">
             <em>Projets associés :</em>
-            Motrilem, La Cosina, Questionnaires IUT, SAE SQL          </p>
+            Motrilem, La Cosina, Questionnaires IUT, Test, SAE SQL          </p>
         </div></div>
       </article>
           <article class="competence apparition element-ombre" style="--progression:80%">
@@ -472,14 +500,14 @@
             Motrilem, Questionnaires IUT, Latice, Mini-Jeux          </p>
         </div></div>
       </article>
-          <article class="competence apparition element-ombre" style="--progression:60%">
+          <article class="competence apparition element-ombre" style="--progression:80%">
         <button class="competence-entete" aria-expanded="false">
           <span class="competence-rune" aria-hidden="true">⇄</span>
           <span class="competence-noms">
             <small>Compétence C6</small>
             <strong>Collaborer au sein d&#039;une équipe</strong>
           </span>
-          <span class="badge-rang rang-b"><small>Preuves</small>3</span>
+          <span class="badge-rang rang-a"><small>Preuves</small>4</span>
         </button>
 
         <div class="competence-barre"><i></i></div>
@@ -508,7 +536,7 @@
                       </ul>
           <p class="competence-preuves">
             <em>Projets associés :</em>
-            Questionnaires IUT, Latice, Mini-Jeux          </p>
+            Questionnaires IUT, Latice, Mini-Jeux, Test          </p>
         </div></div>
       </article>
       </div>
@@ -541,11 +569,12 @@
                               <th scope="col" class="col-projet"><a href="projet-sae.html#enseignants">Questionnaires IUT</a></th>
                               <th scope="col" class="col-projet"><a href="projet-latice.html#enseignants">Latice</a></th>
                               <th scope="col" class="col-projet"><a href="projet-minijeux.html#enseignants">Mini-Jeux</a></th>
+                              <th scope="col" class="col-projet"><a href="projet-test.html#enseignants">Test</a></th>
                           </tr>
           </thead>
           <tbody>
                               <tr class="ligne-competence element-feu">
-                    <th colspan="8" scope="rowgroup">C1 — Réaliser un développement d&#039;application</th>
+                    <th colspan="9" scope="rowgroup">C1 — Réaliser un développement d&#039;application</th>
                   </tr>
                               <tr class="element-feu">
                 <th scope="row">AC11.01</th>
@@ -565,6 +594,8 @@
                                   <td class="col-projet">
                                           <span class="coche" title="Les trois mini-jeux.">✓<span class="sr-only"> Les trois mini-jeux.</span></span>
                                       </td>
+                                  <td class="col-projet">
+                                      </td>
                               </tr>
                           <tr class="element-feu">
                 <th scope="row">AC11.02</th>
@@ -581,6 +612,8 @@
                                       </td>
                                   <td class="col-projet">
                                           <span class="coche" title="Organisation du projet.">✓<span class="sr-only"> Organisation du projet.</span></span>
+                                      </td>
+                                  <td class="col-projet">
                                       </td>
                                   <td class="col-projet">
                                       </td>
@@ -603,6 +636,8 @@
                                   <td class="col-projet">
                                           <span class="coche" title="Tests des jeux.">✓<span class="sr-only"> Tests des jeux.</span></span>
                                       </td>
+                                  <td class="col-projet">
+                                      </td>
                               </tr>
                           <tr class="element-feu">
                 <th scope="row">AC11.04</th>
@@ -619,6 +654,8 @@
                                       </td>
                                   <td class="col-projet">
                                           <span class="coche" title="Interface JavaFX.">✓<span class="sr-only"> Interface JavaFX.</span></span>
+                                      </td>
+                                  <td class="col-projet">
                                       </td>
                                   <td class="col-projet">
                                       </td>
@@ -640,6 +677,8 @@
                                   <td class="col-projet">
                                           <span class="coche" title="Spécifications : gestion des joueurs et des scores.">✓<span class="sr-only"> Spécifications : gestion des joueurs et des scores.</span></span>
                                       </td>
+                                  <td class="col-projet">
+                                      </td>
                               </tr>
                           <tr class="element-feu">
                 <th scope="row">AC21.02</th>
@@ -652,6 +691,8 @@
                                       </td>
                                   <td class="col-projet">
                                           <span class="coche" title="Pages fidèles aux maquettes, adaptées au téléphone et à la tablette.">✓<span class="sr-only"> Pages fidèles aux maquettes, adaptées au téléphone et à la tablette.</span></span>
+                                      </td>
+                                  <td class="col-projet">
                                       </td>
                                   <td class="col-projet">
                                       </td>
@@ -676,6 +717,8 @@
                                   <td class="col-projet">
                                           <span class="coche" title="Modularité du code Python.">✓<span class="sr-only"> Modularité du code Python.</span></span>
                                       </td>
+                                  <td class="col-projet">
+                                      </td>
                               </tr>
                           <tr class="element-feu">
                 <th scope="row">AC21.04</th>
@@ -691,6 +734,8 @@
                                       </td>
                                   <td class="col-projet">
                                           <span class="coche" title="Tests et correction des bugs.">✓<span class="sr-only"> Tests et correction des bugs.</span></span>
+                                      </td>
+                                  <td class="col-projet">
                                       </td>
                               </tr>
                           <tr class="element-feu">
@@ -708,9 +753,11 @@
                                       </td>
                                   <td class="col-projet">
                                       </td>
+                                  <td class="col-projet">
+                                      </td>
                               </tr>
                               <tr class="ligne-competence element-foudre">
-                    <th colspan="8" scope="rowgroup">C2 — Optimiser des applications</th>
+                    <th colspan="9" scope="rowgroup">C2 — Optimiser des applications</th>
                   </tr>
                               <tr class="element-foudre">
                 <th scope="row">AC12.01</th>
@@ -728,6 +775,8 @@
                                       </td>
                                   <td class="col-projet">
                                       </td>
+                                  <td class="col-projet">
+                                      </td>
                               </tr>
                           <tr class="element-foudre">
                 <th scope="row">AC22.01</th>
@@ -735,6 +784,8 @@
                 <td>BUT 2</td>
                                   <td class="col-projet">
                                           <span class="coche" title="Données de sauvegarde, profil du joueur.">✓<span class="sr-only"> Données de sauvegarde, profil du joueur.</span></span>
+                                      </td>
+                                  <td class="col-projet">
                                       </td>
                                   <td class="col-projet">
                                       </td>
@@ -760,9 +811,11 @@
                                       </td>
                                   <td class="col-projet">
                                       </td>
+                                  <td class="col-projet">
+                                      </td>
                               </tr>
                               <tr class="ligne-competence element-glace">
-                    <th colspan="8" scope="rowgroup">C4 — Gérer des données</th>
+                    <th colspan="9" scope="rowgroup">C4 — Gérer des données</th>
                   </tr>
                               <tr class="element-glace">
                 <th scope="row">AC14.01</th>
@@ -775,6 +828,8 @@
                                       </td>
                                   <td class="col-projet">
                                           <span class="coche" title="Questionnaires, questions et réponses enregistrés et relus dans une base MySQL.">✓<span class="sr-only"> Questionnaires, questions et réponses enregistrés et relus dans une base MySQL.</span></span>
+                                      </td>
+                                  <td class="col-projet">
                                       </td>
                                   <td class="col-projet">
                                       </td>
@@ -797,6 +852,8 @@
                                       </td>
                                   <td class="col-projet">
                                       </td>
+                                  <td class="col-projet">
+                                      </td>
                               </tr>
                           <tr class="element-glace">
                 <th scope="row">AC24.01</th>
@@ -808,6 +865,8 @@
                                       </td>
                                   <td class="col-projet">
                                           <span class="coche" title="Modèle refait : choix et réponses détaillées séparés, brouillons, modèles réutilisables.">✓<span class="sr-only"> Modèle refait : choix et réponses détaillées séparés, brouillons, modèles réutilisables.</span></span>
+                                      </td>
+                                  <td class="col-projet">
                                       </td>
                                   <td class="col-projet">
                                       </td>
@@ -830,6 +889,8 @@
                                       </td>
                                   <td class="col-projet">
                                       </td>
+                                  <td class="col-projet">
+                                      </td>
                               </tr>
                           <tr class="element-glace">
                 <th scope="row">AC24.03</th>
@@ -846,9 +907,11 @@
                                       </td>
                                   <td class="col-projet">
                                       </td>
+                                  <td class="col-projet">
+                                      </td>
                               </tr>
                               <tr class="ligne-competence element-ombre">
-                    <th colspan="8" scope="rowgroup">C5 — Conduire un projet</th>
+                    <th colspan="9" scope="rowgroup">C5 — Conduire un projet</th>
                   </tr>
                               <tr class="element-ombre">
                 <th scope="row">AC15.01</th>
@@ -860,6 +923,8 @@
                                       </td>
                                   <td class="col-projet">
                                           <span class="coche" title="Besoins du département, des enseignants et des étudiants recueillis.">✓<span class="sr-only"> Besoins du département, des enseignants et des étudiants recueillis.</span></span>
+                                      </td>
+                                  <td class="col-projet">
                                       </td>
                                   <td class="col-projet">
                                       </td>
@@ -883,6 +948,8 @@
                                       </td>
                                   <td class="col-projet">
                                       </td>
+                                  <td class="col-projet">
+                                      </td>
                               </tr>
                           <tr class="element-ombre">
                 <th scope="row">AC15.03</th>
@@ -894,6 +961,8 @@
                                       </td>
                                   <td class="col-projet">
                                           <span class="coche" title="Phases : exigences, maquettes, modélisation, développement, finalisation.">✓<span class="sr-only"> Phases : exigences, maquettes, modélisation, développement, finalisation.</span></span>
+                                      </td>
+                                  <td class="col-projet">
                                       </td>
                                   <td class="col-projet">
                                       </td>
@@ -915,6 +984,8 @@
                                       </td>
                                   <td class="col-projet">
                                       </td>
+                                  <td class="col-projet">
+                                      </td>
                               </tr>
                           <tr class="element-ombre">
                 <th scope="row">AC25.02</th>
@@ -926,6 +997,8 @@
                                       </td>
                                   <td class="col-projet">
                                           <span class="coche" title="User stories et priorisation MoSCoW des fonctionnalités.">✓<span class="sr-only"> User stories et priorisation MoSCoW des fonctionnalités.</span></span>
+                                      </td>
+                                  <td class="col-projet">
                                       </td>
                                   <td class="col-projet">
                                       </td>
@@ -947,9 +1020,11 @@
                                       </td>
                                   <td class="col-projet">
                                       </td>
+                                  <td class="col-projet">
+                                      </td>
                               </tr>
                               <tr class="ligne-competence element-ombre">
-                    <th colspan="8" scope="rowgroup">C6 — Collaborer au sein d&#039;une équipe</th>
+                    <th colspan="9" scope="rowgroup">C6 — Collaborer au sein d&#039;une équipe</th>
                   </tr>
                               <tr class="element-ombre">
                 <th scope="row">AC16.03</th>
@@ -961,6 +1036,8 @@
                                       </td>
                                   <td class="col-projet">
                                           <span class="coche" title="Rôles répartis entre les cinq membres (interface, back-end, statistiques).">✓<span class="sr-only"> Rôles répartis entre les cinq membres (interface, back-end, statistiques).</span></span>
+                                      </td>
+                                  <td class="col-projet">
                                       </td>
                                   <td class="col-projet">
                                       </td>
@@ -984,6 +1061,8 @@
                                   <td class="col-projet">
                                           <span class="coche" title="Travail en binôme.">✓<span class="sr-only"> Travail en binôme.</span></span>
                                       </td>
+                                  <td class="col-projet">
+                                      </td>
                               </tr>
                           <tr class="element-ombre">
                 <th scope="row">AC26.03</th>
@@ -998,6 +1077,8 @@
                                       </td>
                                   <td class="col-projet">
                                           <span class="coche" title="Coordination avec Git.">✓<span class="sr-only"> Coordination avec Git.</span></span>
+                                      </td>
+                                  <td class="col-projet">
                                       </td>
                                   <td class="col-projet">
                                       </td>
@@ -1085,23 +1166,24 @@
     <article class="fenetre apparition">
       <h3>Parcours</h3>
       <p>
-        Étudiant passionné par le développement logiciel, j'aime créer des projets variés :
-        interfaces graphiques, jeux vidéo, scripts Python, applications Java et projets Unity.
+        En 2ᵉ année de BUT Informatique à l'IUT du Limousin, j'ai mené des projets très différents :
+        un jeu de plateau en JavaFX à trois, une application web de questionnaires à cinq, un site de recettes en PHP (MVC),
+        et un metroidvania que je développe seul sous Unity.
       </p>
     </article>
     <article class="fenetre apparition">
       <h3>Ce qui me motive</h3>
       <p>
-        Je cherche à comprendre un projet dans sa globalité. J'accorde une grande importance à la cohérence visuelle,
-        à la fluidité d'un parcours et à la qualité technique. J'aime explorer de nouvelles technologies,
-        expérimenter, corriger, améliorer et repousser les limites de ce que je sais faire.
+        Comprendre un projet dans sa globalité, de l'analyse du besoin jusqu'aux finitions. J'accorde autant d'importance
+        à la cohérence visuelle et à la fluidité d'un parcours qu'à la qualité du code. J'aime explorer de nouvelles
+        technologies, expérimenter, corriger et améliorer jusqu'à ce que le résultat tienne la route.
       </p>
     </article>
     <article class="fenetre apparition">
       <h3>Objectif</h3>
       <p>
-        Devenir un développeur polyvalent, capable de créer des projets complets, immersifs et bien construits,
-        tout en continuant à apprendre et à affiner mes compétences.
+        Devenir un développeur polyvalent, capable de mener un projet complet, immersif et bien construit
+        de bout en bout, en continuant à apprendre à chaque nouveau projet.
       </p>
     </article>
   </div>
@@ -1136,7 +1218,8 @@
     <circle cx="200" cy="200" r="30" class="coeur"/>
   </g>
 </svg>    <form id="formulaire-contact" class="fenetre apparition" action="https://formspree.io/f/xpweokgk" method="POST" novalidate>
-      <p>Une question sur un projet, une proposition de stage ou de collaboration ? Écrivez-moi.</p>
+      <p>Une question sur un projet, une proposition de stage ou de collaboration ? Écrivez-moi.
+        Mon code est aussi sur <a href="https://github.com/Xulungu" target="_blank" rel="noopener">GitHub ↗</a>.</p>
       <label>Nom
         <input type="text" id="nom" name="name" autocomplete="name" required>
       </label>
@@ -1147,7 +1230,7 @@
         <textarea id="message" name="message" rows="5" required></textarea>
       </label>
       <!-- Piège anti-robots : ce champ doit rester vide -->
-      <input type="text" name="_gotcha" class="piege" tabindex="-1" autocomplete="off">
+      <input type="text" name="_gotcha" class="piege" tabindex="-1" autocomplete="off" aria-hidden="true">
       <button type="submit" class="bouton bouton-principal"><span>Envoyer le message</span></button>
     </form>
   </div>
@@ -1158,7 +1241,7 @@
 <footer class="pied">
   <div class="pied-cercle" aria-hidden="true"></div>
   <p>© 2026 Arranga Evan — BUT Informatique, IUT du Limousin</p>
-  <p><button type="button" class="lien-donnees">Données et cookies</button> · <button type="button" class="bouton-animations" aria-pressed="false">Animations : complètes</button></p>
+  <p><a href="https://github.com/Xulungu" target="_blank" rel="noopener">GitHub ↗</a> · <button type="button" class="lien-donnees">Données et cookies</button> · <button type="button" class="bouton-animations" aria-pressed="false">Animations : complètes</button></p>
 </footer>
 
 <!-- Notifications (formulaire de contact) -->

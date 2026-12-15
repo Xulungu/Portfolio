@@ -20,7 +20,7 @@ et se terminent par l'enregistrement de leurs sorts auprès de `sorts.js` :
 ```js
 window.Sorts.enregistrerDemons({ sanguis, inferno, … });    // demons.js
 window.Sorts.enregistrerDemons({ omega, knight, … });       // ailleurs.js : ses sorts sombres
-window.Sorts.enregistrerAilleurs({ determination, … });     // ailleurs.js : le reste
+window.Sorts.enregistrerAilleurs({ sans, toby, … });       // ailleurs.js : le reste
 ```
 
 Que le sort soit enregistré avec `enregistrerDemons` ou `enregistrerAilleurs` n'a pas d'importance pour les règles :
@@ -108,13 +108,12 @@ Les références passent par les noms des sorts, des couleurs, des formes simple
 
 | Sort | Comment c'est fait |
 |---|---|
-| **determination** | Le cœur (`dessinerCoeur`) bat, se fissure, se casse en deux, les éclats tombent, « GAME OVER » ; puis les éclats remontent et le cœur se reforme. `menuSauvegarde()` affiche ensuite un faux menu de sauvegarde (`.rpg-sauvegarde`) qui passe à « Fichier sauvegardé. » |
 | **sans** | **Mode** (reste actif) : classe `comic` sur `<html>`, tout passe en Comic Sans. Voir « les modes » plus bas. |
 | **toby** | Cherche le premier grand titre visible. Un chien (un emoji, pas un dessin du jeu) arrive, aboie, part en **emportant le titre** (on applique au titre le même déplacement que le chien), revient et le repose. Le style d'origine du titre est gardé dans `avant` et remis à la fin. |
 | **temmie** | **Mode** : `temmifierPage()` parcourt **tous les nœuds de texte** de la page avec un `TreeWalker` (un outil du navigateur qui visite chaque texte un par un), garde chaque texte d'origine, et le remplace par sa version aux majuscules/minuscules au hasard (`temmifier()`). Les titres sont re-mélangés toutes les 700 ms. Désactiver remet tous les textes d'origine. Les zones `IGNORE_TEM` (grimoire, formulaires, code…) ne sont pas touchées. |
 | **papyrus** | **Mode** : classe `papyrus` (toute la page en police Papyrus) et un grand « NYEH HEH HEH ! » à l'activation. |
 | **mettaton** | Show télévisé : projecteurs qui balayent l'écran, confettis, bandeau d'audience. |
-| **noelle** | Neige (particules qui tombent en oscillant), guirlande lumineuse sous l'en-tête. Un clic n'importe où (`pointerdown`) lance un éclat de glace avec `Magie.explosion`. |
+| **noelle** | Beaucoup de neige : 80 % de petits flocons lents, 20 % de gros plus rapides (la vitesse dépend de la taille, ce qui donne de la profondeur) ; la neige s'entasse en bas (`neigeAuSol` grandit jusqu'à 46 px, avec un bord ondulé fait de deux sinus). La guirlande d'ampoules est revenue, et des boules de Noël pendent du haut de l'écran : chacune est un **pendule** (l'angle suit un sinus, la position de la boule se calcule avec `sin` et `cos` de cet angle) avec un dégradé radial pour le reflet. `BLAGUES` est une liste de paires [question, chute] : on en tire une au hasard, la chute arrive 3,9 s après la question, suivie de « Fahahaha ! ». |
 | **ralsei** | Voile vert de soin (classe `soigne`), anneau autour du curseur, nombres « +N PV » au-dessus des éléments visibles, un gâteau qui tombe. |
 | **berdly** | Des post-it (`.berdly-note`) avec des remarques pédantes se collent près des éléments, un compteur de QI monte (`.berdly-qi`), des plumes bleues tombent, les titres sont soulignés en rouge (classe `pedant`). |
 | **susie** | Une vague violette en croissant traverse l'écran à la hauteur du curseur. Chaque élément touché reçoit la classe `choc` (secousse en CSS) et un nombre de dégâts ; bannière « RUDE BUSTER ». |
@@ -132,6 +131,26 @@ Les références passent par les noms des sorts, des couleurs, des formes simple
 | **roaring** | Ciel étoilé, brume rouge. Au fond, des titans (un polygone `TITAN` de points relatifs, agrandi selon la taille de l'écran) se lèvent lentement et s'approchent. Leurs yeux (deux ellipses rouges et blanches) clignent ; deux **rugissements** (`rugissements`) font trembler l'écran, embrasent les yeux, ouvrent la gueule (un zigzag de crocs) et envoient une onde de choc. Les fontaines de ténèbres sont dessinées **après** les titans : elles sont devant eux. |
 | **genocide** | Toute la page : d'abord les éléments affichés à l'écran, un par un, puis le reste plus vite. Chaque élément reçoit un coup de lame rouge droit (une ligne qui se trace en 0,1 s puis s'affine) ; 0,26 s plus tard il reçoit la classe `poussiere` (invisible) et, s'il est à l'écran, `poudrer()` le remplace par une grille de grains gris qui s'envolent de gauche à droite. Le compteur « Restants » descend ; à la fin, tout revient. |
 | **kris** | Classe `sans-controle` sur `<html>` (le vrai curseur disparaît). Le cœur tremble, est arraché et jeté dans une cage dont la porte se referme. |
+| **noelle** (Snowgrave) | Même mot que la Noelle du grimoire normal (voir « Un mot, deux sorts » dans [4-sorts-et-grimoire.md](4-sorts-et-grimoire.md)). Le sort le plus long (15 s), raconté plus bas en détail. |
+
+### Snowgrave en détail : faire ressentir la puissance
+
+Tout est dessiné dans un seul canvas, mais l'écriture change par rapport aux autres sorts : au lieu de tout calculer à partir de `t`,
+une liste d'**événements** `[instant, fonction]` déclenche les moments forts une seule fois (`prec < quand && t >= quand`).
+
+| Instant | Ce qui se passe | Comment |
+|---|---|---|
+| 0 s | « Regarde ce qu'il se passe… », la page s'assombrit, le givre gagne les bords | voile bleu nuit ; `branche()` récursive pour le givre |
+| 3,6 s | **la charge** au curseur | des traits filent en **spirale** vers le curseur (on diminue la distance et on augmente l'angle à chaque image) ; un sceau (deux cercles, deux triangles qui tournent en sens contraires, un flocon) ; un cœur lumineux (dégradé radial) grossit ; tout tremble de plus en plus |
+| 5,4 s | **la libération** | éclair blanc, onde de choc (un cercle qui grandit et s'affine), « SNOWGRAVE » en grand, puis la neige engloutit l'écran : dégradé gris clair → bleu-violet → indigo et gros flocons, étirés par la rafale |
+| 5,7 s | **les colonnes** | la principale sur la cible, puis une rafale de gauche à droite ; chacune fait trembler l'écran et lance des éclats depuis le sol ; un flocon géant tourne derrière la cible |
+| 8,5 s | **le gel** | tout devient blanc, la cible est dans un cristal (hexagone pointu en haut et en bas), « 99999 » tombe dessus, et **le temps s'arrête** : pendant 0,9 s, `dt` vaut 0, donc plus rien ne bouge |
+| 9,7 s | **l'éclatement** | des fissures partent du centre, puis le cristal se découpe en triangles (centre + 12 points du bord) qui volent avec la gravité ; dernière onde de choc |
+
+- **La secousse** : tout le dessin est décalé au hasard (`ctx.setTransform(1, 0, 0, 1, dx, dy)`) d'une valeur `secousse` qui retombe toute seule
+  (`× 0,04^dt` : elle perd 96 % par seconde) ; chaque coup la remonte.
+- **Les éléments de la page** sont des **ressorts amortis** : `pousser()` leur donne une vitesse (plus forte s'ils sont proches de l'impact),
+  et à chaque image ils sont rappelés vers leur place (`-ox × 40`) et freinés (`-vx × 7`). Ils sont soufflés, puis reviennent en oscillant un peu.
 
 ### Les modes (sans, papyrus, temmie)
 

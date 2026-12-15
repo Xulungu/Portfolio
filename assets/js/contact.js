@@ -23,11 +23,15 @@
   form.addEventListener("focusout", () => {
     setTimeout(() => { if (zone && !form.contains(document.activeElement)) zone.classList.remove("actif"); }, 50);
   });
-  Object.values(champs).forEach((c) => c.addEventListener("input", () => c.classList.remove("erreur")));
+  Object.values(champs).forEach((c) => c.addEventListener("input", () => { c.classList.remove("erreur"); c.removeAttribute("aria-invalid"); }));
 
   function verifier() {
     let ok = true;
-    const marquer = (champ, invalide) => { champ.classList.toggle("erreur", invalide); if (invalide) ok = false; };
+    const marquer = (champ, invalide) => {
+      champ.classList.toggle("erreur", invalide);
+      if (invalide) champ.setAttribute("aria-invalid", "true"); else champ.removeAttribute("aria-invalid"); // annoncé par les lecteurs d'écran
+      if (invalide) ok = false;
+    };
     marquer(champs.nom, !champs.nom.value.trim());
     marquer(champs.email, !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(champs.email.value.trim()));
     marquer(champs.message, champs.message.value.trim().length < 5);

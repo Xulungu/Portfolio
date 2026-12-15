@@ -28,21 +28,25 @@
     // couleurs des easter eggs
     violetFonce: [110, 50, 220],
     lavande: [205, 180, 255],
-    rose: [255, 120, 185],
-    emeraude: [52, 211, 153],
-    emeraudeFonce: [5, 150, 105],
-    menthe: [190, 255, 225],
     flamme: [255, 150, 40],
     braise: [255, 70, 20],
     etincelle: [255, 225, 120],
     or: [255, 214, 120],
     sang: [220, 20, 40],
+    // thèmes des paramètres
+    emeraude: [60, 220, 140], vertFonce: [20, 150, 90], menthe: [190, 255, 220],
+    rose: [255, 110, 190], roseFonce: [210, 50, 140], roseClair: [255, 205, 232],
+    ambre: [255, 180, 60], ambreFonce: [230, 120, 20], ambreClair: [255, 232, 175],
   };
   // Thèmes des easter eggs : les lueurs bleues changent de couleur
   const TEINTES = {
     monarque: { cyan: "violet", bleu: "violetFonce", blanc: "lavande" },
-    monika: { cyan: "emeraude", bleu: "emeraudeFonce", blanc: "menthe", violet: "emeraude" },
     enfer: { cyan: "braise", bleu: "sang", blanc: "flamme", violet: "sang" },
+    emeraude: { cyan: "emeraude", bleu: "vertFonce", blanc: "menthe", violet: "vertFonce" },
+    rose: { cyan: "rose", bleu: "roseFonce", blanc: "roseClair", violet: "roseFonce" },
+    ambre: { cyan: "ambre", bleu: "ambreFonce", blanc: "ambreClair", violet: "ambreFonce" },
+    noel: { cyan: "blanc", bleu: "sang", blanc: "blanc", violet: "emeraude" },
+    halloween: { cyan: "flamme", bleu: "violetFonce", blanc: "etincelle", violet: "violetFonce" },
   };
   let teinte = null;
 

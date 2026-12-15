@@ -6,9 +6,9 @@ chaque fichier part de « à quoi ça sert », puis montre comment c'est fait, a
 
 | Fichier | Ce qu'il explique |
 |---|---|
-| [1-php.md](1-php.md) | Les pages PHP, les données des projets et des compétences, la génération du site statique |
-| [2-css.md](2-css.md) | L'organisation de `style.css` : variables, thèmes, animations, mode léger |
-| [3-javascript-interface.md](3-javascript-interface.md) | Le JavaScript « normal » du site : interface, fond animé, formulaire, cookies, ignis et glacies |
+| [1-php.md](1-php.md) | Les pages PHP, les données des projets et des compétences, l'admin des projets, la génération du site statique |
+| [2-css.md](2-css.md) | L'organisation de `style.css` : variables, thèmes, mode clair, animations, mode léger |
+| [3-javascript-interface.md](3-javascript-interface.md) | Le JavaScript « normal » du site : interface, paramètres d'affichage, bandeau cookies, fond animé, formulaire, ignis et glacies |
 | [4-sorts-et-grimoire.md](4-sorts-et-grimoire.md) | `sorts.js` : le système de sorts, les outils partagés, le grimoire, les sorts du grimoire normal |
 | [5-sorts-demons-et-ailleurs.md](5-sorts-demons-et-ailleurs.md) | `demons.js` et `ailleurs.js` : les sorts démoniaques et les clins d'œil à Undertale / Deltarune |
 | [6-latice.md](6-latice.md) | `latice.js` : la partie de Latice jouable dans la page du projet |
@@ -37,11 +37,12 @@ Portfolio/
 │   ├── haut.php           début de page : <head>, en-tête, menu
 │   └── bas.php            fin de page : pied de page, chargement des scripts
 ├── data/                  les données, écrites en PHP
-│   ├── projets.php        la liste des projets (titre, techs, AC…)
+│   ├── projets.json       la liste des projets (titre, techs, AC…), écrite par admin.php
+│   ├── projets.php        lit projets.json (constante PROJETS)
 │   └── competences.php    les 6 compétences du BUT, les AC, les technologies
 ├── contenus/              le texte détaillé de chaque projet (un fichier par projet)
 ├── assets/
-│   ├── css/               style.css (tout le style) et consentement.css (bandeau cookies)
+│   ├── css/               style.css (tout le style)
 │   ├── js/                tout le JavaScript (un fichier par sujet)
 │   └── img/               les images, rangées par projet
 ├── outils/build.php       génère la version statique du site dans docs/
@@ -53,7 +54,7 @@ Portfolio/
 ### Le chemin d'une page, du serveur au navigateur
 
 1. **PHP** (côté serveur, ou au moment du `build`) assemble la page : `haut.php` + le contenu + `bas.php`.
-   Les textes des projets viennent de `data/projets.php` et `contenus/<id>.php`.
+   Les textes des projets viennent de `data/projets.json` et `contenus/<id>.php`.
 2. Le navigateur reçoit du **HTML**. `style.css` lui donne son apparence.
 3. Les **scripts JavaScript** se lancent ensuite et ajoutent tout ce qui bouge :
    apparitions au défilement, fond de particules, transitions, puis les easter eggs et les sorts.
@@ -75,7 +76,7 @@ ne change pas. Le détail est dans [1-php.md](1-php.md).
 
 Dans `<head>` (avant que la page s'affiche) :
 
-1. un petit script en ligne qui remet les réglages de la session (thème, grimoire maudit, polices des sorts…) ;
+1. un petit script en ligne qui reprend la sauvegarde acceptée, puis remet les réglages de la session (thème, mode clair, grimoire maudit, polices des sorts…) ;
 2. `performance.js` : décide si on passe en « animations légères » ;
 3. `consentement.js` : le bandeau « Données et cookies ».
 
@@ -110,10 +111,9 @@ Pour qu'un fichier donne accès à quelque chose aux autres, il le range dans `w
 | Objet global | Créé par | Sert à |
 |---|---|---|
 | `window.Perf` | performance.js | savoir si les animations sont légères |
-| `window.Consentement` | consentement.js | ouvrir le panneau « Données et cookies » |
 | `window.Magie` | magie.js | lancer des explosions et des ondes de particules |
 | `window.notifier` | interface.js | afficher une notification en haut à droite |
-| `window.EasterEggs` | interface.js | thèmes de couleur, arise, monika… |
+| `window.EasterEggs` | interface.js | thèmes de couleur, arise… |
 | `window.Ignis`, `window.Glacies` | ignis.js, glacies.js | lancer ces deux sorts |
 | `window.Sorts` | sorts.js | lancer un sort, ouvrir le grimoire, outils partagés |
 
@@ -161,8 +161,8 @@ C'est la façon dont presque toutes les étapes des sorts sont chronométrées.
 Deux petites mémoires du navigateur, sous forme de paires clé → texte :
 
 - `sessionStorage` est effacé quand on ferme l'onglet. Le site y garde le thème actif, les sorts découverts, les modes (`sans`, `papyrus`…).
-- `localStorage` reste d'une visite à l'autre. Le site n'y met que le réglage des animations, le choix du bandeau cookies,
-  et la sauvegarde du grimoire **si le visiteur l'a acceptée**.
+- `localStorage` reste d'une visite à l'autre. Le site y met le réglage des animations, le choix du bandeau cookies et,
+  seulement si le visiteur l'a accepté, une copie du thème, du mode clair et du grimoire.
 
 Les accès sont toujours entourés de `try { … } catch (e) { … }`, parce que certains navigateurs (navigation privée stricte)
 refusent ces mémoires et lancent une erreur.

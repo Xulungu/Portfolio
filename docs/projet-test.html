@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="fr" data-statique="1">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Test — un Test — Arranga Evan</title>
+  <meta name="description" content="jvbdhjzefgkjedfbkejfhvbskejfvb zkejf vbkzjefvbkjefvbkjsefhvbkjrezhfvb">
+  <meta name="theme-color" content="#05060f">
+  <!-- Aperçu quand on partage un lien (LinkedIn, Discord, messageries…) -->
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="fr_FR">
+  <meta property="og:title" content="Test — un Test — Arranga Evan">
+  <meta property="og:description" content="jvbdhjzefgkjedfbkejfhvbskejfvb zkejf vbkzjefvbkjefvbkjsefhvbkjrezhfvb">
+      <script>document.documentElement.classList.add("js");try{if(localStorage.getItem("consentement-stockage")==="oui"&&!sessionStorage.getItem("reprise")){sessionStorage.setItem("reprise","1");["grimoire","grimoire-maudit","theme","mode"].forEach(function(k){var v=localStorage.getItem(k);if(v)sessionStorage.setItem(k,v);});}}catch(e){}try{if(sessionStorage.getItem("transition"))document.documentElement.classList.add("arrivee");var t=sessionStorage.getItem("theme");if(t===null){var mo=new Date().getMonth();t=mo===11?"noel":mo===9?"halloween":null;}if(["monarque","neant","enfer","emeraude","rose","ambre","noel","halloween"].indexOf(t)>-1)document.documentElement.classList.add(t);if(sessionStorage.getItem("mode")==="clair")document.documentElement.classList.add("clair");if(sessionStorage.getItem("grimoire-maudit"))document.documentElement.classList.add("maudit");var m=JSON.parse(sessionStorage.getItem("modes")||"[]");if(m.indexOf("papyrus")>-1)document.documentElement.classList.add("papyrus");if(m.indexOf("sans")>-1)document.documentElement.classList.add("comic");}catch(e){}</script>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>✦</text></svg>">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;800&family=Rajdhani:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/css/style.css">
+  <link rel="stylesheet" href="assets/css/consentement.css">
+  <script src="assets/js/performance.js"></script>
+  <script src="assets/js/consentement.js"></script>
+</head>
+<body>
+
+<!-- Fond : particules de mana (dessinées par assets/js/magie.js) -->
+<canvas id="mana" aria-hidden="true"></canvas>
+<div class="voile" aria-hidden="true"></div>
+
+<a class="evitement" href="#contenu">Aller au contenu</a>
+
+<header class="entete">
+  <a class="logo" href="index.html" aria-label="Accueil">
+    <span class="logo-rune"><span>E</span></span>
+    <span class="logo-texte">
+      <strong>Arranga Evan</strong>
+      <small>BUT Informatique · 2ᵉ année</small>
+    </span>
+  </a>
+
+  <button class="burger" aria-label="Ouvrir le menu" aria-expanded="false" aria-controls="menu">
+    <span></span><span></span><span></span>
+  </button>
+
+  <nav id="menu" class="menu">
+    <a href="index.html">Accueil</a>
+    <a href="index.html#projets">Projets</a>
+    <a href="index.html#competences">Compétences</a>
+    <a href="index.html#technologies">Technologies</a>
+    <a href="index.html#a-propos">À propos</a>
+    <a href="index.html#enseignants">Enseignants</a>
+    <a href="index.html#contact" class="menu-cta">Contact</a>
+  </nav>
+
+  <!-- Paramètres d'affichage : thème et mode clair (panneau construit par assets/js/interface.js) -->
+  <button class="bouton-parametres" type="button" aria-label="Paramètres d'affichage" aria-expanded="false" aria-controls="parametres">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18"/><circle cx="8" cy="6" r="2.2"/><circle cx="16" cy="12" r="2.2"/><circle cx="10" cy="18" r="2.2"/></svg>
+  </button>
+
+  <!-- Barre de progression : se remplit en faisant défiler la page -->
+  <div class="barre-mp" aria-hidden="true"><span class="barre-mp-label">MP</span><div class="barre-mp-fond"><div class="barre-mp-remplie"></div></div></div>
+</header>
+
+<main id="contenu">
+
+<div class="liens-haut apparition">
+  <a class="retour" href="index.html#projets">← Retour aux projets</a>
+  <a class="lien-prof" href="#enseignants">Partie enseignants ↓</a>
+</div>
+
+<section class="donjon-entree rang-s">
+  <svg class="cercle-magique donjon-cercle" viewBox="0 0 400 400" aria-hidden="true">
+  <defs>
+    <path id="runes1" d="M200,200 m-168,0 a168,168 0 1,1 336,0 a168,168 0 1,1 -336,0"/>
+  </defs>
+  <g class="anneau anneau-1">
+    <circle cx="200" cy="200" r="190"/>
+    <circle cx="200" cy="200" r="182" class="fin"/>
+    <text><textPath href="#runes1">ᚠ ᚢ ᚦ ᚨ ᚱ ᚲ ᚷ ᚹ ᚺ ᚾ ᛁ ᛃ ᛇ ᛈ ᛉ ᛊ ᛏ ᛒ ᛖ ᛗ ᛚ ᛜ ᛞ ᛟ ᚠ ᚢ ᚦ ᚨ ᚱ ᚲ ᚷ ᚹ ᚺ ᚾ ᛁ ᛃ</textPath></text>
+    <circle cx="200" cy="200" r="150" class="fin"/>
+  </g>
+  <g class="anneau anneau-2">
+    <polygon points="200,58 323,271 77,271"/>
+    <polygon points="200,342 77,129 323,129"/>
+    <circle cx="200" cy="200" r="142" class="tirets"/>
+  </g>
+  <g class="anneau anneau-3">
+    <circle cx="200" cy="200" r="88"/>
+    <rect x="138" y="138" width="124" height="124" transform="rotate(45 200 200)"/>
+    <rect x="138" y="138" width="124" height="124"/>
+    <circle cx="200" cy="200" r="30" class="coeur"/>
+  </g>
+</svg>  <div class="donjon-titre">
+    <p class="systeme-ligne" data-ecrire="> tst · 2026"></p>
+    <h1><span class="lueur" data-glitch="Test">Test</span></h1>
+    <p class="donjon-sous">un Test</p>
+    <p>jvbdhjzefgkjedfbkejfhvbskejfvb zkejf vbkzjefvbkjefvbkjsefhvbkjrezhfvb</p>
+  </div>
+  <figure class="donjon-image apparition">
+    <img src="assets/img/test/lilian_triplet.jpg" width="2604" height="4624" alt="Aperçu du projet Test" class="pixel" data-agrandir>
+  </figure>
+</section>
+
+<aside class="fenetre infos-donjon apparition" aria-label="Fiche du projet">
+  <div class="fenetre-titre"><span>i</span> FICHE DU PROJET</div>
+  <dl>
+    <div><dt>Cadre</dt><dd>tst</dd></div>
+    <div><dt>Équipe</dt><dd>Solo</dd></div>
+    <div><dt>Statut</dt><dd class="statut-fini">Terminé</dd></div>
+    <div><dt>Année</dt><dd>2026</dd></div>
+    <div><dt>Technologies</dt><dd><ul class="puces-tech"><li>oui</li></ul></dd></div>
+      </dl>
+</aside>
+
+<div class="donjon-contenu">
+  </div>
+
+<section class="espace-prof apparition" id="enseignants" aria-labelledby="titre-enseignants">
+  <header class="espace-prof-entete">
+    <span class="espace-prof-badge">Espace enseignants</span>
+    <h2 id="titre-enseignants">Pour les enseignants</h2>
+    <p>Synthèse des compétences du BUT Informatique et des apprentissages critiques (AC) mobilisés dans ce projet.</p>
+  </header>
+
+  <div class="espace-prof-corps">
+    <h3>Compétences mobilisées</h3>
+    <ul class="liste-competences">
+              <li class="element-feu">
+          <span class="competence-rune" aria-hidden="true">✦</span>
+          <div><strong>C1 — Réaliser un développement d&#039;application</strong><p>test</p></div>
+        </li>
+              <li class="element-glace">
+          <span class="competence-rune" aria-hidden="true">◈</span>
+          <div><strong>C4 — Gérer des données</strong><p>test2</p></div>
+        </li>
+              <li class="element-ombre">
+          <span class="competence-rune" aria-hidden="true">⇄</span>
+          <div><strong>C6 — Collaborer au sein d&#039;une équipe</strong><p>test3</p></div>
+        </li>
+          </ul>
+
+    <h3>Apprentissages critiques démontrés</h3>
+    <div class="tableau-defile">
+      <table class="tableau-ac">
+        <thead>
+          <tr><th scope="col">AC</th><th scope="col">Apprentissage critique</th><th scope="col">Compétence</th><th scope="col">Niveau</th><th scope="col">Ce que le projet démontre</th></tr>
+        </thead>
+        <tbody>
+                  </tbody>
+      </table>
+    </div>
+
+    <h3>Traces disponibles</h3>
+    <ul class="traces">
+      <li><a href="#analyse">Analyse réflexive</a> — retour sur les difficultés et les apprentissages du projet.</li>
+            <li>Captures d'écran et description des fonctionnalités dans les sections ci-dessus.</li>
+      <li><a href="index.html#enseignants">Tableau récapitulatif de tous les AC du portfolio</a></li>
+    </ul>
+  </div>
+</section>
+
+<nav class="donjons-voisins apparition" aria-label="Autres projets">
+  <a href="projet-minijeux.html" data-portail>
+    <small>← Projet précédent</small><strong>Mini-Jeux</strong>
+  </a>
+  <a href="projet-motrilem.html" data-portail>
+    <small>Projet suivant →</small><strong>Motrilem</strong>
+  </a>
+</nav>
+
+</main>
+
+<footer class="pied">
+  <div class="pied-cercle" aria-hidden="true"></div>
+  <p>© 2026 Arranga Evan — BUT Informatique, IUT du Limousin</p>
+  <p><a href="https://github.com/Xulungu" target="_blank" rel="noopener">GitHub ↗</a> · <button type="button" class="lien-donnees">Données et cookies</button> · <button type="button" class="bouton-animations" aria-pressed="false">Animations : complètes</button></p>
+</footer>
+
+<!-- Notifications (formulaire de contact) -->
+<div class="notifications" aria-live="polite"></div>
+
+<!-- Transition animée vers une page projet -->
+<div class="page-transition" aria-hidden="true"></div>
+
+<!-- Agrandissement des images -->
+<div class="visionneuse" hidden>
+  <button class="visionneuse-fermer" aria-label="Fermer">✕</button>
+  <img alt="">
+</div>
+
+<script src="assets/js/magie.js" defer></script>
+<script src="assets/js/interface.js" defer></script>
+<script src="assets/js/contact.js" defer></script>
+<script src="assets/js/ignis.js" defer></script>
+<script src="assets/js/glacies.js" defer></script>
+<script src="assets/js/sorts.js" defer></script>
+<script src="assets/js/demons.js" defer></script>
+<script src="assets/js/ailleurs.js" defer></script>
+</body>
+</html>
