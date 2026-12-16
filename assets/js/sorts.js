@@ -1438,6 +1438,7 @@
               <h2></h2>
               <div class="grimoire-jauge"><span style="width:${(n / total) * 100}%"></span></div>
               <p class="grimoire-compte">${n} / ${total}${n === total ? " — grimoire complet !" : ""}</p>
+              ${n === total ? '<button type="button" class="grimoire-bravo">🎉 Félicitations !</button>' : ""}
             </header>
           </div>
           <button type="button" class="grimoire-tourner precedent" aria-label="Page précédente">‹</button>
@@ -1461,7 +1462,18 @@
     livre._liste = liste;
     livre.querySelector(".grimoire-tourner.precedent").addEventListener("click", () => tournerPage(livre, -1));
     livre.querySelector(".grimoire-tourner.suivant").addEventListener("click", () => tournerPage(livre, 1));
+    livre.addEventListener("click", (e) => { if (e.target.closest(".grimoire-bravo")) feliciter(livre); });
     return { fond, livre };
+  }
+  /** Grimoire complet : un chat qui applaudit (vidéo de hakimdoski10 sur Instagram, fond retiré) par-dessus le livre. Un clic le ferme. */
+  function feliciter(livre) {
+    if (livre.querySelector(".grimoire-chat")) return;
+    const chat = document.createElement("figure");
+    chat.className = "grimoire-chat";
+    chat.innerHTML = `<img src="assets/img/chat-felicitations.webp" alt="Un chat noir qui applaudit"><figcaption>Félicitations !<small>vidéo : IG hakimdoski10</small></figcaption>`;
+    chat.addEventListener("click", () => chat.remove());
+    livre.append(chat);
+    if (window.Magie && !reduit) window.Magie.explosion(window.innerWidth / 2, window.innerHeight / 2, 60, ["or", "blanc", "etincelle"], 9);
   }
   function remplirTextes(livre, maudit, n, total) {
     livre.querySelector(".grimoire-sur").textContent = maudit ? "Grimoire maudit" : "Grimoire à quatre feuilles";

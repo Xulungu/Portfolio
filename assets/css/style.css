@@ -580,6 +580,8 @@ textarea { resize: vertical; }
 .donjons-voisins strong { font-family: var(--titre); font-size: 24px; color: var(--blanc); }
 
 .introuvable { text-align: center; min-height: 60vh; display: grid; place-items: center; align-content: center; gap: 20px; }
+.chien-404 { width: min(300px, 70vw); filter: drop-shadow(0 12px 22px rgba(0, 0, 0, 0.5)); }
+.credit-video { margin: -18px 0 0; font-size: 12px; color: var(--texte-doux); }
 
 /* ---------------------------------------------------------------- apparition au défilement */
 .js .apparition { opacity: 0; transform: translateY(34px); transition: opacity 0.8s ease, transform 0.8s cubic-bezier(0.2, 0.8, 0.2, 1); }
@@ -1006,6 +1008,13 @@ html.neant img, html.neant video, html.neant .sprite-anime, html.neant #mana, ht
 .grimoire.maudit .grimoire-jauge span { background: linear-gradient(90deg, #4a0008, #ff2a3d); }
 .grimoire-compte { margin: 6px 0 0; font-weight: 700; color: #6b4a16; }
 .grimoire.maudit .grimoire-compte { color: #ff8a8a; }
+/* grimoire complet : le bouton, puis le chat qui applaudit par-dessus le livre (un clic le ferme) */
+.grimoire-bravo { margin-top: 10px; padding: 6px 16px; font: 700 0.95rem var(--titre); color: #fff; background: linear-gradient(135deg, #d9a441, #8a5a12); border: 0; border-radius: 999px; cursor: pointer; box-shadow: 0 3px 10px rgba(120, 80, 20, 0.4); }
+.grimoire-bravo:hover { filter: brightness(1.12); }
+.grimoire-chat { position: absolute; inset: 0; z-index: 20; margin: 0; display: grid; place-content: center; justify-items: center; cursor: pointer; border-radius: 10px; background: radial-gradient(circle at 50% 42%, #ffe6a8 0, #f0c068 24%, rgba(18, 12, 6, 0.9) 58%); animation: bulle-arrive 0.3s ease-out; }
+.grimoire-chat img { width: min(360px, 70vw); filter: drop-shadow(0 12px 24px rgba(0, 0, 0, 0.55)); }
+.grimoire-chat figcaption { display: grid; justify-items: center; font: 800 1.6rem var(--titre); color: #fff; text-shadow: 0 2px 8px #000; }
+.grimoire-chat small { font: 0.75rem var(--ui); opacity: 0.75; }
 
 .grimoire-liste { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; }
 .sort-entree { display: grid; grid-template-columns: 40px 1fr; gap: 12px; align-items: start; padding: 7px 8px; border-bottom: 1px dashed rgba(120, 80, 30, 0.35); }

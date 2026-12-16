@@ -12,6 +12,8 @@ if (!isset(PROJETS[$id])) {
     $titrePage = 'Page introuvable';
     require __DIR__ . '/includes/haut.php';
     echo '<section class="bloc introuvable">' . cercle_magique('eveil-cercle')
+       . '<img class="chien-404" src="assets/img/chien-404.webp" alt="Un petit chien blanc qui applaudit">'
+       . '<p class="credit-video">vidéo : IG hakimdoski10</p>'
        . '<p class="systeme-ligne">&gt; Cette page n\'existe pas.</p>'
        . '<a class="bouton bouton-principal" href="' . e(lien_accueil('projets')) . '"><span>Retour aux projets</span></a></section>';
     require __DIR__ . '/includes/bas.php';

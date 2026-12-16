@@ -173,7 +173,9 @@ if (!isset(PROJETS[$id])) { … page « Cette page n'existe pas » avec le code 
 ```
 
 - L'identifiant vient de l'adresse (`projet.php?id=latice`) ou de `$id` déjà défini (cas de la génération statique).
-- Un identifiant inconnu donne une page 404 propre.
+- Un identifiant inconnu donne une page 404 propre, avec un petit chien qui applaudit en boucle (`assets/img/chien-404.webp`).
+  C'est une vidéo de hakimdoski10 (Instagram, trouvée sur Giphy) dont le fond a été retiré image par image : WebP animé avec transparence.
+  Le crédit (« vidéo : IG hakimdoski10 ») est affiché sous l'image, puisque le texte d'origine est parti avec le fond.
 - La page affiche l'en-tête du projet, la fiche (cadre, équipe, statut…), puis **inclut `contenus/<id>.php`** : c'est là qu'est le texte détaillé.
 - La partie « Pour les enseignants » est générée automatiquement à partir de `competences` et `ac` du projet.
 - Projet précédent / suivant : on cherche la position du projet dans la liste, et `% count($ids)` fait boucler (après le dernier, on revient au premier).

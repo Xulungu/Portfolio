@@ -259,6 +259,14 @@ Sur petit écran ou avec `prefers-reduced-motion`, on garde une ouverture CSS si
 
   Flèches ‹ › en bas des pages, ou flèches du clavier (gérées dans `echapGrimoire`, qui gère aussi Échap pour fermer).
 
+### Grimoire complet : le bouton « Félicitations ! »
+
+Quand tous les sorts du grimoire affiché sont découverts (22 / 22, ou 20 / 20 pour le grimoire maudit), l'en-tête montre un bouton
+`.grimoire-bravo`. Le clic est écouté sur le livre entier (`livre.addEventListener("click", …)` puis `closest(".grimoire-bravo")`),
+car `paginer()` déplace l'en-tête d'une page à l'autre. `feliciter(livre)` ajoute par-dessus le livre un `<figure class="grimoire-chat">` :
+un chat noir qui applaudit (`assets/img/chat-felicitations.webp`, vidéo de hakimdoski10 sur Instagram, fond retiré, crédit affiché),
+sur un halo doré, avec une gerbe d'étincelles. Un clic le ferme ; fermer le grimoire l'emporte aussi, puisqu'il est dans le livre.
+
 ### `diabolus` : le grimoire devient maudit
 
 `diabolus()` est une suite d'étapes programmées avec `setTimeout` (tableau `etapes` de `[instant en ms, fonction]`) :
