@@ -3,9 +3,9 @@
    Taper au clavier (hors formulaire) :
      overdrive  -> mode cybernétique (scanlines, glitchs, pluie de caractères, terminal)
      umbra      -> une ombre du curseur le suit avec quelques secondes de retard
-     fulgur     -> le curseur se charge, la foudre frappe, puis une décharge traverse la page
+     fulgur     -> l'orage : charge au curseur, la foudre frappe la page de plus en plus vite, décharge finale
      zephyr     -> une tornade aspire l'interface, la fait tourner puis la remet en place
-     terra      -> la terre se fissure, des rochers flottent autour du curseur
+     terra      -> le séisme : rochers en orbite, piliers de roche, un bloc géant s'écrase
      void       -> une faille aspire l'interface, qui revient dans une dimension alternative
                    (retaper pour revenir)
      chronos    -> le temps s'arrête puis remonte en arrière
@@ -30,9 +30,9 @@
     { id: "ignis", nom: "Ignis", mot: "ignis", element: "Feu", couleur: "#ff7a3d", desc: "Des explosions de flammes s'enchaînent au centre de l'écran.", indice: "Le feu, dans la langue des anciens." },
     { id: "glacies", nom: "Glacies", mot: "glacies", element: "Glace", couleur: "#7fd6ff", desc: "L'écran gèle, se fissure puis vole en éclats.", indice: "Le contraire du feu, dans la même langue." },
     { id: "arise", nom: "Arise", mot: "arise", element: "Ombre", couleur: "#a77bff", desc: "Déploie le Domaine du Monarque : tout passe au violet.", indice: "L'ordre qu'un monarque donne à ses ombres." },
-    { id: "fulgur", nom: "Fulgur", mot: "fulgur", element: "Foudre", couleur: "#ffd84d", desc: "Le curseur se charge, la foudre frappe, puis une décharge traverse la page.", indice: "La foudre, dans la langue des anciens." },
+    { id: "fulgur", nom: "Fulgur", mot: "fulgur", element: "Foudre", couleur: "#ffd84d", desc: "Le ciel se couvre, le curseur se charge, puis la foudre s'abat sur toute la page avant une décharge qui balaie l'écran.", indice: "La foudre, dans la langue des anciens." },
     { id: "zephyr", nom: "Zephyr", mot: "zephyr", element: "Vent", couleur: "#8ff0c8", desc: "Une tornade aspire l'interface, la fait tourner puis la remet en place.", indice: "Un vent doux venu de l'ouest." },
-    { id: "terra", nom: "Terra", mot: "terra", element: "Terre", couleur: "#e0a35c", desc: "Le sol se fissure et des rochers flottent autour du curseur.", indice: "La terre, dans la langue des anciens." },
+    { id: "terra", nom: "Terra", mot: "terra", element: "Terre", couleur: "#e0a35c", desc: "La terre gronde, des rochers s'arrachent du sol, des piliers de roche jaillissent et un bloc géant s'écrase sur la page.", indice: "La terre, dans la langue des anciens." },
     { id: "umbra", nom: "Umbra", mot: "umbra", element: "Ombre", couleur: "#8b5cf6", desc: "Une ombre du curseur le suit, avec quelques secondes de retard.", indice: "Ce qui vous suit quand la lumière est derrière vous." },
     { id: "overdrive", nom: "Overdrive", mot: "overdrive", element: "Technologie", couleur: "#39ff88", desc: "Le portfolio passe en mode cybernétique.", indice: "Pousser la machine au-delà de ses limites." },
     { id: "void", nom: "Void", mot: "void", element: "Néant", couleur: "#c084fc", desc: "Une faille aspire l'interface, qui revient dans une dimension alternative.", indice: "Le vide, dans la langue d'aujourd'hui." },
@@ -362,6 +362,65 @@
   });
 
   // ==================================================================
+  // OUTILS DES GRANDS SORTS (fulgur, terra) : la page sur ressorts, les ondes de choc, le nom en grand
+  // ==================================================================
+  /** Les éléments de la page montés sur des ressorts amortis : un choc les projette, ils reviennent en oscillant. */
+  function ressorts(max) {
+    const els = prendre(max).map((e) => {
+      const r = e.el.getBoundingClientRect();
+      return { ...e, x: r.left + r.width / 2, y: r.top + r.height / 2, ox: 0, oy: 0, vx: 0, vy: 0, ph: alea(0, 6) };
+    });
+    return {
+      /** Une onde partie de (x, y) : plus l'élément est proche, plus il est projeté loin. */
+      pousser(x, y, force, portee) {
+        for (const e of els) {
+          const dx = e.x - x, dy = e.y - y, d = Math.hypot(dx, dy) || 1;
+          if (d < portee) { const f = force * (1 - d / portee); e.vx += (dx / d) * f; e.vy += (dy / d) * f; }
+        }
+      },
+      /** À chaque image : rappel vers sa place (× 40), frein (× 7), et un tremblement si on en demande un. */
+      maj(dt, t, tremble = 0) {
+        for (const e of els) {
+          e.vx += (-e.ox * 40 - e.vx * 7) * dt; e.vy += (-e.oy * 40 - e.vy * 7) * dt;
+          e.ox += e.vx * dt; e.oy += e.vy * dt;
+          const jx = Math.sin(t * 50 + e.ph) * tremble, jy = Math.cos(t * 43 + e.ph) * tremble;
+          e.el.style.transform = `translate(${(e.ox + jx).toFixed(1)}px, ${(e.oy + jy).toFixed(1)}px)`;
+        }
+      },
+      rendre: () => rendre(els),
+    };
+  }
+  /** Onde de choc : un cercle qui grandit et s'affine pendant 1,1 s. couleur contient « A » à la place de l'opacité. */
+  function onde(ctx, o, t, couleur) {
+    const v = t - o.t0, a = 1 - v / 1.1;
+    if (v < 0 || a <= 0) return;
+    ctx.strokeStyle = couleur.replace("A", a.toFixed(2));
+    ctx.lineWidth = o.l * a;
+    ctx.beginPath(); ctx.ellipse(o.x, o.y, v * o.v, v * o.v * (o.aplati || 1), 0, 0, Math.PI * 2); ctx.stroke();
+  }
+  /** Le nom du sort en grand au moment fort (t0) : il arrive en zoom puis s'efface. couleurs : haut, milieu, bas, contour. */
+  function grandTitre(ctx, texte, t, t0, couleurs) {
+    const vis = lisse((t - t0) / 0.1) * (1 - lisse((t - t0 - 1) / 0.6));
+    if (vis <= 0) return;
+    const L = ctx.canvas.width, H = ctx.canvas.height;
+    ctx.save();
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.translate(L / 2, H * 0.42);
+    const z = 1 + 0.35 * (1 - lisse((t - t0) / 0.8));
+    ctx.scale(z, z);
+    ctx.globalAlpha = vis;
+    ctx.font = `800 ${Math.round(Math.min(130, L / 8))}px Cinzel, serif`;
+    ctx.letterSpacing = "10px";
+    ctx.textAlign = "center"; ctx.textBaseline = "middle";
+    const g = ctx.createLinearGradient(0, -60, 0, 60);
+    g.addColorStop(0, couleurs[0]); g.addColorStop(0.6, couleurs[1]); g.addColorStop(1, couleurs[2]);
+    ctx.lineWidth = 6; ctx.strokeStyle = couleurs[3]; ctx.strokeText(texte, 0, 0);
+    ctx.shadowColor = couleurs[1]; ctx.shadowBlur = 40; ctx.fillStyle = g; ctx.fillText(texte, 0, 0);
+    ctx.restore();
+  }
+  const entre = (t, a, b) => lisse((t - a) / (b - a)); // 0 avant a, 1 après b, en douceur entre les deux
+
+  // ==================================================================
   // FULGUR : la foudre
   // ==================================================================
   /** Éclair entre deux points (déplacement du point milieu), avec ramifications. */
@@ -404,59 +463,151 @@
       }
     }
   }
+  // L'orage :
+  //  0   s  le ciel se couvre : la page s'assombrit, des nuages roulent en haut et des éclairs y couvent
+  //  2,5 s  la charge : le curseur crépite de plus en plus, la foudre tombe autour de lui
+  //  4,8 s  LA FRAPPE : un éclair énorme tombe sur le curseur, éclair blanc, onde de choc, « FULGUR », la pluie
+  //  5   s  le déluge : la foudre frappe les éléments de la page de plus en plus vite et saute de l'un à l'autre
+  //  8,2 s  la surcharge : une colonne de foudre se forme sur le curseur
+  //  9,2 s  la décharge : un éclair traverse tout l'écran, tout est soufflé ; puis l'orage se dissipe
+  // Les grands éclairs blancs ne sont que deux : les frappes rapides n'allument qu'une lueur locale (pas de stroboscope).
   const fulgur = unique("fulgur", (fini) => {
-    const DUREE = 6.4, DECHARGE = 4.3;
+    if (reduit) { notifier("Fulgur : la foudre gronde au loin."); fini(); return; }
+    const DUREE = 13;
     const [cv, ctx] = toile("sort-fulgur");
-    const L = cv.width, H = cv.height;
-    const frappes = [0.5, 1.3, 1.9, 2.4, 2.75, 3.05, 3.3, 3.5, 3.7, 3.85, 4.0].map((t) => ({ t, faite: false }));
-    let actifs = [];
-    let flash = 0;
-    let grande = null;
-    boucle((t, dt) => {
-      ctx.clearRect(0, 0, L, H);
-      flash *= Math.pow(0.004, dt);
-      // éclairs aléatoires
-      for (const f of frappes) {
-        if (f.faite || t < f.t) continue;
-        f.faite = true;
-        const presDuCurseur = Math.random() < 0.4;
-        const cx = presDuCurseur ? souris.x + alea(-80, 80) : alea(L * 0.05, L * 0.95);
-        const cy = presDuCurseur ? souris.y + alea(-60, 60) : alea(H * 0.3, H * 0.95);
-        actifs.push({ traits: eclair(cx + alea(-120, 120), -10, cx, cy, 90), vie: 0.28 });
-        flash = Math.max(flash, 0.18);
-        if (window.Magie && !leger()) window.Magie.explosion(cx, cy, 10, ["blanc", "cyan"], 4);
+    const L = cv.width, H = cv.height, diag = Math.hypot(L, H);
+    const page = ressorts(leger() ? 120 : 300);
+    const cibles = elementsVisibles(200, true).map((el) => { const r = el.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; }).filter((c) => c.y > 70);
+    const nuages = Array.from({ length: leger() ? 8 : 16 }, () => ({ x: alea(-100, L + 100), y: alea(-40, H * 0.16), r: alea(90, 210), v: alea(10, 40) }));
+    const pluie = Array.from({ length: leger() ? 120 : 300 }, () => ({ x: alea(0, L + 200), y: alea(-H, H), v: alea(900, 1300) }));
+    let eclairs = [], etincelles = [], lueurs = [];
+    const anneaux = [];
+    let secousse = 0, flash = 0, prec = 0, grande = null, colonne = null, prochaine = 5, derniere = null;
+
+    /** La foudre tombe du ciel sur (x, y) : un éclair, des étincelles, une lueur autour de l'impact. */
+    function frapper(x, y, epaisseur, vie) {
+      eclairs.push({ traits: eclair(x + alea(-160, 160), -20, x, y, 110), e: epaisseur, vie, max: vie });
+      lueurs.push({ x, y, r: 60 + epaisseur * 30, vie: 0.35 });
+      for (let i = 0; i < (leger() ? 8 : 18); i++) {
+        const a = alea(0, Math.PI * 2), v = alea(150, 600);
+        etincelles.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 150, vie: alea(0.3, 0.8) });
       }
-      // la grande décharge
-      if (t >= DECHARGE && !grande) {
+    }
+    const evenements = [
+      [4.8, () => {
+        frapper(souris.x, souris.y, 7, 0.7); flash = 1; secousse = 30; trembler(900);
+        anneaux.push({ x: souris.x, y: souris.y, t0: 4.8, v: diag * 1.3, l: 40 });
+        page.pousser(souris.x, souris.y, 1000, diag);
+      }],
+      [8.2, () => { colonne = { x: souris.x }; secousse = 20; trembler(1000); }],
+      [9.2, () => {
         const y = Math.min(H * 0.85, Math.max(H * 0.15, souris.y));
-        grande = { traits: [...eclair(-20, y + alea(-60, 60), L + 20, y + alea(-60, 60), 140), ...eclair(-20, y, L + 20, y + alea(-120, 120), 110)], vie: 1.4, y };
-        flash = 0.75;
-        trembler(700);
-        if (window.Magie) { window.Magie.onde(souris.x, souris.y, "blanc"); window.Magie.explosion(L / 2, y, 50, ["blanc", "cyan", "bleu"], 12); }
-      }
-      // le curseur chargé (arcs autour du pointeur)
-      if (t < DECHARGE + 0.2) {
-        const charge = Math.min(1, t / DECHARGE);
-        const n = 1 + Math.round(charge * 3);
-        for (let i = 0; i < n; i++) {
-          const a = alea(0, Math.PI * 2), r = alea(12, 26 + charge * 30);
-          dessinerEclair(ctx, eclair(souris.x, souris.y, souris.x + Math.cos(a) * r, souris.y + Math.sin(a) * r, 8, false), 0.8, alea(0.5, 1));
-        }
-        const g = ctx.createRadialGradient(souris.x, souris.y, 0, souris.x, souris.y, 40 + charge * 30);
-        g.addColorStop(0, `rgba(180, 220, 255, ${0.25 + charge * 0.3})`);
-        g.addColorStop(1, "rgba(80, 140, 255, 0)");
+        grande = { y, vie: 1.4 }; flash = 1; secousse = 36; trembler(1000);
+        anneaux.push({ x: souris.x, y, t0: 9.2, v: diag * 1.5, l: 60 });
+        page.pousser(souris.x, y, 1500, diag);
+      }],
+    ];
+
+    boucle((t, dt) => {
+      for (const [quand, faire] of evenements) if (prec < quand && t >= quand) faire();
+      prec = t;
+      const fin = 1 - entre(t, DUREE - 2, DUREE);
+      const charge = t > 2.5 && t < 4.8 ? entre(t, 2.5, 4.8) : 0;
+      secousse = Math.max(charge * 6 + (t < 2.5 ? entre(t, 0, 2.5) * 2 : 0), secousse * Math.pow(0.04, dt));
+      flash *= Math.pow(0.003, dt);
+      ctx.setTransform(1, 0, 0, 1, 0, 0);
+      ctx.clearRect(0, 0, L, H);
+      ctx.setTransform(1, 0, 0, 1, alea(-1, 1) * secousse, alea(-1, 1) * secousse); // tout le dessin tremble
+
+      // 1. le ciel se couvre ; de temps en temps un nuage s'éclaire de l'intérieur
+      const nuit = entre(t, 0, 2) * fin;
+      ctx.fillStyle = `rgba(4, 6, 20, ${0.62 * nuit})`;
+      ctx.fillRect(-60, -60, L + 120, H + 120);
+      for (const n of nuages) {
+        n.x += n.v * dt;
+        if (n.x - n.r > L + 100) n.x = -n.r - 100;
+        const g = ctx.createRadialGradient(n.x, n.y, 0, n.x, n.y, n.r);
+        g.addColorStop(0, Math.random() < 0.01 ? `rgba(200, 210, 255, ${0.7 * nuit})` : `rgba(40, 44, 70, ${0.9 * nuit})`);
+        g.addColorStop(1, "rgba(20, 22, 40, 0)");
         ctx.fillStyle = g;
-        ctx.fillRect(souris.x - 80, souris.y - 80, 160, 160);
+        ctx.beginPath(); ctx.arc(n.x, n.y, n.r, 0, Math.PI * 2); ctx.fill();
       }
-      for (const a of actifs) { a.vie -= dt; dessinerEclair(ctx, a.traits, 1.6, Math.max(0, a.vie / 0.28) * alea(0.6, 1)); }
-      actifs = actifs.filter((a) => a.vie > 0);
+      // la pluie, à partir de la grande frappe
+      const averse = entre(t, 4.8, 5.4) * fin;
+      if (averse > 0) {
+        ctx.strokeStyle = `rgba(170, 190, 255, ${0.45 * averse})`; ctx.lineWidth = 1.2;
+        ctx.beginPath();
+        for (const g of pluie) {
+          g.y += g.v * dt; g.x -= g.v * 0.15 * dt;
+          if (g.y > H) { g.y = alea(-60, 0); g.x = alea(0, L + 200); }
+          ctx.moveTo(g.x, g.y); ctx.lineTo(g.x + 4, g.y - 22);
+        }
+        ctx.stroke();
+      }
+
+      // 2. la charge : des arcs autour du curseur, de plus en plus nombreux et longs ; la foudre tombe autour
+      if (charge > 0) {
+        for (let i = 0; i < 2 + Math.round(charge * 8); i++) {
+          const a = alea(0, Math.PI * 2), r = alea(14, 30 + charge * 90);
+          dessinerEclair(ctx, eclair(souris.x, souris.y, souris.x + Math.cos(a) * r, souris.y + Math.sin(a) * r, 10, false), 0.9 + charge, alea(0.5, 1));
+        }
+        const R = 40 + charge * 90;
+        const g = ctx.createRadialGradient(souris.x, souris.y, 0, souris.x, souris.y, R);
+        g.addColorStop(0, `rgba(255, 255, 255, ${0.5 + charge * 0.5})`); g.addColorStop(0.3, `rgba(170, 210, 255, ${0.3 + charge * 0.4})`); g.addColorStop(1, "rgba(80, 140, 255, 0)");
+        ctx.fillStyle = g;
+        ctx.beginPath(); ctx.arc(souris.x, souris.y, R, 0, Math.PI * 2); ctx.fill();
+        if (Math.random() < charge * 0.06) frapper(souris.x + alea(-260, 260), souris.y + alea(-120, 160), 1.6, 0.22);
+      }
+
+      // 3. le déluge : la foudre frappe les éléments de la page, de plus en plus vite, et saute de l'un à l'autre
+      if (t >= prochaine && t < 8.2 && cibles.length) {
+        const c = cibles[(Math.random() * cibles.length) | 0];
+        frapper(c.x, c.y, 2.6, 0.3);
+        if (derniere) eclairs.push({ traits: eclair(derniere.x, derniere.y, c.x, c.y, 60, false), e: 1.6, vie: 0.25, max: 0.25 }); // foudre en chaîne
+        derniere = c;
+        secousse = Math.max(secousse, 9);
+        anneaux.push({ x: c.x, y: c.y, t0: t, v: 500, l: 10 });
+        page.pousser(c.x, c.y, 500, 260);
+        prochaine = t + Math.max(0.09, 0.4 - (t - 5) * 0.1); // l'intervalle raccourcit : 0,4 s, puis jusqu'à 0,09 s
+      }
+
+      // 4. la surcharge : une colonne de foudre au curseur, de plus en plus épaisse
+      if (colonne && t < 9.3) {
+        const c = entre(t, 8.2, 9.1);
+        for (let i = 0; i < 3; i++) dessinerEclair(ctx, eclair(colonne.x + alea(-30, 30), -20, colonne.x + alea(-30, 30), H + 20, 40 + c * 60), 3 + c * 5, alea(0.7, 1));
+        const g = ctx.createLinearGradient(colonne.x - 170, 0, colonne.x + 170, 0);
+        g.addColorStop(0, "rgba(120, 170, 255, 0)"); g.addColorStop(0.5, `rgba(230, 240, 255, ${0.3 + 0.45 * c})`); g.addColorStop(1, "rgba(120, 170, 255, 0)");
+        ctx.fillStyle = g;
+        ctx.fillRect(colonne.x - 170, -60, 340, H + 120);
+      }
+
+      // 5. la décharge : un éclair épais traverse l'écran ; on le redessine souvent pour qu'il crépite
       if (grande && grande.vie > 0) {
         grande.vie -= dt;
-        if (Math.random() < 0.25) grande.traits = [...eclair(-20, grande.y + alea(-50, 50), L + 20, grande.y + alea(-50, 50), 140), ...eclair(-20, grande.y, L + 20, grande.y + alea(-120, 120), 110)];
-        dessinerEclair(ctx, grande.traits, 4, Math.min(1, grande.vie / 0.6) * alea(0.7, 1));
+        if (!grande.traits || Math.random() < 0.3) grande.traits = [...eclair(-20, grande.y + alea(-50, 50), L + 20, grande.y + alea(-50, 50), 160), ...eclair(-20, grande.y, L + 20, grande.y + alea(-140, 140), 120)];
+        dessinerEclair(ctx, grande.traits, 6, Math.min(1, grande.vie / 0.6) * alea(0.7, 1));
       }
-      if (flash > 0.01) { ctx.fillStyle = `rgba(220, 235, 255, ${flash})`; ctx.fillRect(0, 0, L, H); }
-    }, reduit ? 0.01 : DUREE, () => { cv.remove(); if (reduit) notifier("Fulgur : la foudre gronde au loin."); fini(); });
+
+      // lueurs d'impact, éclairs, étincelles, ondes de choc, nom du sort
+      for (const l of lueurs) {
+        l.vie -= dt;
+        if (l.vie <= 0) continue;
+        const g = ctx.createRadialGradient(l.x, l.y, 0, l.x, l.y, l.r);
+        g.addColorStop(0, `rgba(240, 245, 255, ${l.vie * 2})`); g.addColorStop(1, "rgba(120, 170, 255, 0)");
+        ctx.fillStyle = g;
+        ctx.beginPath(); ctx.arc(l.x, l.y, l.r, 0, Math.PI * 2); ctx.fill();
+      }
+      lueurs = lueurs.filter((l) => l.vie > 0);
+      for (const e of eclairs) { e.vie -= dt; if (e.vie > 0) dessinerEclair(ctx, e.traits, e.e, (e.vie / e.max) * alea(0.6, 1)); }
+      eclairs = eclairs.filter((e) => e.vie > 0);
+      ctx.fillStyle = "#fff8d0";
+      for (const s of etincelles) { s.vie -= dt; s.vy += 900 * dt; s.x += s.vx * dt; s.y += s.vy * dt; if (s.vie > 0) ctx.fillRect(s.x, s.y, 2.5, 2.5); }
+      etincelles = etincelles.filter((s) => s.vie > 0);
+      for (const o of anneaux) onde(ctx, o, t, "rgba(225, 235, 255, A)");
+      grandTitre(ctx, "FULGUR", t, 4.8, ["#ffffff", "#ffe066", "#ffb020", "#3a2a00"]);
+      if (flash > 0.01) { ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.fillStyle = `rgba(235, 240, 255, ${Math.min(0.95, flash)})`; ctx.fillRect(0, 0, L, H); }
+      page.maj(dt, t, charge * 2.5 + (colonne && t < 9.2 ? 3 : 0));
+    }, DUREE, () => { page.rendre(); cv.remove(); fini(); });
   });
 
   // ==================================================================
@@ -626,103 +777,241 @@
   });
 
   // ==================================================================
-  // TERRA : fissures et rochers
+  // TERRA : le séisme
+  //  0   s  la terre gronde : tout tremble de plus en plus, de la poussière tombe, les fissures montent du bas
+  //  2,5 s  la charge : des rochers s'arrachent du sol et tournent autour du curseur, un sceau de pierre s'allume
+  //  4,6 s  LA FRAPPE : « TERRA », des piliers de roche jaillissent du sol de gauche à droite
+  //  6,6 s  les rochers se rassemblent en un énorme bloc au-dessus du curseur
+  //  8,3 s  le bloc s'écrase : onde de choc au sol, la lave jaillit, les piliers s'effondrent, tout est projeté
+  //  9   s  la poussière retombe, les fissures refroidissent
   // ==================================================================
-  function rocher() {
-    const n = 6 + ((Math.random() * 3) | 0), r = alea(10, 26);
+  function rocher(r = alea(10, 26)) {
+    const n = 7 + ((Math.random() * 4) | 0);
     const pts = [];
-    for (let i = 0; i < n; i++) { const a = (i / n) * Math.PI * 2 + alea(-0.25, 0.25); pts.push([Math.cos(a) * r * alea(0.7, 1.15), Math.sin(a) * r * alea(0.7, 1.15)]); }
+    for (let i = 0; i < n; i++) { const a = (i / n) * Math.PI * 2 + alea(-0.25, 0.25); pts.push([Math.cos(a) * r * alea(0.75, 1.12), Math.sin(a) * r * alea(0.75, 1.12)]); }
     return { pts, r };
   }
+  /** Un rocher : polygone irrégulier, dégradé de pierre, halo de lave et une veine incandescente. */
+  function dessinerRocher(ctx, r, x, y, rot, echelle, chaleur) {
+    ctx.save();
+    ctx.translate(x, y); ctx.rotate(rot); ctx.scale(echelle, echelle);
+    ctx.beginPath();
+    r.pts.forEach(([px, py], i) => (i ? ctx.lineTo(px, py) : ctx.moveTo(px, py)));
+    ctx.closePath();
+    const g = ctx.createLinearGradient(-r.r, -r.r, r.r, r.r);
+    g.addColorStop(0, "#9a8670"); g.addColorStop(0.5, "#5b4c3e"); g.addColorStop(1, "#2a2119");
+    ctx.fillStyle = g;
+    ctx.shadowColor = `rgba(255, 130, 30, ${0.8 * chaleur})`; ctx.shadowBlur = leger() ? 0 : 14;
+    ctx.fill();
+    ctx.shadowBlur = 0;
+    ctx.strokeStyle = `rgba(255, 170, 70, ${0.7 * chaleur})`; ctx.lineWidth = 1.5 / echelle;
+    ctx.stroke();
+    // facettes : un polygone intérieur relié aux sommets, plus clair d'un côté (la pierre taillée)
+    ctx.beginPath();
+    r.pts.forEach(([px, py], i) => (i ? ctx.lineTo(px * 0.55, py * 0.55) : ctx.moveTo(px * 0.55, py * 0.55)));
+    ctx.closePath();
+    ctx.fillStyle = "rgba(255, 240, 220, 0.08)"; ctx.fill();
+    r.pts.forEach(([px, py]) => { ctx.moveTo(px, py); ctx.lineTo(px * 0.55, py * 0.55); });
+    ctx.strokeStyle = "rgba(20, 12, 6, 0.45)"; ctx.lineWidth = 1.2 / echelle; ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(r.pts[0][0] * 0.6, r.pts[0][1] * 0.6); ctx.lineTo(0, 0); ctx.lineTo(r.pts[3][0] * 0.55, r.pts[3][1] * 0.55);
+    ctx.strokeStyle = `rgba(255, 200, 100, ${0.9 * chaleur})`; ctx.lineWidth = 2 / echelle; ctx.stroke();
+    ctx.restore();
+  }
   const terra = unique("terra", (fini) => {
-    const DUREE = 9.5;
+    if (reduit) { notifier("Terra : le sol gronde sous vos pieds."); fini(); return; }
+    const DUREE = 13;
     const [cv, ctx] = toile("sort-terra");
-    const L = cv.width, H = cv.height;
-    // fissures pré-calculées (segments avec date d'apparition)
+    const L = cv.width, H = cv.height, diag = Math.hypot(L, H);
+    const page = ressorts(leger() ? 120 : 300);
+
+    // fissures : des segments qui apparaissent chacun à leur heure, en partant du bas de l'écran
     const segs = [];
     function fendre(x, y, ang, lg, t0, ep, niv) {
       const pas = 9;
       for (let d = 0; d < lg; d += pas) {
         ang += alea(-0.35, 0.35);
         const nx = x + Math.cos(ang) * pas, ny = y + Math.sin(ang) * pas;
-        segs.push({ x1: x, y1: y, x2: nx, y2: ny, t: t0 + d / 700, ep });
-        if (niv < 2 && Math.random() < 0.07) fendre(nx, ny, ang + alea(0.5, 1.1) * (Math.random() < 0.5 ? -1 : 1), (lg - d) * 0.5, t0 + d / 700, ep * 0.6, niv + 1);
+        segs.push({ x1: x, y1: y, x2: nx, y2: ny, t: t0 + d / 500 });
+        if (niv < 2 && Math.random() < 0.07) fendre(nx, ny, ang + alea(0.5, 1.1) * (Math.random() < 0.5 ? -1 : 1), (lg - d) * 0.5, t0 + d / 500, ep * 0.6, niv + 1);
         x = nx; y = ny;
       }
     }
-    const origines = [[L / 2, H], [alea(0, L * 0.3), H], [alea(L * 0.7, L), H], [alea(L * 0.2, L * 0.8), alea(H * 0.3, H * 0.7)]];
-    origines.forEach(([x, y], i) => {
-      const n = i === 3 ? 5 : 2;
-      for (let k = 0; k < n; k++) fendre(x, y, i === 3 ? alea(0, Math.PI * 2) : -Math.PI / 2 + alea(-0.8, 0.8), alea(H * 0.35, H * 0.75), i * 0.15, 3, 0);
+    for (let i = 0; i < 6; i++) fendre(alea(0, L), H, -Math.PI / 2 + alea(-0.7, 0.7), alea(H * 0.3, H * 0.7), 0.3 + i * 0.25, 3, 0);
+
+    // rochers en orbite autour du curseur
+    const rochers = Array.from({ length: leger() ? 10 : 22 }, (_, i) => Object.assign(rocher(), {
+      x: alea(0, L), y: H + 30, vx: 0, vy: 0, apparait: 2.5 + i * (1.9 / (leger() ? 10 : 22)), rot: alea(0, 6), vrot: alea(-1.5, 1.5),
+      orbite: alea(70, 190), ang: alea(0, Math.PI * 2), w: alea(0.9, 2) * (Math.random() < 0.5 ? -1 : 1),
+    }));
+    // piliers qui jaillissent du sol de gauche à droite
+    const nb = Math.max(5, Math.ceil(L / 150));
+    const piliers = Array.from({ length: nb }, (_, i) => {
+      // le contour : bord gauche bosselé du bas vers le haut, une pointe, bord droit du haut vers le bas
+      // (x en largeurs de pilier, y en part de sa hauteur)
+      const forme = [];
+      for (let j = 0; j <= 5; j++) forme.push([-0.5 + alea(-0.1, 0.08), (j / 5) * alea(0.7, 0.85)]);
+      forme.push([alea(-0.25, 0.25), 1]);
+      for (let j = 5; j >= 0; j--) forme.push([0.5 + alea(-0.08, 0.1), (j / 5) * alea(0.65, 0.85)]);
+      return { x: (i + 0.5) * L / nb + alea(-25, 25), l: alea(80, 130), h: alea(0.32, 0.65) * H, t0: 4.6 + i * 0.16, bris: false, forme, penche: alea(-0.12, 0.12) };
     });
-    const departs = segs.filter((s, i) => i % 25 === 0);
-    const rochers = [];
-    for (let i = 0; i < (leger() ? 8 : 15); i++) {
-      const s = departs[(Math.random() * departs.length) | 0];
-      rochers.push(Object.assign(rocher(), {
-        x: s.x2, y: s.y2, vx: 0, vy: 0, apparait: 0.7 + Math.random() * 1.1, rot: alea(0, 6), vrot: alea(-1.5, 1.5),
-        orbite: alea(60, 170), ang: alea(0, Math.PI * 2), w: alea(0.8, 1.8) * (Math.random() < 0.5 ? -1 : 1), chute: false,
-      }));
+    const poussiere = [], debris = [], lave = [], nuages = [], anneaux = [];
+    const bloc = Object.assign(rocher(Math.min(L, H) * 0.2), { x: 0, y: 0, rot: 0 });
+    let secousse = 0, prec = 0, chute = null, impact = null, flash = 0;
+
+    /** Des éclats de pierre (et de la poussière) partent de (x, y). */
+    function eclabousser(x, y, n, force) {
+      for (let i = 0; i < n; i++) {
+        const a = alea(-Math.PI, 0), v = alea(force * 0.3, force);
+        debris.push(Object.assign(rocher(alea(3, 9)), { x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, rot: alea(0, 6), vrot: alea(-8, 8), vie: alea(1.5, 2.6) }));
+      }
+      for (let i = 0; i < 3; i++) nuages.push({ x: x + alea(-60, 60), y: y - alea(0, 30), r: alea(40, 90), v: alea(30, 90), vie: 2.5 });
     }
-    const poussiere = [];
-    let tremble = false;
+    const evenements = [
+      ...piliers.map((p) => [p.t0, () => { secousse = Math.max(secousse, 14); eclabousser(p.x, H, leger() ? 6 : 12, 700); page.pousser(p.x, H, 700, 320); }]),
+      [4.6, () => { trembler(900); anneaux.push({ x: L / 2, y: H, t0: 4.6, v: diag, l: 30, aplati: 0.25 }); }],
+      [6.6, () => { bloc.x = Math.min(L - bloc.r, Math.max(bloc.r, souris.x)); bloc.y = Math.max(bloc.r + 70, souris.y - 120); }],
+      [8.3, () => { chute = { y0: bloc.y, t0: 8.3 }; }],
+    ];
+
     boucle((t, dt) => {
+      for (const [quand, faire] of evenements) if (prec < quand && t >= quand) faire();
+      prec = t;
+      const fin = 1 - entre(t, DUREE - 2, DUREE);
+      const gronde = t < 4.6 ? entre(t, 0, 4.4) : 0;
+      secousse = Math.max(gronde * 7, secousse * Math.pow(0.05, dt));
+      flash *= Math.pow(0.004, dt);
+      ctx.setTransform(1, 0, 0, 1, 0, 0);
       ctx.clearRect(0, 0, L, H);
-      const fondu = 1 - lisse((t - (DUREE - 1.2)) / 1.2);
-      if (!tremble && t > 0.1) { tremble = true; trembler(600); }
-      // fissures lumineuses (pulsation)
-      const pulse = 0.75 + 0.25 * Math.sin(t * 5);
+      ctx.setTransform(1, 0, 0, 1, alea(-1, 1) * secousse, alea(-1, 1) * secousse);
+
+      // 1. la page s'assombrit (lumière chaude, comme sous terre) ; la poussière tombe du haut pendant le grondement
+      ctx.fillStyle = `rgba(22, 12, 4, ${0.5 * entre(t, 0, 2) * fin})`;
+      ctx.fillRect(-60, -60, L + 120, H + 120);
+      if (gronde > 0 && Math.random() < gronde) for (let i = 0; i < 3; i++) poussiere.push({ x: alea(0, L), y: -5, vy: alea(60, 160), vie: 3 });
+
+      // 2. les fissures : incandescentes jusqu'à l'impact, puis elles refroidissent (orange -> rouge sombre)
+      const froid = entre(t, 9, 12.5);
+      const pulse = 0.75 + 0.25 * Math.sin(t * 6);
       ctx.lineCap = "round";
-      for (const [lw, col] of [[7, `rgba(255, 120, 30, ${0.25 * pulse * fondu})`], [2.4, `rgba(255, 190, 90, ${0.85 * fondu})`], [1, `rgba(255, 245, 210, ${fondu})`]]) {
-        ctx.strokeStyle = col;
+      for (const [lw, a, c] of [[9, 0.25 * pulse, [255, 110, 20]], [3, 0.85, [255, 180, 80]], [1.2, 1, [255, 240, 200]]]) {
+        ctx.strokeStyle = `rgba(${c[0]}, ${Math.round(c[1] * (1 - froid * 0.7))}, ${Math.round(c[2] * (1 - froid))}, ${a * fin * (1 - froid * 0.5)})`;
+        ctx.lineWidth = lw * (1 + (impact ? 0.6 * (1 - froid) : 0));
         ctx.beginPath();
-        for (const s of segs) {
-          if (s.t > t) continue;
-          ctx.moveTo(s.x1, s.y1); ctx.lineTo(s.x2, s.y2);
-        }
-        ctx.lineWidth = lw;
+        for (const s of segs) if (s.t <= t) { ctx.moveTo(s.x1, s.y1); ctx.lineTo(s.x2, s.y2); }
         ctx.stroke();
       }
-      // rochers
-      for (const r of rochers) {
-        if (t < r.apparait) continue;
-        const age = t - r.apparait;
-        if (age < dt * 1.5) for (let i = 0; i < 10; i++) poussiere.push({ x: r.x, y: r.y, vx: alea(-80, 80), vy: alea(-160, -40), vie: alea(0.5, 1) });
-        if (t > DUREE - 1.8 && !r.chute) { r.chute = true; r.vy = alea(-80, 0); }
-        if (r.chute) { r.vy += 900 * dt; r.x += r.vx * dt; r.y += r.vy * dt; }
-        else {
-          r.ang += r.w * dt;
-          const tx = souris.x + Math.cos(r.ang) * r.orbite, ty = souris.y + Math.sin(r.ang) * r.orbite * 0.75 + Math.sin(t * 2 + r.orbite) * 6;
-          r.vx += (tx - r.x) * 9 * dt; r.vy += (ty - r.y) * 9 * dt;
-          r.vx *= Math.pow(0.08, dt); r.vy *= Math.pow(0.08, dt);
-          r.x += r.vx * dt; r.y += r.vy * dt;
-        }
-        r.rot += r.vrot * dt;
-        const s = lisse(age / 0.5);
-        ctx.save();
-        ctx.globalAlpha = fondu;
-        ctx.translate(r.x, r.y); ctx.rotate(r.rot); ctx.scale(s, s);
+
+      // 3. les piliers : ils jaillissent en 0,2 s (vite puis en freinant), veine de lave, arête éclairée
+      for (const p of piliers) {
+        if (t < p.t0 || p.bris) continue;
+        const k = 1 - Math.pow(1 - Math.min(1, (t - p.t0) / 0.2), 3);
+        // point du contour -> écran (le pilier penche un peu et monte avec k)
+        const pt = ([fx, fy]) => [p.x + fx * p.l + p.penche * fy * p.h * k, H + 5 - fy * p.h * k];
         ctx.beginPath();
-        r.pts.forEach(([x, y], i) => (i ? ctx.lineTo(x, y) : ctx.moveTo(x, y)));
+        p.forme.forEach((f, j) => { const [x, y] = pt(f); j ? ctx.lineTo(x, y) : ctx.moveTo(x, y); });
         ctx.closePath();
-        const g = ctx.createLinearGradient(-r.r, -r.r, r.r, r.r);
-        g.addColorStop(0, "#8d7a66"); g.addColorStop(0.5, "#5b4c3e"); g.addColorStop(1, "#2e251d");
-        ctx.fillStyle = g;
-        ctx.shadowColor = "rgba(255, 140, 40, 0.8)"; ctx.shadowBlur = leger() ? 0 : 12;
-        ctx.fill();
+        const g = ctx.createLinearGradient(p.x - p.l / 2, 0, p.x + p.l / 2, 0);
+        g.addColorStop(0, "#463b33"); g.addColorStop(0.3, "#8f7f70"); g.addColorStop(0.55, "#6a5c50"); g.addColorStop(1, "#28211c");
+        ctx.fillStyle = g; ctx.fill();
+        ctx.strokeStyle = "rgba(15, 10, 6, 0.9)"; ctx.lineWidth = 2.5; ctx.stroke();
+        // strates : quelques lignes sombres en travers, et une arête claire à gauche
+        ctx.save(); ctx.clip();
+        ctx.strokeStyle = "rgba(25, 18, 12, 0.55)"; ctx.lineWidth = 2;
+        for (const fy of [0.22, 0.47, 0.7]) { const [x1, y1] = pt([-0.6, fy]), [x2, y2] = pt([0.6, fy + 0.04]); ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke(); }
+        ctx.strokeStyle = "rgba(255, 235, 210, 0.25)"; ctx.lineWidth = 4;
+        ctx.beginPath(); p.forme.slice(0, 7).forEach((f, j) => { const [x, y] = pt([f[0] + 0.12, f[1]]); j ? ctx.lineTo(x, y) : ctx.moveTo(x, y); }); ctx.stroke();
+        // la lave dans une fissure du pilier
+        ctx.strokeStyle = `rgba(255, 150, 40, ${0.6 + 0.3 * pulse})`; ctx.lineWidth = 3;
+        ctx.shadowColor = "#ff8a1c"; ctx.shadowBlur = leger() ? 0 : 12;
+        ctx.beginPath(); [[-0.1, 0], [0.08, 0.2], [-0.05, 0.38], [0.1, 0.55], [0, 0.68]].forEach((f, j) => { const [x, y] = pt(f); j ? ctx.lineTo(x, y) : ctx.moveTo(x, y); }); ctx.stroke();
         ctx.shadowBlur = 0;
-        ctx.strokeStyle = "rgba(255, 180, 80, 0.7)"; ctx.lineWidth = 1.2;
-        ctx.stroke();
-        // une veine de lave
-        ctx.beginPath(); ctx.moveTo(r.pts[0][0] * 0.6, r.pts[0][1] * 0.6); ctx.lineTo(0, 0); ctx.lineTo(r.pts[3][0] * 0.5, r.pts[3][1] * 0.5);
-        ctx.strokeStyle = "rgba(255, 200, 100, 0.8)"; ctx.stroke();
         ctx.restore();
       }
-      ctx.fillStyle = "rgba(200, 170, 130, 0.8)";
-      for (const p of poussiere) { p.vy += 300 * dt; p.x += p.vx * dt; p.y += p.vy * dt; p.vie -= dt; ctx.globalAlpha = Math.max(0, p.vie) * fondu; ctx.fillRect(p.x, p.y, 2.5, 2.5); }
+
+      // 4. la charge : un sceau de pierre (cercle et losanges) s'allume sous le curseur, les rochers tournent autour
+      const sceau = entre(t, 2.5, 4) * (1 - entre(t, 6.6, 7.2));
+      if (sceau > 0) {
+        ctx.strokeStyle = `rgba(255, 170, 70, ${0.8 * sceau})`; ctx.lineWidth = 3; ctx.shadowColor = "#ff8a1c"; ctx.shadowBlur = 16;
+        const R = 70 + 90 * sceau;
+        ctx.beginPath(); ctx.arc(souris.x, souris.y, R, 0, Math.PI * 2); ctx.stroke();
+        for (const decal of [0, Math.PI / 4]) {
+          ctx.beginPath();
+          for (let i = 0; i <= 4; i++) { const a = t * 0.8 + decal + (i / 4) * Math.PI * 2; ctx.lineTo(souris.x + Math.cos(a) * R * 0.85, souris.y + Math.sin(a) * R * 0.85); }
+          ctx.stroke();
+        }
+        ctx.shadowBlur = 0;
+      }
+      for (const r of rochers) {
+        if (t < r.apparait || r.fondu) continue;
+        if (t < 6.6) { // en orbite : un ressort tire le rocher vers sa place sur l'orbite
+          r.ang += r.w * dt;
+          const tx = souris.x + Math.cos(r.ang) * r.orbite, ty = souris.y + Math.sin(r.ang) * r.orbite * 0.75;
+          r.vx += (tx - r.x) * 9 * dt; r.vy += (ty - r.y) * 9 * dt;
+          r.vx *= Math.pow(0.08, dt); r.vy *= Math.pow(0.08, dt);
+        } else { // ils foncent vers le bloc et s'y fondent
+          r.vx += (bloc.x - r.x) * 30 * dt; r.vy += (bloc.y - r.y) * 30 * dt;
+          r.vx *= Math.pow(0.02, dt); r.vy *= Math.pow(0.02, dt);
+          if (Math.hypot(bloc.x - r.x, bloc.y - r.y) < bloc.r * 0.6) r.fondu = true;
+        }
+        r.x += r.vx * dt; r.y += r.vy * dt; r.rot += r.vrot * dt;
+        dessinerRocher(ctx, r, r.x, r.y, r.rot, lisse((t - r.apparait) / 0.4), 1);
+      }
+
+      // 5. le bloc géant : il grossit, tremble, puis tombe (de plus en plus vite) et s'écrase
+      if (t >= 6.6 && !impact) {
+        const taille = entre(t, 6.6, 7.9);
+        let y = bloc.y, x = bloc.x + (t > 7.9 ? alea(-3, 3) : 0);
+        if (chute) {
+          const tc = t - chute.t0, sol = H - bloc.r * 0.55;
+          y = Math.min(sol, chute.y0 + 2400 * tc * tc); // chute accélérée
+          if (y >= sol) { // L'IMPACT
+            impact = { x, y: H, t0: t };
+            flash = 0.45; secousse = 42; trembler(1200);
+            anneaux.push({ x, y: H, t0: t, v: diag * 1.2, l: 60, aplati: 0.22 }, { x, y: H - bloc.r * 0.3, t0: t, v: diag, l: 30 });
+            page.pousser(x, H, 1800, diag);
+            for (const p of piliers) { p.bris = true; eclabousser(p.x, H - p.h * 0.5, leger() ? 5 : 10, 900); }
+            eclabousser(x, H, leger() ? 20 : 40, 1300);
+            for (let i = 0; i < (leger() ? 60 : 140); i++) { const a = alea(-Math.PI * 0.9, -Math.PI * 0.1), v = alea(300, 1300); lave.push({ x, y: H - 10, vx: Math.cos(a) * v, vy: Math.sin(a) * v, vie: alea(1, 2.2) }); }
+          }
+        }
+        if (!impact) {
+          // un halo de chaleur autour du bloc
+          const R = bloc.r * (0.6 + taille);
+          const h = ctx.createRadialGradient(x, y, R * 0.4, x, y, R * 1.5);
+          h.addColorStop(0, `rgba(255, 120, 30, ${0.45 * taille})`); h.addColorStop(1, "rgba(255, 80, 10, 0)");
+          ctx.fillStyle = h; ctx.beginPath(); ctx.arc(x, y, R * 1.5, 0, Math.PI * 2); ctx.fill();
+          dessinerRocher(ctx, bloc, x, y, t * 0.3, Math.max(0.05, taille), 0.6 + 0.4 * taille);
+        }
+      }
+
+      // 6. après l'impact : lave, éclats, nuages de poussière
+      ctx.fillStyle = "#ffb347";
+      for (const g of lave) {
+        g.vie -= dt; g.vy += 1100 * dt; g.x += g.vx * dt; g.y += g.vy * dt;
+        if (g.vie > 0) { ctx.globalAlpha = Math.min(1, g.vie) * fin; ctx.fillRect(g.x, g.y, 4, 4); }
+      }
       ctx.globalAlpha = 1;
-      for (let i = poussiere.length - 1; i >= 0; i--) if (poussiere[i].vie <= 0) poussiere.splice(i, 1);
-    }, reduit ? 0.01 : DUREE, () => { cv.remove(); if (reduit) notifier("Terra : le sol gronde sous vos pieds."); fini(); });
+      for (const d of debris) {
+        d.vie -= dt; d.vy += 1000 * dt; d.x += d.vx * dt; d.y += d.vy * dt; d.rot += d.vrot * dt;
+        if (d.vie > 0) { ctx.globalAlpha = Math.min(1, d.vie) * fin; dessinerRocher(ctx, d, d.x, d.y, d.rot, 1, 0.4); }
+      }
+      ctx.globalAlpha = 1;
+      for (const n of nuages) {
+        n.vie -= dt; n.r += n.v * dt; n.y -= 12 * dt;
+        if (n.vie <= 0) continue;
+        const g = ctx.createRadialGradient(n.x, n.y, 0, n.x, n.y, n.r);
+        g.addColorStop(0, `rgba(150, 120, 90, ${0.35 * Math.min(1, n.vie) * fin})`); g.addColorStop(1, "rgba(120, 95, 70, 0)");
+        ctx.fillStyle = g; ctx.beginPath(); ctx.arc(n.x, n.y, n.r, 0, Math.PI * 2); ctx.fill();
+      }
+      ctx.fillStyle = "rgba(200, 170, 130, 0.8)";
+      for (const p of poussiere) { p.vie -= dt; p.y += p.vy * dt; if (p.vie > 0) ctx.fillRect(p.x, p.y, 2.5, 2.5); }
+      for (const o of anneaux) onde(ctx, o, t, "rgba(255, 190, 110, A)");
+      grandTitre(ctx, "TERRA", t, 4.6, ["#fff3d6", "#e0a35c", "#8a4b12", "#2a1606"]);
+      if (flash > 0.01) { ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.fillStyle = `rgba(255, 220, 170, ${flash})`; ctx.fillRect(0, 0, L, H); }
+      page.maj(dt, t, gronde * 3 + (t > 7.9 && !impact ? 2 : 0));
+      // on retire ce qui est fini, pour ne pas ralentir
+      for (const liste of [poussiere, debris, lave, nuages]) for (let i = liste.length - 1; i >= 0; i--) if (liste[i].vie <= 0) liste.splice(i, 1);
+    }, DUREE, () => { page.rendre(); cv.remove(); fini(); });
   });
 
   // ==================================================================

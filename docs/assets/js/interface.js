@@ -400,28 +400,15 @@
     //   Halloween : citrouilles et bougies devant le contenu (sans bloquer les clics), fantômes qui errent sur la page.
     //   Pâques : des œufs cachés dans la page ; un clic en ouvre un et donne une info.
     // En décembre et en octobre, le thème de saison se met tout seul (script en tête de page, haut.php).
-    const CITROUILLE = `<svg viewBox="0 0 100 90" aria-hidden="true"><ellipse cx="30" cy="56" rx="22" ry="30" fill="#d9650a"/><ellipse cx="70" cy="56" rx="22" ry="30" fill="#d9650a"/><ellipse cx="50" cy="56" rx="25" ry="32" fill="#ff8c1a"/><path d="M47 25 Q45 12 54 5 L58 9 Q52 14 53 25 Z" fill="#4f6f25"/><g class="visage"><path d="M29 47 L41 47 L35 37 Z M59 47 L71 47 L65 37 Z M46 57 L54 57 L50 50 Z M27 64 L35 70 L42 64 L50 71 L58 64 L65 70 L73 64 Q50 84 27 64 Z"/></g></svg>`;
-    const TRAINEAU = `<svg viewBox="0 0 280 80" aria-hidden="true">
-      <path d="M40 22 Q100 30 168 46" stroke="#d6b27a" stroke-width="1.5" fill="none"/>
-      ${[0, 46, 92].map((x, i) => `<g transform="translate(${x} ${i % 2 ? 4 : 0})">
-        <ellipse cx="24" cy="20" rx="13" ry="6.5" fill="#8b5a2b"/>
-        <path d="M13 18 L8 10 L2 10 L1 13 L7 14 L12 21 Z" fill="#8b5a2b"/>
-        <path d="M7 10 L5 3 M5.5 5 L2.5 3.5 M8.5 10 L11 3 M10 5.5 L13.5 4.5" stroke="#e2c08f" stroke-width="1.4" fill="none"/>
-        <path d="M16 24 L11 31 M19 25 L18 32 M30 24 L35 30 M33 23 L39 27" stroke="#5c3a1a" stroke-width="2.2" stroke-linecap="round"/>
-        <circle cx="1.8" cy="11.8" r="1.9" fill="${i === 0 ? "#ff3b3b" : "#3b2412"}"/></g>`).join("")}
-      <circle cx="232" cy="30" r="15" fill="#7a4a24"/><rect x="214" y="30" width="12" height="11" fill="#2fbf71"/><rect x="236" y="34" width="11" height="9" fill="#3d8bff"/>
-      <path d="M163 40 L236 40 Q252 40 249 55 L244 64 L167 64 Q158 64 160 53 Z" fill="#c8102e" stroke="#f3d27a" stroke-width="2"/>
-      <path d="M160 70 L246 70 Q258 70 257 58" stroke="#e8c25a" stroke-width="3" fill="none" stroke-linecap="round"/>
-      <path d="M172 64 L170 70 M236 64 L238 70" stroke="#e8c25a" stroke-width="2.5"/>
-      <ellipse cx="200" cy="34" rx="14" ry="12" fill="#d0142c"/><rect x="186" y="36" width="28" height="4" fill="#222"/>
-      <circle cx="194" cy="21" r="6" fill="#f2c9a0"/><path d="M187 22 Q194 35 201 22 Z" fill="#fff"/>
-      <path d="M187 13 Q190 3 203 4 L210 1 L204 12 Z" fill="#d0142c"/><circle cx="210" cy="2" r="3" fill="#fff"/><rect x="186" y="11" width="18" height="4" rx="2" fill="#fff"/>
-      <path d="M188 30 L178 20" stroke="#d0142c" stroke-width="5" stroke-linecap="round"/><circle cx="177" cy="19" r="3" fill="#fff"/></svg>`;
+    // les dessins sont des sprites en pixel art (générés avec SpriteCook), dans assets/img/sprites/
+    const sprite = (nom, classe = "") => `<img${classe ? ` class="${classe}"` : ""} src="assets/img/sprites/${nom}.png" alt="" draggable="false">`;
+    const CITROUILLE = sprite("citrouille", "citrouille");
+    const TRAINEAU = sprite("traineau");
     const decor = document.createElement("div");
     decor.className = "decor-saison";
     decor.setAttribute("aria-hidden", "true");
-    const BOUGIE = `<svg class="bougie" viewBox="0 0 30 80" aria-hidden="true"><rect x="8" y="32" width="14" height="48" rx="2" fill="#efe2c4"/><path d="M8 36 Q8 32 12 32 L18 32 Q22 32 22 36 L22 44 Q20 48 19 43 Q18 40 17 46 Q16 50 14 44 Q12 40 11 45 Q9 48 8 44 Z" fill="#fff6e0"/><path d="M15 32 L15 26" stroke="#3a2a1a" stroke-width="1.5"/><g class="flamme"><path d="M15 6 C21 15 21 22 15 28 C9 22 9 15 15 6 Z" fill="#ff9d1f"/><path d="M15 14 C18 19 18 23 15 26 C12 23 12 19 15 14 Z" fill="#fff3b0"/></g></svg>`;
-    const FANTOME = `<svg viewBox="0 0 60 66" aria-hidden="true"><path d="M8 34 Q8 4 30 4 Q52 4 52 34 L52 60 L45 54 L38 61 L30 54 L22 61 L15 54 L8 60 Z" fill="#f4f7ff"/><ellipse cx="22" cy="28" rx="4" ry="6" fill="#1b1b2e"/><ellipse cx="38" cy="28" rx="4" ry="6" fill="#1b1b2e"/><ellipse cx="30" cy="42" rx="4" ry="5" fill="#1b1b2e"/></svg>`;
+    const BOUGIE = sprite("bougie", "bougie");
+    const FANTOME = sprite("fantome");
     decor.innerHTML = `<div class="decor-neige"></div><div class="decor-citrouilles">${CITROUILLE.repeat(3)}${BOUGIE.repeat(3)}</div><div class="decor-fantomes"></div>`;
     document.body.append(decor);
 
@@ -488,25 +475,19 @@
     const nbOeufs = Math.min(8, hotes.length);
     let trouves = [];
     try { trouves = JSON.parse(sessionStorage.getItem("oeufs")) || []; } catch (e) { /* stockage indisponible */ }
-    const COULEURS = [["#ffb3d9", "#ff6fae"], ["#b8f2c9", "#4fc77a"], ["#c9b8ff", "#8a66ff"], ["#ffe38a", "#ffb31f"], ["#a8e3ff", "#3db4f2"]];
+    const TEINTES_OEUF = [0, 70, 160, 220, 290]; // cinq couleurs à partir du même sprite rose (rotation de teinte)
     const PLACES = [{ right: "5%", bottom: "8px" }, { left: "4%", bottom: "6px" }, { right: "14%", top: "8px" }, { left: "46%", bottom: "4px" }];
     const oeufs = [];
     for (let i = 0; i < nbOeufs; i++) {
       const hote = hotes[Math.floor((i * hotes.length) / nbOeufs)]; // répartis du haut au bas de la page
       const cle = location.pathname + "#" + i;
       if (trouves.includes(cle)) continue;
-      const [clair, fonce] = COULEURS[i % COULEURS.length];
-      // trois motifs : rayures, zigzag, pois (clipPath : le motif ne dépasse pas de l'œuf)
-      const motif = [
-        `<rect x="0" y="18" width="40" height="6" fill="${fonce}"/><rect x="0" y="32" width="40" height="6" fill="${fonce}"/>`,
-        `<path d="M0 26 L6 20 L12 26 L18 20 L24 26 L30 20 L36 26 L42 20" stroke="${fonce}" stroke-width="4" fill="none"/>`,
-        `<circle cx="12" cy="18" r="3.5" fill="${fonce}"/><circle cx="27" cy="24" r="3.5" fill="${fonce}"/><circle cx="15" cy="36" r="3.5" fill="${fonce}"/><circle cx="29" cy="40" r="3" fill="${fonce}"/>`,
-      ][i % 3];
       const b = document.createElement("button");
       b.type = "button";
       b.className = "oeuf";
       b.setAttribute("aria-label", "Œuf de Pâques caché");
-      b.innerHTML = `<svg viewBox="0 0 40 52" aria-hidden="true"><clipPath id="oeuf-${i}"><path d="M20 2 C31 2 38 20 38 31 C38 43 30 50 20 50 C10 50 2 43 2 31 C2 20 9 2 20 2 Z"/></clipPath><path d="M20 2 C31 2 38 20 38 31 C38 43 30 50 20 50 C10 50 2 43 2 31 C2 20 9 2 20 2 Z" fill="${clair}"/><g clip-path="url(#oeuf-${i})">${motif}</g><ellipse cx="13" cy="16" rx="4" ry="7" fill="#fff" opacity="0.5"/></svg>`;
+      b.innerHTML = sprite("oeuf");
+      b.firstChild.style.filter = `hue-rotate(${TEINTES_OEUF[i % TEINTES_OEUF.length]}deg)`;
       Object.assign(b.style, PLACES[i % PLACES.length]);
       b.style.setProperty("--penche", `${(i % 2 ? 1 : -1) * (8 + (i * 7) % 14)}deg`); // un peu penché, comme posé là
       if (getComputedStyle(hote).position === "static") hote.style.position = "relative";

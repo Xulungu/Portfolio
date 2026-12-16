@@ -165,12 +165,28 @@ Les étapes sont chronométrées avec des constantes (`DUREE`, `BASCULE`…) et 
 |---|---|
 | **overdrive** | classe `overdrive` sur `<html>` (police Consolas et variables de couleur vertes, comme un terminal), une couche de lignes de balayage (`.overdrive-scan`), un petit terminal (`.overdrive-hud`) qui écrit des lignes. Les textes de la page sont remplacés par des caractères au hasard (`CARACTERES`) puis « décodés » lettre par lettre jusqu'au texte d'origine (gardé dans `original`). Une pluie de caractères est dessinée dans un canvas. |
 | **umbra** | on enregistre l'historique des positions de la souris (`histo`). L'ombre est dessinée à la position que la souris avait **1,6 s plus tôt** (`positionA(t - RETARD)` interpole entre deux points enregistrés). Une flèche de curseur noire (`FLECHE`) avec une traînée de fumée. |
-| **fulgur** | `eclair()` fabrique un éclair : un segment qu'on découpe récursivement en deux en décalant le milieu au hasard, avec des branches. Des frappes sont programmées à des instants fixes (`frappes`), certaines près du curseur ; un flash blanc qui s'éteint, puis une grande décharge horizontale. |
+| **fulgur** | L'orage, 13 s, raconté plus bas (« Fulgur et terra : les grands sorts »). `eclair()` fabrique un éclair : un segment qu'on découpe récursivement en deux en décalant le milieu au hasard, avec des branches. |
 | **zephyr** | une tornade de grains qui tournent autour d'un axe. Chaque élément (`prendre`) est aspiré : il part de sa place, rejoint un cercle autour de la tornade, tourne et rétrécit, puis revient. Le `retard` dépend de la distance au centre : les éléments proches partent en premier. |
-| **terra** | `fendre()` dessine des fissures : une ligne qui avance pas à pas en changeant un peu de direction, avec parfois une branche (fonction récursive). Chaque segment a une date d'apparition, ce qui fait « courir » la fissure. Des rochers (`rocher()`, polygones irréguliers) flottent autour du curseur. |
+| **terra** | Le séisme, 13 s, raconté plus bas. `fendre()` dessine des fissures : une ligne qui avance pas à pas en changeant un peu de direction, avec parfois une branche (fonction récursive). Chaque segment a une date d'apparition, ce qui fait « courir » la fissure. `rocher()` fabrique un polygone irrégulier, `dessinerRocher()` le peint (dégradé, facettes, veine de lave). |
 | **void** | une faille s'ouvre au centre et aspire l'en-tête, le contenu et le pied de page : leur `transform` les fait rétrécir et tourner vers le centre (`transformOrigin` placé sur le centre de l'écran). Au moment `BASCULE`, on change de thème (`basculerTheme("neant")`), puis la faille recrache tout. Retaper `void` fait l'inverse. |
 | **chronos** | classe `chronos` sur `<html>` et `Magie.geler(true)` : tout se fige. Une horloge (chiffres romains, `ROMAINS`) part de l'heure réelle ; les aiguilles s'arrêtent, hésitent, puis tournent à l'envers de plus en plus vite, avec du sable qui remonte. À 4,6 s : on dégèle et **`toutRetablir()`** annule toutes les modifications (thèmes, modes, lévitation). |
 | **levitas** | voir ci-dessous, c'est le plus « physique ». |
+
+### Fulgur et terra : les grands sorts
+
+Ces deux sorts reprennent la recette de Snowgrave (voir [5-sorts-demons-et-ailleurs.md](5-sorts-demons-et-ailleurs.md)) : une **montée** (la menace s'installe), un **moment fort** avec le nom du sort en grand, un **déchaînement**, puis un **final** et le retour au calme. Trois outils, définis juste avant fulgur, servent aux deux :
+
+- `ressorts(max)` monte les éléments de la page sur des **ressorts amortis**. `pousser(x, y, force, portee)` leur donne une vitesse qui les éloigne d'un point (plus ils sont proches, plus ils partent vite) ; `maj(dt, t, tremble)` les ramène à chaque image (`v += (-décalage × 40 - v × 7) × dt` : le 40 rappelle, le 7 freine) et peut les faire trembler. C'est ce qui fait « encaisser » les coups à la page.
+- `onde(ctx, o, t, couleur)` dessine une onde de choc : un cercle (ou une ellipse aplatie, pour le sol) qui grandit et s'affine pendant 1,1 s.
+- `grandTitre(ctx, texte, t, t0, couleurs)` affiche le nom du sort au moment fort : il arrive en zoom, brille puis s'efface.
+
+Les événements ponctuels sont dans une liste `evenements` de paires `[instant, fonction]` : à chaque image, une fonction est lancée si son instant vient d'être dépassé (`prec < quand && t >= quand`). La secousse est un décalage du canvas (`setTransform`) qui décroît tout seul (`× 0.04^dt`).
+
+**fulgur** (13 s) : le ciel s'assombrit et des nuages roulent en haut (0 à 2,5 s) ; le curseur se charge d'arcs de plus en plus nombreux (2,5 à 4,8 s) ; à 4,8 s un éclair énorme tombe sur le curseur (flash, onde, « FULGUR », la pluie commence) ; jusqu'à 8,2 s la foudre frappe les éléments visibles de la page, de plus en plus vite (intervalle de 0,4 s à 0,09 s) et saute de l'un à l'autre (éclair entre la cible précédente et la nouvelle) ; une colonne de foudre se forme sur le curseur ; à 9,2 s une décharge traverse l'écran et souffle la page.
+
+**terra** (13 s) : la terre gronde (tremblement croissant, poussière, fissures incandescentes qui montent du bas) ; des rochers s'arrachent du sol et tournent autour du curseur, tirés par un ressort vers leur place sur l'orbite, au-dessus d'un sceau de pierre ; à 4,6 s, « TERRA » et des piliers de roche (contour irrégulier tiré au hasard, strates, veine de lave) jaillissent de gauche à droite ; à 6,6 s les rochers se fondent en un bloc géant qui grossit et chauffe ; à 8,3 s il tombe en accélérant (`y = y0 + 2400 t²`) et s'écrase : onde au sol, gerbe de lave, piliers brisés en éclats, toute la page projetée. Les fissures refroidissent ensuite (orange puis rouge sombre).
+
+**Photosensibilité** : un seul grand flash par moment fort (deux pour fulgur, un pour terra). Les frappes rapides de fulgur n'allument qu'une lueur autour de l'impact, jamais tout l'écran, pour éviter un effet stroboscope.
 
 ### `aqua` : l'inondation
 

@@ -109,7 +109,7 @@ Les références passent par les noms des sorts, des couleurs, des formes simple
 | Sort | Comment c'est fait |
 |---|---|
 | **sans** | **Mode** (reste actif) : classe `comic` sur `<html>`, tout passe en Comic Sans. Voir « les modes » plus bas. |
-| **toby** | Cherche le premier grand titre visible. Un chien (un emoji, pas un dessin du jeu) arrive, aboie, part en **emportant le titre** (on applique au titre le même déplacement que le chien), revient et le repose. Le style d'origine du titre est gardé dans `avant` et remis à la fin. |
+| **toby** | Cherche le premier grand titre visible. Un chiot blanc (sprite en pixel art `assets/img/sprites/chien.png`, un chien quelconque et pas celui du jeu) arrive, aboie, part en **emportant le titre** (on applique au titre le même déplacement que le chien), revient et le repose. Le style d'origine du titre est gardé dans `avant` et remis à la fin. |
 | **temmie** | **Mode** : `temmifierPage()` parcourt **tous les nœuds de texte** de la page avec un `TreeWalker` (un outil du navigateur qui visite chaque texte un par un), garde chaque texte d'origine, et le remplace par sa version aux majuscules/minuscules au hasard (`temmifier()`). Les titres sont re-mélangés toutes les 700 ms. Désactiver remet tous les textes d'origine. Les zones `IGNORE_TEM` (grimoire, formulaires, code…) ne sont pas touchées. |
 | **papyrus** | **Mode** : classe `papyrus` (toute la page en police Papyrus) et un grand « NYEH HEH HEH ! » à l'activation. |
 | **mettaton** | Show télévisé : projecteurs qui balayent l'écran, confettis, bandeau d'audience. |

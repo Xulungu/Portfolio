@@ -199,6 +199,7 @@ l'enregistre dans `sessionStorage` (`theme`) pour les autres pages, et prévient
   (`sessionStorage` « theme » vaut `null`). C'est pour ça que `basculerTheme()` écrit `"aucun"` quand on retire un thème au lieu d'effacer la clé :
   sinon, choisir « Mana » en décembre ne tiendrait que jusqu'à la page suivante.
 - Le **décor** (neige, citrouilles) est créé une fois ; c'est le CSS qui l'affiche selon la classe du thème.
+  Les dessins sont des `<img>` de `assets/img/sprites/`, écrits par la petite fonction `sprite(nom, classe)`.
 - Le **traîneau** : un `setInterval` d'une seconde regarde si le thème Noël est actif et si l'heure du prochain passage est arrivée.
   Si oui, il ajoute un `.pere-noel` à une hauteur au hasard et programme le passage suivant dans 25 à 55 s.
   `animationend` le retire de la page quand il a fini de traverser. Rien ne passe si l'onglet est caché ou si les animations sont réduites.

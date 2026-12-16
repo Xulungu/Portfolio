@@ -176,10 +176,10 @@
       return r.bottom > 60 && r.top < window.innerHeight - 40 && r.width > 40;
     }) || document.querySelector(".entete .logo");
     if (!cible || reduit) { notifier("Wouf ! (un petit chien est passé par là)"); fini(); return; }
-    const chien = document.createElement("div");
+    const chien = document.createElement("img"); // un chiot en pixel art (assets/img/sprites/chien.png), tourné vers la gauche
     chien.className = "toby";
-    chien.setAttribute("aria-hidden", "true");
-    chien.textContent = "🐕";
+    chien.src = "assets/img/sprites/chien.png";
+    chien.alt = "";
     document.body.append(chien);
     const r = cible.getBoundingClientRect();
     const cx = r.left + r.width / 2, sol = Math.min(window.innerHeight - 50, r.bottom + 6);
@@ -197,7 +197,7 @@
       else if (t < 5.6) { x = L + 120 - (L + 120 - cx) * lisse((t - 4.1) / 1.5); sens = -1; porte = true; }
       else { x = cx - (cx + 80) * lisse((t - 5.6) / 1.2); sens = -1; }
       const saut = Math.abs(Math.sin(t * 14)) * 6;
-      chien.style.transform = `translate(${x - 24}px, ${sol - 44 - saut}px) scaleX(${-sens})`;
+      chien.style.transform = `translate(${x - 32}px, ${sol - 48 - saut}px) scaleX(${-sens})`;
       cible.style.transform = porte ? `translate(${(x - cx).toFixed(1)}px, ${(-saut).toFixed(1)}px) rotate(${(Math.sin(t * 14) * 4).toFixed(1)}deg)` : "";
     }, 6.9, () => { chien.remove(); cible.style.cssText = avant; fini(); });
   });

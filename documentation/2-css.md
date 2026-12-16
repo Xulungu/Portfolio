@@ -152,14 +152,28 @@ Mais `<html>` a lui-même un fond : dans ce cas, le fond dégradé du `body` est
 
 - `.decor-neige` : des flocons dessinés avec six `radial-gradient` (un petit rond blanc chacun) dans une tuile de 300 × 300 px répétée ;
   l'animation `neige-fond` décale la tuile vers le bas (`background-position`), donc toute la neige descend.
-- `.decor-citrouilles` : trois citrouilles et trois bougies en SVG posées en bas de l'écran, **devant** le contenu (`z-index: 880`) ;
-  `pointer-events: none` laisse passer les clics vers ce qu'il y a dessous. Le visage des citrouilles (`.visage`) vacille avec `steps(6)`.
-  La flamme des bougies (`.flamme`) se tord avec `scale` et `skewX` autour de sa base (`transform-origin: 15px 28px`, en coordonnées du SVG) ;
-  chaque bougie a une durée différente pour qu'elles ne bougent pas en même temps.
+- `.decor-citrouilles` : trois citrouilles et trois bougies posées en bas de l'écran, **devant** le contenu (`z-index: 880`) ;
+  `pointer-events: none` laisse passer les clics vers ce qu'il y a dessous. Leur lueur (`drop-shadow` orange) vacille par à-coups :
+  l'animation `lueur` change l'ombre avec `steps(6)`, et chaque bougie a une durée différente pour qu'elles ne vacillent pas en même temps.
 - `.decor-fantomes` : la boîte des fantômes, devant le contenu elle aussi. Leur position est calculée en JavaScript.
 - `.oeuf` (Pâques) : les œufs sont dans la page tout le temps, mais `display: none` sauf avec `html.paques`. Un œuf ouvert joue `oeuf-ouvert`
   (il grossit, tourne et disparaît) ; `.oeuf-bulle` est la bulle d'info.
-- `.pere-noel` : le traîneau traverse l'écran de droite à gauche (`traineau`, 16 s) pendant que le SVG monte et descend (`hoche`).
+- `.pere-noel` : le traîneau traverse l'écran de droite à gauche (`traineau`, 16 s) pendant que l'image monte et descend (`hoche`).
+
+Les dessins (citrouille, bougie, fantôme, traîneau, œuf, et le chien du sort toby) sont des **sprites en pixel art** dans
+`assets/img/sprites/`, générés avec SpriteCook. `image-rendering: pixelated` les agrandit sans les flouter (chaque pixel reste un carré net) ;
+leurs largeurs sont des multiples de la taille d'origine (× 1, × 1,5 ou × 2) pour que les pixels restent réguliers.
+Un seul sprite d'œuf (rose) sert pour toutes les couleurs : `interface.js` lui applique `filter: hue-rotate(…)` (rotation de la teinte).
+Les identifiants SpriteCook, pour régénérer ou retoucher un sprite :
+
+| Fichier | Asset SpriteCook |
+|---|---|
+| `fantome.png` (64 × 71) | `509d3877-05cc-4723-9346-8a84dd8ca1a2` (le haut de la tête, coupé à la génération, a été redessiné à la main) |
+| `traineau.png` (128 × 48) | `ea520bb9-7b2c-46e7-bcc3-e3feb353f849` |
+| `chien.png` (64 × 48) | `810683d9-2d3f-4496-9041-1a020210271d` (pelage recoloré en blanc ensuite, à la main) |
+| `citrouille.png` (64 × 56) | `30407611-3c3a-4cd8-b7ba-26a171301710` |
+| `bougie.png` (24 × 64) | `8d04f3eb-8b43-49ed-a3dd-6e283f3d5ef3` |
+| `oeuf.png` (32 × 40) | `3a51b2c6-7f19-4dcf-b072-c0ae0abe97e9` |
 
 ### Les thèmes de couleur
 

@@ -1336,7 +1336,7 @@ html.plante main, html.plante .entete { translate: var(--plante-x, 0) 0; filter:
 .plante-reste { position: fixed; right: 18px; bottom: 14px; z-index: 2600; font-size: 28px; color: #fff; opacity: 0.6; pointer-events: none; animation: grimoire-fondu 1.8s ease reverse forwards; }
 
 /* « toby » */
-.toby { position: fixed; left: 0; top: 0; z-index: 2600; font-size: 48px; line-height: 1; pointer-events: none; filter: grayscale(1) brightness(1.7) drop-shadow(0 3px 2px rgba(0, 0, 0, 0.6)); }
+.toby { position: fixed; left: 0; top: 0; z-index: 2600; width: 64px; pointer-events: none; image-rendering: pixelated; filter: drop-shadow(0 3px 2px rgba(0, 0, 0, 0.6)); }
 .toby-wouf { position: fixed; z-index: 2601; translate: -50% 0; font: 26px "VT323", monospace; color: #fff; text-shadow: 0 2px 0 #000; pointer-events: none; animation: banniere 0.9s ease forwards; }
 
 /* « spamton » : publicités */
@@ -1451,45 +1451,45 @@ html.noel .decor-neige, html.halloween .decor-citrouilles, html.halloween .decor
 }
 @keyframes neige-fond { to { background-position: 80px 300px; } }
 html.clair .decor-neige { --flocon: rgba(120, 150, 200, 0.6); }
-/* citrouilles posées en bas de l'écran, visages qui vacillent comme une bougie */
-.decor-citrouilles svg { position: absolute; bottom: -6px; width: 110px; filter: drop-shadow(0 0 18px rgba(255, 120, 20, 0.35)); }
-.decor-citrouilles svg:nth-child(1) { left: 2vw; }
-.decor-citrouilles svg:nth-child(2) { left: calc(2vw + 85px); width: 70px; }
-.decor-citrouilles svg:nth-child(3) { right: 2vw; width: 95px; }
-.decor-citrouilles .visage { fill: #ffd23f; animation: bougie 2.6s steps(6) infinite; }
-@keyframes bougie { 0%, 100% { opacity: 1; } 30% { opacity: 0.75; } 55% { opacity: 0.95; } 80% { opacity: 0.6; } }
-/* bougies entre les citrouilles : la flamme se tord et vacille (échelle et inclinaison) */
-.decor-citrouilles .bougie { bottom: 0; width: 22px; filter: drop-shadow(0 0 10px rgba(255, 170, 40, 0.7)); }
-.decor-citrouilles .bougie:nth-child(4) { left: calc(2vw + 165px); }
-.decor-citrouilles .bougie:nth-child(5) { right: calc(2vw + 105px); width: 26px; }
-.decor-citrouilles .bougie:nth-child(6) { right: calc(2vw + 138px); width: 18px; }
-.bougie .flamme { transform-origin: 15px 28px; animation: flamme 0.5s ease-in-out infinite alternate; }
-.bougie:nth-child(5) .flamme { animation-duration: 0.37s; }
-.bougie:nth-child(6) .flamme { animation-duration: 0.61s; }
-@keyframes flamme { 0% { transform: scale(1, 1); } 35% { transform: scale(0.9, 1.1) skewX(3deg); } 70% { transform: scale(1.06, 0.94) skewX(-3deg); } 100% { transform: scale(0.96, 1.05); } }
+/* les sprites en pixel art : agrandis sans flou (pixels nets) */
+.decor-saison img, .pere-noel img, .oeuf img { display: block; image-rendering: pixelated; }
+/* citrouilles et bougies posées en bas de l'écran : leur lueur vacille par à-coups (steps) */
+.decor-citrouilles img { position: absolute; bottom: 0; animation: lueur 2.6s steps(6) infinite; }
+.decor-citrouilles .citrouille:nth-child(1) { left: 2vw; width: 128px; }
+.decor-citrouilles .citrouille:nth-child(2) { left: calc(2vw + 112px); width: 64px; }
+.decor-citrouilles .citrouille:nth-child(3) { right: 2vw; width: 96px; }
+.decor-citrouilles .bougie { width: 24px; animation-duration: 0.9s; }
+.decor-citrouilles .bougie:nth-child(4) { left: calc(2vw + 190px); }
+.decor-citrouilles .bougie:nth-child(5) { right: calc(2vw + 105px); width: 36px; animation-duration: 0.7s; }
+.decor-citrouilles .bougie:nth-child(6) { right: calc(2vw + 148px); animation-duration: 1.1s; }
+@keyframes lueur { 0%, 100% { filter: drop-shadow(0 0 16px rgba(255, 140, 30, 0.6)); } 30% { filter: drop-shadow(0 0 9px rgba(255, 140, 30, 0.35)); } 55% { filter: drop-shadow(0 0 14px rgba(255, 140, 30, 0.55)); } 80% { filter: drop-shadow(0 0 6px rgba(255, 140, 30, 0.25)); } }
 /* fantômes : déplacés par interface.js (transform), seulement l'apparence ici */
-.fantome { position: absolute; left: 0; top: 0; width: 56px; will-change: transform; filter: drop-shadow(0 0 12px rgba(200, 220, 255, 0.6)); }
-.fantome svg { display: block; width: 100%; }
+.fantome { position: absolute; left: 0; top: 0; width: 64px; will-change: transform; filter: drop-shadow(0 0 12px rgba(200, 220, 255, 0.6)); }
+.fantome img { width: 100%; }
 html.clair .fantome { filter: drop-shadow(0 2px 6px rgba(40, 50, 90, 0.4)); }
 /* le traîneau du père Noël traverse le ciel de droite à gauche, derrière le contenu */
-.pere-noel { position: fixed; left: 100%; z-index: -1; width: 280px; pointer-events: none; animation: traineau 16s linear forwards; }
-.pere-noel svg { display: block; width: 100%; animation: hoche 0.9s ease-in-out infinite alternate; }
+.pere-noel { position: fixed; left: 100%; z-index: -1; width: 256px; pointer-events: none; animation: traineau 16s linear forwards; }
+.pere-noel img { width: 100%; animation: hoche 0.9s ease-in-out infinite alternate; }
 @keyframes traineau { to { transform: translateX(calc(-100vw - 320px)) translateY(-60px); } }
 @keyframes hoche { to { transform: translateY(-7px) rotate(-2deg); } }
-@media (max-width: 700px) { .fantome { width: 40px; } .decor-citrouilles .bougie:nth-child(4) { left: calc(2vw + 108px); } .decor-citrouilles .bougie:nth-child(5) { right: calc(2vw + 68px); } .decor-citrouilles .bougie:nth-child(6) { display: none; } }
-@media (max-width: 700px) { .pere-noel { width: 190px; } .decor-citrouilles svg { width: 72px; } .decor-citrouilles svg:nth-child(2) { left: calc(2vw + 56px); width: 48px; } .decor-citrouilles svg:nth-child(3) { width: 62px; } }
+@media (max-width: 700px) {
+  .fantome { width: 48px; } .pere-noel { width: 192px; }
+  .decor-citrouilles .citrouille:nth-child(1), .decor-citrouilles .citrouille:nth-child(3) { width: 64px; }
+  .decor-citrouilles .citrouille:nth-child(2) { left: calc(2vw + 58px); width: 48px; }
+  .decor-citrouilles .bougie:nth-child(4) { left: calc(2vw + 112px); } .decor-citrouilles .bougie:nth-child(5) { right: calc(2vw + 70px); width: 24px; } .decor-citrouilles .bougie:nth-child(6) { display: none; }
+}
 html.anim-legeres .decor-neige { animation: none; }
-@media (prefers-reduced-motion: reduce) { .decor-neige, .decor-citrouilles .visage, .bougie .flamme { animation: none; } .decor-fantomes { display: none !important; } }
+@media (prefers-reduced-motion: reduce) { .decor-neige, .decor-citrouilles img { animation: none; } .decor-fantomes { display: none !important; } }
 
 /* ---------------------------------------------------------------- thème Pâques : couleurs pastel et œufs cachés */
 html.paques { --cyan: #ffb3d9; --azur: #ffc6e3; --bleu: #6fcf97; --violet: #b69cff; --violet-clair: #ffe38a; --bord: rgba(255, 179, 217, 0.38); --texte: #fff4fa; --texte-doux: #cdb3c4; }
 html.paques body { background: radial-gradient(1200px 700px at 80% -10%, rgba(255, 150, 200, 0.18), transparent 60%), radial-gradient(900px 600px at -10% 40%, rgba(110, 210, 150, 0.18), transparent 60%), linear-gradient(180deg, #0d0a12 0%, #120f1a 100%); background-attachment: fixed; }
 /* les œufs sont dans la page (créés par interface.js) mais n'apparaissent qu'avec le thème Pâques */
-.oeuf { display: none; position: absolute; z-index: 5; width: 30px; height: 39px; padding: 0; border: 0; background: none; cursor: pointer; transform: rotate(var(--penche)); filter: drop-shadow(0 3px 4px rgba(0, 0, 0, 0.35)); transition: transform 0.2s; }
+.oeuf { display: none; position: absolute; z-index: 5; width: 32px; height: 40px; padding: 0; border: 0; background: none; cursor: pointer; transform: rotate(var(--penche)); filter: drop-shadow(0 3px 4px rgba(0, 0, 0, 0.35)); transition: transform 0.2s; }
 html.paques .oeuf { display: block; }
 .oeuf:hover { transform: rotate(0deg) scale(1.15); }
 .oeuf:focus-visible { outline: 2px solid var(--cyan); outline-offset: 3px; border-radius: 50%; }
-.oeuf svg { display: block; width: 100%; height: 100%; }
+.oeuf img { width: 100%; height: 100%; }
 .oeuf.ouvert { pointer-events: none; animation: oeuf-ouvert 0.5s ease-in forwards; }
 @keyframes oeuf-ouvert { 30% { transform: scale(1.4) rotate(-10deg); } 100% { transform: scale(0) rotate(30deg); opacity: 0; } }
 .oeuf-bulle { position: fixed; z-index: 1500; max-width: 320px; padding: 12px 16px; font-size: 15px; line-height: 1.45; color: var(--texte); background: var(--panneau-plein); border: 1px solid var(--cyan); border-radius: 12px; box-shadow: 0 12px 30px rgba(0, 0, 0, 0.4); animation: bulle-arrive 0.25s ease-out; }

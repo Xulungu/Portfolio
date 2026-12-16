@@ -26,6 +26,7 @@ assets/
   js/interface.js      Apparitions, notifications, compteurs, menu, transitions, visionneuse
   js/contact.js        Envoi du formulaire (Formspree)
   img/<projet>/        Images de chaque projet
+  img/sprites/         Sprites en pixel art du décor (citrouille, fantôme, traîneau…) et du chien de toby
 outils/build.php       Génère la version statique dans docs/
 docs/                  Version statique (HTML) publiée par Netlify
 ```
@@ -85,9 +86,9 @@ Taper au clavier, n'importe où sur le site (hors formulaire).
 | `arise` | tout le site passe au violet (retaper pour revenir au bleu) |
 | `ignis` | explosions de flammes en chaîne |
 | `glacies` | l'écran gèle, se fissure puis vole en éclats |
-| `fulgur` | le curseur se charge, la foudre frappe, puis une décharge traverse la page |
+| `fulgur` | l'orage : le curseur se charge, la foudre frappe toute la page de plus en plus vite, puis une décharge balaie l'écran |
 | `zephyr` | une tornade aspire l'interface, la fait tourner puis la remet en place |
-| `terra` | le sol se fissure, des rochers flottent autour du curseur |
+| `terra` | le séisme : des rochers tournent autour du curseur, des piliers de roche jaillissent, un bloc géant s'écrase |
 | `umbra` | une ombre du curseur le suit avec quelques secondes de retard |
 | `overdrive` | mode cybernétique : scanlines, glitchs, pluie de caractères, terminal |
 | `void` | une faille aspire l'interface, qui revient dans une dimension alternative (retaper pour revenir) |
