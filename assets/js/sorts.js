@@ -94,7 +94,35 @@
     if (liste.includes(id)) return;
     liste.push(id);
     try { sessionStorage.setItem("grimoire", JSON.stringify(liste)); } catch (e) { /* stockage indisponible */ }
+    boutonBravo();
     setTimeout(() => notifier(`Nouveau sort inscrit dans le grimoire${tous === DEMONS ? " maudit" : ""} : ${sort.nom} (${liste.filter((i) => tous.some((s) => s.id === i)).length}/${tous.length}).`, "ombre"), 1200);
+  }
+
+  // ------------------------------------------------------------------ grimoire complet : bouton en haut de l'accueil
+  // Tous les sorts d'un grimoire (normal ou maudit) découverts : un bouton apparaît au-dessus de l'accueil.
+  // Chaque clic lâche, à un endroit au hasard de l'écran, un chat qui applaudit (vidéo de hakimdoski10 sur Instagram, fond retiré).
+  function boutonBravo() {
+    const accueil = document.querySelector("main .eveil");
+    const connus = lireDecouverts();
+    if (!accueil || document.querySelector(".bravo") || ![SORTS, DEMONS].some((l) => l.every((s) => connus.includes(s.id)))) return;
+    const b = document.createElement("button");
+    b.type = "button";
+    b.className = "bravo";
+    b.textContent = "🎉 Félicitations !";
+    b.addEventListener("click", lacherChat);
+    accueil.before(b);
+  }
+  function lacherChat() {
+    const chat = document.createElement("figure");
+    chat.className = "bravo-chat";
+    chat.innerHTML = `<img src="assets/img/chat-felicitations.webp" alt="Un chat noir qui applaudit"><figcaption>vidéo : IG hakimdoski10</figcaption>`;
+    const taille = Math.min(260, window.innerWidth * 0.6);
+    chat.style.width = `${taille}px`;
+    chat.style.left = `${Math.random() * (window.innerWidth - taille)}px`;
+    chat.style.top = `${Math.random() * (window.innerHeight - taille - 20)}px`;
+    chat.addEventListener("click", () => chat.remove());
+    document.body.append(chat);
+    setTimeout(() => chat.remove(), 8000);
   }
 
   // ------------------------------------------------------------------ outils communs
@@ -144,7 +172,7 @@
   // On découpe la page en blocs : un bloc assez petit est pris en entier (une carte, un titre,
   // un paragraphe, l'en-tête…), un bloc trop grand est découpé en ses enfants. Ainsi, tout ce qui
   // est à l'écran est emporté par les animations.
-  const EXCLUS = "script, style, noscript, canvas, .sort-canvas, .grimoire, .grimoire-fond, .notifications, .rpg-dialogue, .spam, .page-transition, .visionneuse, .voile-theme, .overdrive-scan, .overdrive-hud, .banniere-demon, .show-bandeau, .toby, .latice-fin, .consentement-bandeau, .consentement-panneau, .consentement-fond, .parametres-panneau, .decor-saison, .pere-noel, .oeuf, .oeuf-bulle";
+  const EXCLUS = "script, style, noscript, canvas, .sort-canvas, .grimoire, .grimoire-fond, .notifications, .rpg-dialogue, .spam, .page-transition, .visionneuse, .voile-theme, .overdrive-scan, .overdrive-hud, .banniere-demon, .show-bandeau, .toby, .latice-fin, .consentement-bandeau, .consentement-panneau, .consentement-fond, .parametres-panneau, .decor-saison, .pere-noel, .oeuf, .oeuf-bulle, .bravo-chat";
   /** Découpe la page en éléments à animer. Par défaut toute la page, même ce qui est hors de l'écran ;
       ecran = true : seulement ce qui est affiché (pour les effets dessinés par-dessus l'écran). */
   function elementsVisibles(max = 400, ecran = false) {
@@ -1438,7 +1466,6 @@
               <h2></h2>
               <div class="grimoire-jauge"><span style="width:${(n / total) * 100}%"></span></div>
               <p class="grimoire-compte">${n} / ${total}${n === total ? " — grimoire complet !" : ""}</p>
-              ${n === total ? '<button type="button" class="grimoire-bravo">🎉 Félicitations !</button>' : ""}
             </header>
           </div>
           <button type="button" class="grimoire-tourner precedent" aria-label="Page précédente">‹</button>
@@ -1462,18 +1489,7 @@
     livre._liste = liste;
     livre.querySelector(".grimoire-tourner.precedent").addEventListener("click", () => tournerPage(livre, -1));
     livre.querySelector(".grimoire-tourner.suivant").addEventListener("click", () => tournerPage(livre, 1));
-    livre.addEventListener("click", (e) => { if (e.target.closest(".grimoire-bravo")) feliciter(livre); });
     return { fond, livre };
-  }
-  /** Grimoire complet : un chat qui applaudit (vidéo de hakimdoski10 sur Instagram, fond retiré) par-dessus le livre. Un clic le ferme. */
-  function feliciter(livre) {
-    if (livre.querySelector(".grimoire-chat")) return;
-    const chat = document.createElement("figure");
-    chat.className = "grimoire-chat";
-    chat.innerHTML = `<img src="assets/img/chat-felicitations.webp" alt="Un chat noir qui applaudit"><figcaption>Félicitations !<small>vidéo : IG hakimdoski10</small></figcaption>`;
-    chat.addEventListener("click", () => chat.remove());
-    livre.append(chat);
-    if (window.Magie && !reduit) window.Magie.explosion(window.innerWidth / 2, window.innerHeight / 2, 60, ["or", "blanc", "etincelle"], 9);
   }
   function remplirTextes(livre, maudit, n, total) {
     livre.querySelector(".grimoire-sur").textContent = maudit ? "Grimoire maudit" : "Grimoire à quatre feuilles";
@@ -1883,6 +1899,7 @@
   function enregistrerDemons(actions) { Object.assign(ACTIONS_DEMONS, actions); }
   function enregistrerAilleurs(actions) { Object.assign(ACTIONS_AILLEURS, actions); }
 
+  boutonBravo();
   window.Sorts = {
     lancer: lancerSort, konami, enregistrerMode, basculerMode, toutRetablir, decouvrir, ouvrirGrimoire, diabolus, enregistrerDemons, enregistrerAilleurs, estMaudit,
     liste: SORTS, demons: DEMONS,

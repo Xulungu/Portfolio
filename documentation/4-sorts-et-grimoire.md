@@ -261,11 +261,12 @@ Sur petit écran ou avec `prefers-reduced-motion`, on garde une ouverture CSS si
 
 ### Grimoire complet : le bouton « Félicitations ! »
 
-Quand tous les sorts du grimoire affiché sont découverts (22 / 22, ou 20 / 20 pour le grimoire maudit), l'en-tête montre un bouton
-`.grimoire-bravo`. Le clic est écouté sur le livre entier (`livre.addEventListener("click", …)` puis `closest(".grimoire-bravo")`),
-car `paginer()` déplace l'en-tête d'une page à l'autre. `feliciter(livre)` ajoute par-dessus le livre un `<figure class="grimoire-chat">` :
-un chat noir qui applaudit (`assets/img/chat-felicitations.webp`, vidéo de hakimdoski10 sur Instagram, fond retiré, crédit affiché),
-sur un halo doré, avec une gerbe d'étincelles. Un clic le ferme ; fermer le grimoire l'emporte aussi, puisqu'il est dans le livre.
+Quand tous les sorts d'un grimoire sont découverts (les 22 du grimoire normal, ou les 20 du grimoire maudit), `boutonBravo()` ajoute
+un bouton `.bravo` tout en haut de l'accueil, juste avant `.eveil` (il n'existe que sur l'accueil, donc rien ailleurs).
+Il est appelé au chargement de la page et à chaque sort découvert (`decouvrir()`) : le bouton apparaît dès le dernier sort lancé.
+Chaque clic (`lacherChat()`) pose à un endroit au hasard de l'écran un chat noir qui applaudit (`assets/img/chat-felicitations.webp`,
+vidéo de hakimdoski10 sur Instagram, fond retiré, crédit affiché dessous). La position est tirée pour que l'image reste entière à l'écran ;
+le chat disparaît au clic ou après 8 s. `.bravo-chat` est dans `EXCLUS`, pour que les sorts ne l'emportent pas avec la page.
 
 ### `diabolus` : le grimoire devient maudit
 
