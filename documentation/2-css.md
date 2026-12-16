@@ -145,14 +145,20 @@ Le fond de particules (`#mana`), le voile et le décor des thèmes de saison son
 Mais `<html>` a lui-même un fond : dans ce cas, le fond dégradé du `body` est peint **par-dessus** tout ce qui est en `z-index: -1`, qui devient invisible.
 `isolation: isolate` fait du `body` un calque à part : ses enfants en `-1` sont alors peints juste au-dessus de son fond, et toujours sous le contenu.
 
-### Les thèmes de saison (Noël, Halloween)
+### Les thèmes de saison (Noël, Halloween, Pâques)
 
 `html.noel` et `html.halloween` changent les variables et le fond, comme les autres thèmes. En plus, `interface.js` crée un décor
 (`.decor-saison`) avec deux calques, affichés seulement avec la bonne classe :
 
 - `.decor-neige` : des flocons dessinés avec six `radial-gradient` (un petit rond blanc chacun) dans une tuile de 300 × 300 px répétée ;
   l'animation `neige-fond` décale la tuile vers le bas (`background-position`), donc toute la neige descend.
-- `.decor-citrouilles` : trois citrouilles en SVG posées en bas de l'écran ; leur visage (`.visage`) vacille avec `steps(6)` comme une bougie.
+- `.decor-citrouilles` : trois citrouilles et trois bougies en SVG posées en bas de l'écran, **devant** le contenu (`z-index: 880`) ;
+  `pointer-events: none` laisse passer les clics vers ce qu'il y a dessous. Le visage des citrouilles (`.visage`) vacille avec `steps(6)`.
+  La flamme des bougies (`.flamme`) se tord avec `scale` et `skewX` autour de sa base (`transform-origin: 15px 28px`, en coordonnées du SVG) ;
+  chaque bougie a une durée différente pour qu'elles ne bougent pas en même temps.
+- `.decor-fantomes` : la boîte des fantômes, devant le contenu elle aussi. Leur position est calculée en JavaScript.
+- `.oeuf` (Pâques) : les œufs sont dans la page tout le temps, mais `display: none` sauf avec `html.paques`. Un œuf ouvert joue `oeuf-ouvert`
+  (il grossit, tourne et disparaît) ; `.oeuf-bulle` est la bulle d'info.
 - `.pere-noel` : le traîneau traverse l'écran de droite à gauche (`traineau`, 16 s) pendant que le SVG monte et descend (`hoche`).
 
 ### Les thèmes de couleur

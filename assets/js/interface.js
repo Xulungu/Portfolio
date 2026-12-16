@@ -359,7 +359,7 @@
   //   Les autres sorts et le grimoire (« spellbook ») sont dans assets/js/sorts.js
   (function () {
     const racine = document.documentElement;
-    const THEMES = ["monarque", "neant", "enfer", "emeraude", "rose", "ambre", "noel", "halloween"];
+    const THEMES = ["monarque", "neant", "enfer", "emeraude", "rose", "ambre", "noel", "halloween", "paques"];
     const THEMES_SORTS = ["monarque", "neant", "enfer"]; // ceux qui viennent d'un sort (arise, void, sanguis)
     let saisie = "";
     let konami = [];
@@ -383,6 +383,7 @@
       memoire.ecrire("theme", actif ? nom : "aucun");
       if (window.Magie) window.Magie.theme(actif ? nom : null);
       setTimeout(() => racine.classList.remove("theme-transition"), 1400);
+      animerFantomes(); // ne fait rien si ce n'est pas Halloween
       return actif;
     }
 
@@ -394,8 +395,10 @@
       return true;
     }
 
-    // Thèmes de saison : décor fixe derrière le contenu (neige pour Noël, citrouilles pour Halloween),
-    // affiché seulement quand la classe du thème est sur <html> (voir style.css), et un traîneau qui passe de temps en temps.
+    // Thèmes de saison : un décor affiché seulement quand la classe du thème est sur <html> (voir style.css).
+    //   Noël : neige derrière le contenu, et un traîneau qui passe de temps en temps.
+    //   Halloween : citrouilles et bougies devant le contenu (sans bloquer les clics), fantômes qui errent sur la page.
+    //   Pâques : des œufs cachés dans la page ; un clic en ouvre un et donne une info.
     // En décembre et en octobre, le thème de saison se met tout seul (script en tête de page, haut.php).
     const CITROUILLE = `<svg viewBox="0 0 100 90" aria-hidden="true"><ellipse cx="30" cy="56" rx="22" ry="30" fill="#d9650a"/><ellipse cx="70" cy="56" rx="22" ry="30" fill="#d9650a"/><ellipse cx="50" cy="56" rx="25" ry="32" fill="#ff8c1a"/><path d="M47 25 Q45 12 54 5 L58 9 Q52 14 53 25 Z" fill="#4f6f25"/><g class="visage"><path d="M29 47 L41 47 L35 37 Z M59 47 L71 47 L65 37 Z M46 57 L54 57 L50 50 Z M27 64 L35 70 L42 64 L50 71 L58 64 L65 70 L73 64 Q50 84 27 64 Z"/></g></svg>`;
     const TRAINEAU = `<svg viewBox="0 0 280 80" aria-hidden="true">
@@ -417,8 +420,133 @@
     const decor = document.createElement("div");
     decor.className = "decor-saison";
     decor.setAttribute("aria-hidden", "true");
-    decor.innerHTML = `<div class="decor-neige"></div><div class="decor-citrouilles">${CITROUILLE.repeat(3)}</div>`;
+    const BOUGIE = `<svg class="bougie" viewBox="0 0 30 80" aria-hidden="true"><rect x="8" y="32" width="14" height="48" rx="2" fill="#efe2c4"/><path d="M8 36 Q8 32 12 32 L18 32 Q22 32 22 36 L22 44 Q20 48 19 43 Q18 40 17 46 Q16 50 14 44 Q12 40 11 45 Q9 48 8 44 Z" fill="#fff6e0"/><path d="M15 32 L15 26" stroke="#3a2a1a" stroke-width="1.5"/><g class="flamme"><path d="M15 6 C21 15 21 22 15 28 C9 22 9 15 15 6 Z" fill="#ff9d1f"/><path d="M15 14 C18 19 18 23 15 26 C12 23 12 19 15 14 Z" fill="#fff3b0"/></g></svg>`;
+    const FANTOME = `<svg viewBox="0 0 60 66" aria-hidden="true"><path d="M8 34 Q8 4 30 4 Q52 4 52 34 L52 60 L45 54 L38 61 L30 54 L22 61 L15 54 L8 60 Z" fill="#f4f7ff"/><ellipse cx="22" cy="28" rx="4" ry="6" fill="#1b1b2e"/><ellipse cx="38" cy="28" rx="4" ry="6" fill="#1b1b2e"/><ellipse cx="30" cy="42" rx="4" ry="5" fill="#1b1b2e"/></svg>`;
+    decor.innerHTML = `<div class="decor-neige"></div><div class="decor-citrouilles">${CITROUILLE.repeat(3)}${BOUGIE.repeat(3)}</div><div class="decor-fantomes"></div>`;
     document.body.append(decor);
+
+    // Les fantômes errent : chacun file vers un point au hasard de l'écran, puis en choisit un autre.
+    // Ils flottent (sinus) et s'estompent par moments ; ils regardent dans le sens où ils vont.
+    const zoneFantomes = decor.querySelector(".decor-fantomes");
+    const fantomes = [];
+    let fantomesActifs = false;
+    function animerFantomes() {
+      if (fantomesActifs || reduit || !racine.classList.contains("halloween")) return;
+      fantomesActifs = true;
+      if (!fantomes.length) {
+        for (let i = 0; i < (racine.classList.contains("anim-legeres") ? 2 : 4); i++) {
+          const el = document.createElement("div");
+          el.className = "fantome";
+          el.innerHTML = FANTOME;
+          zoneFantomes.append(el);
+          fantomes.push({ el, x: Math.random() * innerWidth, y: Math.random() * innerHeight, cx: Math.random() * innerWidth, cy: Math.random() * innerHeight, v: 40 + Math.random() * 50, ph: Math.random() * 6, sens: 1 });
+        }
+      }
+      let avant = performance.now();
+      const image = (maintenant) => {
+        if (!racine.classList.contains("halloween")) { fantomesActifs = false; return; } // le thème a changé : on s'arrête
+        const dt = Math.min(0.05, (maintenant - avant) / 1000);
+        avant = maintenant;
+        for (const f of fantomes) {
+          const dx = f.cx - f.x, dy = f.cy - f.y, d = Math.hypot(dx, dy);
+          if (d < 20) { f.cx = Math.random() * (innerWidth - 60); f.cy = 60 + Math.random() * (innerHeight - 140); }
+          else { f.x += (dx / d) * f.v * dt; f.y += (dy / d) * f.v * dt; if (Math.abs(dx) > 5) f.sens = dx > 0 ? -1 : 1; }
+          const flotte = Math.sin(maintenant / 600 + f.ph) * 10;
+          f.el.style.transform = `translate(${f.x.toFixed(1)}px, ${(f.y + flotte).toFixed(1)}px) scaleX(${f.sens})`;
+          f.el.style.opacity = (0.5 + 0.35 * Math.sin(maintenant / 1400 + f.ph)).toFixed(2);
+        }
+        requestAnimationFrame(image);
+      };
+      requestAnimationFrame(image);
+    }
+    animerFantomes();
+
+    // Œufs de Pâques : placés une fois pour toutes dans la page (cachés par le CSS sans le thème Pâques).
+    // Chaque œuf ouvert donne un fun fact (informatique, jeux vidéo, Pâques…).
+    const FUN_FACTS = [
+      "Le premier « bug » informatique était un vrai insecte : un papillon de nuit coincé dans un relais du Harvard Mark II, en 1947.",
+      "Le langage Python doit son nom aux Monty Python, pas au serpent.",
+      "JavaScript a été créé en seulement 10 jours, en 1995, par Brendan Eich.",
+      "Le tout premier site web, créé au CERN par Tim Berners-Lee, est toujours consultable à l'adresse info.cern.ch.",
+      "En France, ce sont les cloches qui rapportent les œufs de Rome ; en Allemagne et aux États-Unis, c'est un lapin.",
+      "PHP voulait d'abord dire « Personal Home Page » : c'était un petit outil pour la page perso de son créateur, Rasmus Lerdorf.",
+      "Pong, l'un des premiers jeux vidéo à succès, est sorti en 1972.",
+      "Unity a été présenté en 2005… et ne marchait alors que sur Mac.",
+      "La coquille d'un œuf de poule est percée de milliers de pores, jusqu'à 17 000, par lesquels le poussin respire.",
+      "Le @ s'appelle « arobase » en français, mais « chiocciola » (escargot) en italien.",
+      "Le premier e-mail a été envoyé en 1971 par Ray Tomlinson, qui a choisi le @ pour séparer le nom et la machine.",
+      "Java devait s'appeler Oak (« chêne »), comme l'arbre devant le bureau de son créateur.",
+      "Minecraft est le jeu vidéo le plus vendu de l'histoire, avec plus de 300 millions d'exemplaires.",
+      "L'ENIAC, l'un des premiers ordinateurs électroniques (1945), pesait environ 27 tonnes.",
+      "Le mot « robot » vient du tchèque robota (« travail forcé ») et d'une pièce de théâtre de Karel Čapek, en 1920.",
+      "Ada Lovelace est considérée comme la première programmeuse : elle a écrit un algorithme pour une machine qui n'existait pas encore, en 1843.",
+      "Le mot « Pâques » vient, par le latin pascha, de l'hébreu Pessa'h, « passage ».",
+    ];
+    // chaque page commence à un endroit différent de la liste, pour ne pas montrer partout les mêmes
+    const debut = [...location.pathname].reduce((somme, c) => somme + c.charCodeAt(0), 0);
+    const hotes = [...document.querySelectorAll(".eveil, .portail, main section.bloc, .infos-donjon, .donjon-contenu .fenetre, .espace-prof, .pied")];
+    const nbOeufs = Math.min(8, hotes.length);
+    let trouves = [];
+    try { trouves = JSON.parse(sessionStorage.getItem("oeufs")) || []; } catch (e) { /* stockage indisponible */ }
+    const COULEURS = [["#ffb3d9", "#ff6fae"], ["#b8f2c9", "#4fc77a"], ["#c9b8ff", "#8a66ff"], ["#ffe38a", "#ffb31f"], ["#a8e3ff", "#3db4f2"]];
+    const PLACES = [{ right: "5%", bottom: "8px" }, { left: "4%", bottom: "6px" }, { right: "14%", top: "8px" }, { left: "46%", bottom: "4px" }];
+    const oeufs = [];
+    for (let i = 0; i < nbOeufs; i++) {
+      const hote = hotes[Math.floor((i * hotes.length) / nbOeufs)]; // répartis du haut au bas de la page
+      const cle = location.pathname + "#" + i;
+      if (trouves.includes(cle)) continue;
+      const [clair, fonce] = COULEURS[i % COULEURS.length];
+      // trois motifs : rayures, zigzag, pois (clipPath : le motif ne dépasse pas de l'œuf)
+      const motif = [
+        `<rect x="0" y="18" width="40" height="6" fill="${fonce}"/><rect x="0" y="32" width="40" height="6" fill="${fonce}"/>`,
+        `<path d="M0 26 L6 20 L12 26 L18 20 L24 26 L30 20 L36 26 L42 20" stroke="${fonce}" stroke-width="4" fill="none"/>`,
+        `<circle cx="12" cy="18" r="3.5" fill="${fonce}"/><circle cx="27" cy="24" r="3.5" fill="${fonce}"/><circle cx="15" cy="36" r="3.5" fill="${fonce}"/><circle cx="29" cy="40" r="3" fill="${fonce}"/>`,
+      ][i % 3];
+      const b = document.createElement("button");
+      b.type = "button";
+      b.className = "oeuf";
+      b.setAttribute("aria-label", "Œuf de Pâques caché");
+      b.innerHTML = `<svg viewBox="0 0 40 52" aria-hidden="true"><clipPath id="oeuf-${i}"><path d="M20 2 C31 2 38 20 38 31 C38 43 30 50 20 50 C10 50 2 43 2 31 C2 20 9 2 20 2 Z"/></clipPath><path d="M20 2 C31 2 38 20 38 31 C38 43 30 50 20 50 C10 50 2 43 2 31 C2 20 9 2 20 2 Z" fill="${clair}"/><g clip-path="url(#oeuf-${i})">${motif}</g><ellipse cx="13" cy="16" rx="4" ry="7" fill="#fff" opacity="0.5"/></svg>`;
+      Object.assign(b.style, PLACES[i % PLACES.length]);
+      b.style.setProperty("--penche", `${(i % 2 ? 1 : -1) * (8 + (i * 7) % 14)}deg`); // un peu penché, comme posé là
+      if (getComputedStyle(hote).position === "static") hote.style.position = "relative";
+      hote.append(b);
+      oeufs.push(b);
+      b.addEventListener("click", (e) => {
+        e.preventDefault();
+        e.stopPropagation(); // l'œuf peut être dans une carte qui est un lien
+        trouves.push(cle);
+        memoire.ecrire("oeufs", JSON.stringify(trouves));
+        const n = trouves.filter((k) => k.startsWith(location.pathname + "#")).length;
+        const fin = n >= nbOeufs ? " Tu as trouvé tous les œufs de cette page, joyeuses Pâques !" : "";
+        bulleOeuf(b, `Œuf trouvé ! (${n} / ${nbOeufs}) Le savais-tu ?`, FUN_FACTS[(debut + i) % FUN_FACTS.length] + fin);
+        b.classList.add("ouvert");
+        b.addEventListener("animationend", () => b.remove(), { once: true });
+      });
+    }
+    /** Petite bulle au-dessus de l'œuf ouvert ; elle part seule après 9 s, ou au prochain clic. */
+    function bulleOeuf(oeuf, titre, texte) {
+      document.querySelectorAll(".oeuf-bulle").forEach((x) => x.remove());
+      const r = oeuf.getBoundingClientRect();
+      const bulle = document.createElement("div");
+      bulle.className = "oeuf-bulle";
+      bulle.setAttribute("role", "status");
+      bulle.innerHTML = `<strong></strong><p></p>`;
+      bulle.querySelector("strong").textContent = titre;
+      bulle.querySelector("p").textContent = texte;
+      document.body.append(bulle);
+      const l = Math.min(innerWidth - bulle.offsetWidth - 10, Math.max(10, r.left + r.width / 2 - bulle.offsetWidth / 2));
+      const h = r.top - bulle.offsetHeight - 12;
+      bulle.style.left = l + "px";
+      bulle.style.top = (h > 10 ? h : r.bottom + 12) + "px"; // au-dessus, ou en dessous s'il n'y a pas la place
+      const fermer = () => bulle.remove();
+      setTimeout(fermer, 9000);
+      setTimeout(() => document.addEventListener("click", fermer, { once: true }), 0);
+      // on la ferme si la page défile vraiment (pas pour le petit défilement qui finit au moment du clic)
+      const y0 = scrollY;
+      const defile = () => { if (Math.abs(scrollY - y0) > 120) { fermer(); removeEventListener("scroll", defile); } };
+      addEventListener("scroll", defile, { passive: true });
+    }
     let prochainTraineau = performance.now() + 5000;
     setInterval(() => {
       if (reduit || document.hidden || !racine.classList.contains("noel") || performance.now() < prochainTraineau) return;
@@ -441,6 +569,7 @@
       { id: "ambre", nom: "Ambre", couleur: "#ffb43c" },
       { id: "noel", nom: "Noël", couleur: "#ff4d5e" },
       { id: "halloween", nom: "Halloween", couleur: "#ff8c1a" },
+      { id: "paques", nom: "Pâques", couleur: "#ffb3d9" },
       { id: "monarque", nom: "Monarque", couleur: "#a77bff", sort: "arise" },
       { id: "neant", nom: "Néant", couleur: "#c084fc", sort: "void" },
       { id: "enfer", nom: "Sang", couleur: "#ff2a3d", sort: "sanguis" },

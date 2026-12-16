@@ -153,8 +153,9 @@ Le site ne dépose aucun cookie. Le bandeau « Données et cookies » demande si
 ## Paramètres d'affichage
 
 Le bouton à droite de l'en-tête ouvre les paramètres : mode sombre ou clair, et thème de couleur
-(Mana, Émeraude, Rose, Ambre, Noël, Halloween, et les thèmes des sorts arise, void et sanguis, bloqués tant que le sort n'a pas été découvert).
+(Mana, Émeraude, Rose, Ambre, Noël, Halloween, Pâques, et les thèmes des sorts arise, void et sanguis, bloqués tant que le sort n'a pas été découvert).
 
 - **Noël** : neige en fond, et un traîneau du père Noël passe derrière le contenu de temps en temps.
-- **Halloween** : des citrouilles éclairées en bas de l'écran.
+- **Halloween** : des citrouilles et des bougies devant le contenu, en bas de l'écran, et des fantômes qui errent sur la page.
+- **Pâques** : des œufs sont cachés dans les pages ; un clic sur un œuf l'ouvre et affiche un fun fact (informatique, jeux vidéo, Pâques).
 - En **décembre**, le thème Noël se met tout seul, en **octobre** Halloween, tant que le visiteur n'a pas choisi un autre thème.

@@ -47,6 +47,7 @@
     ambre: { cyan: "ambre", bleu: "ambreFonce", blanc: "ambreClair", violet: "ambreFonce" },
     noel: { cyan: "blanc", bleu: "sang", blanc: "blanc", violet: "emeraude" },
     halloween: { cyan: "flamme", bleu: "violetFonce", blanc: "etincelle", violet: "violetFonce" },
+    paques: { cyan: "roseClair", bleu: "menthe", blanc: "ambreClair", violet: "rose" },
   };
   let teinte = null;
 

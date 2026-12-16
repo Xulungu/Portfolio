@@ -1436,7 +1436,9 @@ html.noel body { background: radial-gradient(1200px 700px at 80% -10%, rgba(200,
 html.halloween body { background: radial-gradient(1200px 700px at 80% -10%, rgba(255, 120, 20, 0.18), transparent 60%), radial-gradient(900px 600px at -10% 40%, rgba(110, 40, 200, 0.25), transparent 60%), linear-gradient(180deg, #0b0610 0%, #120818 100%); background-attachment: fixed; }
 /* le décor (créé par interface.js) est derrière le contenu : z-index -1, comme le fond de particules */
 .decor-saison > div { display: none; position: fixed; inset: 0; z-index: -1; pointer-events: none; }
-html.noel .decor-neige, html.halloween .decor-citrouilles { display: block; }
+html.noel .decor-neige, html.halloween .decor-citrouilles, html.halloween .decor-fantomes { display: block; }
+/* Halloween : citrouilles, bougies et fantômes passent DEVANT le contenu ; pointer-events: none laisse passer les clics */
+.decor-saison > .decor-citrouilles, .decor-saison > .decor-fantomes { z-index: 880; }
 /* neige de fond : des points dessinés avec des dégradés ronds, répétés en mosaïque, qui descendent */
 .decor-neige {
   --flocon: rgba(255, 255, 255, 0.8);
@@ -1456,14 +1458,44 @@ html.clair .decor-neige { --flocon: rgba(120, 150, 200, 0.6); }
 .decor-citrouilles svg:nth-child(3) { right: 2vw; width: 95px; }
 .decor-citrouilles .visage { fill: #ffd23f; animation: bougie 2.6s steps(6) infinite; }
 @keyframes bougie { 0%, 100% { opacity: 1; } 30% { opacity: 0.75; } 55% { opacity: 0.95; } 80% { opacity: 0.6; } }
+/* bougies entre les citrouilles : la flamme se tord et vacille (échelle et inclinaison) */
+.decor-citrouilles .bougie { bottom: 0; width: 22px; filter: drop-shadow(0 0 10px rgba(255, 170, 40, 0.7)); }
+.decor-citrouilles .bougie:nth-child(4) { left: calc(2vw + 165px); }
+.decor-citrouilles .bougie:nth-child(5) { right: calc(2vw + 105px); width: 26px; }
+.decor-citrouilles .bougie:nth-child(6) { right: calc(2vw + 138px); width: 18px; }
+.bougie .flamme { transform-origin: 15px 28px; animation: flamme 0.5s ease-in-out infinite alternate; }
+.bougie:nth-child(5) .flamme { animation-duration: 0.37s; }
+.bougie:nth-child(6) .flamme { animation-duration: 0.61s; }
+@keyframes flamme { 0% { transform: scale(1, 1); } 35% { transform: scale(0.9, 1.1) skewX(3deg); } 70% { transform: scale(1.06, 0.94) skewX(-3deg); } 100% { transform: scale(0.96, 1.05); } }
+/* fantômes : déplacés par interface.js (transform), seulement l'apparence ici */
+.fantome { position: absolute; left: 0; top: 0; width: 56px; will-change: transform; filter: drop-shadow(0 0 12px rgba(200, 220, 255, 0.6)); }
+.fantome svg { display: block; width: 100%; }
+html.clair .fantome { filter: drop-shadow(0 2px 6px rgba(40, 50, 90, 0.4)); }
 /* le traîneau du père Noël traverse le ciel de droite à gauche, derrière le contenu */
 .pere-noel { position: fixed; left: 100%; z-index: -1; width: 280px; pointer-events: none; animation: traineau 16s linear forwards; }
 .pere-noel svg { display: block; width: 100%; animation: hoche 0.9s ease-in-out infinite alternate; }
 @keyframes traineau { to { transform: translateX(calc(-100vw - 320px)) translateY(-60px); } }
 @keyframes hoche { to { transform: translateY(-7px) rotate(-2deg); } }
+@media (max-width: 700px) { .fantome { width: 40px; } .decor-citrouilles .bougie:nth-child(4) { left: calc(2vw + 108px); } .decor-citrouilles .bougie:nth-child(5) { right: calc(2vw + 68px); } .decor-citrouilles .bougie:nth-child(6) { display: none; } }
 @media (max-width: 700px) { .pere-noel { width: 190px; } .decor-citrouilles svg { width: 72px; } .decor-citrouilles svg:nth-child(2) { left: calc(2vw + 56px); width: 48px; } .decor-citrouilles svg:nth-child(3) { width: 62px; } }
 html.anim-legeres .decor-neige { animation: none; }
-@media (prefers-reduced-motion: reduce) { .decor-neige, .decor-citrouilles .visage { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .decor-neige, .decor-citrouilles .visage, .bougie .flamme { animation: none; } .decor-fantomes { display: none !important; } }
+
+/* ---------------------------------------------------------------- thème Pâques : couleurs pastel et œufs cachés */
+html.paques { --cyan: #ffb3d9; --azur: #ffc6e3; --bleu: #6fcf97; --violet: #b69cff; --violet-clair: #ffe38a; --bord: rgba(255, 179, 217, 0.38); --texte: #fff4fa; --texte-doux: #cdb3c4; }
+html.paques body { background: radial-gradient(1200px 700px at 80% -10%, rgba(255, 150, 200, 0.18), transparent 60%), radial-gradient(900px 600px at -10% 40%, rgba(110, 210, 150, 0.18), transparent 60%), linear-gradient(180deg, #0d0a12 0%, #120f1a 100%); background-attachment: fixed; }
+/* les œufs sont dans la page (créés par interface.js) mais n'apparaissent qu'avec le thème Pâques */
+.oeuf { display: none; position: absolute; z-index: 5; width: 30px; height: 39px; padding: 0; border: 0; background: none; cursor: pointer; transform: rotate(var(--penche)); filter: drop-shadow(0 3px 4px rgba(0, 0, 0, 0.35)); transition: transform 0.2s; }
+html.paques .oeuf { display: block; }
+.oeuf:hover { transform: rotate(0deg) scale(1.15); }
+.oeuf:focus-visible { outline: 2px solid var(--cyan); outline-offset: 3px; border-radius: 50%; }
+.oeuf svg { display: block; width: 100%; height: 100%; }
+.oeuf.ouvert { pointer-events: none; animation: oeuf-ouvert 0.5s ease-in forwards; }
+@keyframes oeuf-ouvert { 30% { transform: scale(1.4) rotate(-10deg); } 100% { transform: scale(0) rotate(30deg); opacity: 0; } }
+.oeuf-bulle { position: fixed; z-index: 1500; max-width: 320px; padding: 12px 16px; font-size: 15px; line-height: 1.45; color: var(--texte); background: var(--panneau-plein); border: 1px solid var(--cyan); border-radius: 12px; box-shadow: 0 12px 30px rgba(0, 0, 0, 0.4); animation: bulle-arrive 0.25s ease-out; }
+.oeuf-bulle strong { display: block; margin-bottom: 4px; color: var(--cyan); }
+.oeuf-bulle p { margin: 0; }
+@keyframes bulle-arrive { from { opacity: 0; transform: translateY(6px); } }
 
 /* ---------------------------------------------------------------- mode clair (paramètres) */
 /* En dernier dans le fichier : il l'emporte sur les thèmes pour le fond et le texte.
@@ -1508,3 +1540,4 @@ html.clair.monarque { --cyan: #6d3bd8; --azur: #6d3bd8; --bleu: #4c1d95; --bord:
 html.clair.enfer { --cyan: #c4142b; --azur: #c4142b; --bleu: #8f0e22; --violet: #b3122e; --violet-clair: #c4142b; --bord: rgba(196, 20, 43, 0.3); }
 html.clair.noel { --cyan: #c41e3a; --azur: #c41e3a; --bleu: #15803d; --violet: #a3172f; --violet-clair: #b7791f; --bord: rgba(196, 30, 58, 0.3); }
 html.clair.halloween { --cyan: #c2410c; --azur: #c2410c; --bleu: #6d28d9; --violet: #7c3aed; --violet-clair: #b45309; --bord: rgba(194, 65, 12, 0.3); }
+html.clair.paques { --cyan: #c2368a; --azur: #c2368a; --bleu: #2f8f5b; --violet: #7a52d6; --violet-clair: #b7791f; --bord: rgba(194, 54, 138, 0.3); }

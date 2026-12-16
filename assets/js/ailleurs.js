@@ -543,6 +543,19 @@
     ["Que dit un bonhomme de neige à un autre bonhomme de neige ?", "« Ça sent la carotte, non ? »"],
     ["Que dit le Père Noël quand il jardine ?", "Houx, houx, houx !"],
     ["Pourquoi le sapin ne sait pas coudre ?", "Parce qu'il perd toujours ses aiguilles !"],
+    ["Quel est le comble pour un bonhomme de neige ?", "Avoir des sueurs froides !"],
+    ["Comment les flocons règlent-ils leurs disputes ?", "Ils finissent toujours par tomber d'accord !"],
+    ["Pourquoi le Père Noël est-il toujours de bonne humeur ?", "Parce qu'il ne travaille qu'une nuit par an !"],
+    ["Pourquoi les rennes du Père Noël volent-ils ?", "Parce qu'à pied, les cadeaux arriveraient à Pâques !"],
+    ["Pourquoi la neige est-elle blanche ?", "Parce que noire, ce serait du charbon… et ça, c'est pour les enfants pas sages !"],
+    ["Comment le Père Noël trouve-t-il toutes les maisons ?", "Grâce aux renne-seignements !"],
+    ["Que dit le thermomètre au bonhomme de neige ?", "« Pas de panique, je ne vais pas faire monter la température ! »"],
+    ["Où les bonhommes de neige partent-ils en vacances ?", "Dans le congélateur : c'est leur résidence secondaire !"],
+    ["Quel plat les bonhommes de neige détestent-ils ?", "La fondue !"],
+    ["Pourquoi le Père Noël a-t-il un gros ventre ?", "Pour amortir la descente dans les cheminées !"],
+    ["Quel est le comble pour le Père Noël ?", "Avoir peur du noir… alors qu'il travaille de nuit !"],
+    ["Que dit le Père Noël à ses rennes avant le départ ?", "« Attachez vos ceintures… et vos clochettes ! »"],
+    ["Pourquoi les manchots ne s'habillent-ils pas pour le réveillon ?", "Ils sont déjà en costume toute l'année !"],
   ];
   const noelle = unique("noelle", (fini) => {
     const DUREE = reduit ? 6 : 12;

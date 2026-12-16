@@ -202,6 +202,17 @@ l'enregistre dans `sessionStorage` (`theme`) pour les autres pages, et prévient
 - Le **traîneau** : un `setInterval` d'une seconde regarde si le thème Noël est actif et si l'heure du prochain passage est arrivée.
   Si oui, il ajoute un `.pere-noel` à une hauteur au hasard et programme le passage suivant dans 25 à 55 s.
   `animationend` le retire de la page quand il a fini de traverser. Rien ne passe si l'onglet est caché ou si les animations sont réduites.
+- Les **fantômes** (Halloween) : `animerFantomes()` crée 4 fantômes (2 en animations légères) et lance une boucle `requestAnimationFrame`.
+  Chaque fantôme avance vers un point au hasard (on divise l'écart par la distance pour avoir une direction, multipliée par sa vitesse et par `dt`) ;
+  arrivé à moins de 20 px, il choisit un autre point. Il flotte (sinus sur `y`), s'estompe par moments (sinus sur l'opacité) et se retourne
+  avec `scaleX(-1)` selon le sens où il va. La boucle s'arrête d'elle-même quand le thème change ; `basculerTheme()` la relance au besoin.
+- Les **œufs** (Pâques) : au chargement, on choisit jusqu'à 8 « hôtes » répartis du haut au bas de la page (accueil, cartes des projets, sections,
+  fiche du projet, pied de page) et on glisse un `<button class="oeuf">` dans chacun, à un coin différent. Chaque œuf donne un fun fact
+  de la liste `FUN_FACTS` ; `debut` (la somme des codes des lettres de l'adresse de la page) décale le point de départ dans la liste,
+  pour que chaque page ne montre pas les mêmes.
+  Un œuf ouvert est noté dans `sessionStorage` « oeufs » (`/index.php#3`…) : il ne revient pas en changeant de page, ni à la visite suivante
+  si les cookies sont acceptés (`oeufs` est dans `GARDE`). Le clic fait `stopPropagation()` : un œuf posé sur une carte n'ouvre pas le projet.
+  La bulle se ferme seule après 9 s, au clic suivant, ou si la page défile de plus de 120 px.
 
 ### Les paramètres d'affichage (bouton en haut à droite)
 

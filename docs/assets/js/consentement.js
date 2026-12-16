@@ -11,7 +11,7 @@
   "use strict";
 
   const CLE = "consentement-stockage";
-  const GARDE = ["grimoire", "grimoire-maudit", "theme", "mode"]; // ce qui n'est gardé entre les visites qu'avec l'accord du visiteur
+  const GARDE = ["grimoire", "grimoire-maudit", "theme", "mode", "oeufs"]; // ce qui n'est gardé entre les visites qu'avec l'accord du visiteur
 
   // Nettoyage : données laissées par une ancienne version du site (succès, mini-jeu)
   ["archive-evan", "danmaku-record"].forEach((cle) => {
