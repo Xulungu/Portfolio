@@ -259,6 +259,76 @@ Sur petit écran ou avec `prefers-reduced-motion`, on garde une ouverture CSS si
 
   Flèches ‹ › en bas des pages, ou flèches du clavier (gérées dans `echapGrimoire`, qui gère aussi Échap pour fermer).
 
+### `oneforall` : le sort ultime
+
+Il n'est dans aucune liste (`SORTS` ou `DEMONS`), sinon il compterait dans les grimoires qu'il faut justement compléter.
+`interface.js` l'ajoute aux mots reconnus, et `lancerSort()` le traite en premier : si un sort des deux grimoires manque dans
+`lireDecouverts()`, il renvoie `false` sans rien afficher (le sort reste secret) ; sinon il lance `oneforall()`. Il marche avec les deux grimoires.
+
+L'effet (environ 26 s) suit la recette des grands sorts (`ressorts`, `onde`, `grandTitre`, liste `evenements`) :
+
+- **0 à 1 s, l'éveil** : la page s'assombrit, le halo du curseur bat comme un cœur (deux ondes) et des **veines** vertes partent
+  du curseur (même principe que les fissures de terra : une ligne qui avance pas à pas avec des branches, chaque segment ayant sa date
+  d'apparition). Leur vitesse est calculée pour qu'elles aient atteint les bords de l'écran à la fin du montage.
+- **Le montage des héritages** : chacun des 42 sorts (`[...SORTS, ...DEMONS]`) a son **plan plein écran**, avec une coupe franche
+  de l'un à l'autre, et pendant tout le montage **on vole vers le fond de l'écran**. La profondeur est une vraie perspective :
+  la caméra avance, et un point du monde `(X, Y, Z)` s'affiche en `(L/2 + S·X/dz, H/2 + S·Y/dz)`, où `dz` est
+  sa distance devant la caméra (`ecran()`) : plus il est loin, plus il est petit et proche du centre ; s'il est derrière, on ne le dessine pas.
+  La caméra **accélère** pendant tout le montage (vitesse de 4 à 12) : sa position est `zCam(t) = V0·t + ½·a·(t − 1)²`.
+  `dessinerPlan(plan, u)` dessine tout dans la couleur du sort (`rvb()` transforme `#ff7a3d` en `[255, 122, 61]`, puis `fonce(k)` et
+  `clair(k)` l'assombrissent ou l'éclaircissent) :
+  - un **tunnel** : un anneau tous les 0,6 en profondeur, chacun avec sa teinte ; comme la caméra avance, ils grandissent vers nous
+    et de nouveaux apparaissent au fond, où brille une lumière. Un anneau passe une dizaine de fois par seconde au même endroit de
+    l'écran : les teintes sont donc proches les unes des autres, sinon ce serait un clignotement (photosensibilité) ;
+  - des **lignes de vitesse** posées autour de l'axe de la caméra, qui filent vers les bords et repartent au fond quand on les dépasse ;
+  - l'**hyperespace**, pendant les 0,8 dernières secondes : les lignes de vitesse s'étirent et prennent les couleurs de tous les sorts,
+    et la lumière du fond grandit jusqu'au blanc de 100 % ;
+  - le **flash de couleur** là où le trait arrive sur le sort : une lueur fixée dans le monde, qui grandit donc à mesure qu'on s'en
+    approche et s'éteint en 0,3 s (locale, pas un écran blanc) ;
+  - le nom du sort (réduit s'il est trop large) et le pourcentage, par-dessus le trait pour rester lisibles.
+
+  Les plans durent de 0,46 s à 0,34 s : **jamais plus de trois coupes par seconde**, la limite habituelle pour ne pas gêner les
+  personnes photosensibles ; c'est pour ça que le montage dure environ 15 s. Tous les autres moments sont calculés à partir de la fin
+  du montage (`T_CENT`) : un sort ajouté à un grimoire apparaît tout seul.
+- **Le trait blanc** : un seul trait **continu** qui file devant nous de sort en sort. Sa tête passe par des points de contrôle
+  (liste `controles`) : au loin (`LOIN` devant la caméra) au début du plan de chaque sort, et tout près (`PROCHE`), écartée sur le côté
+  (une fois à gauche, une fois à droite), au milieu du plan. Entre deux sorts, elle revient donc vers nous et **sort de l'écran**,
+  puis repart au loin plus vite que la caméra vers le sort suivant. `tete(t)` passe par ces points avec une courbe de Catmull-Rom
+  (sur X, Y et la distance), donc le trait tourne sans angle. Il part de tout près au début et finit au loin, sur le curseur.
+  `dessinerSerpent(t, couleur)` prend le chemin de la tête pendant la dernière seconde et le projette avec la caméra d'aujourd'hui :
+  les points les plus anciens sont maintenant près de nous (grands, épais) ou déjà derrière, si bien que le trait arrive de hors
+  de l'écran, épais, et s'affine jusqu'à la tête au loin (épaisseur `0,022 × S / dz`). Trois couches (un halo de la couleur du sort,
+  un blanc crème, un cœur blanc) et une étoile à quatre branches au bout.
+- **100 %** : le blanc total tient 0,15 s, puis « ONE FOR ALL » ; les couleurs des 42 sorts se mettent à tourner autour du curseur.
+  `grandTitre()` réduit le texte s'il est plus large que 90 % de l'écran (mobile).
+- **La concentration (3 s)** : des traits de vent foncent vers le curseur, la page est **attirée** (`pousser()` avec une force négative,
+  appliquée à chaque image) et tremble de plus en plus, les points de couleur s'enroulent dans une boule d'énergie qui grossit.
+  Une **aura** de flammes vertes monte du curseur (des disques qui rétrécissent en montant), et la puissance déborde : la foudre part
+  du curseur et frappe des éléments de la page, toutes les 0,35 s au début, toutes les 0,1 s à la fin (`prochaineFrappe`).
+- **Le cri** : pendant la concentration, « Au-delà des limites… » s'écrit lettre par lettre en bas de l'écran (une lettre toutes
+  les 0,07 s : `phrase.slice(0, n)`), puis « PLUS ULTRA !!!! » éclate en grand (`grandTitre()`) au début du silence.
+- **Le silence (0,8 s)** : `dt` vaut 0, donc plus rien ne bouge (les arcs restent figés), l'obscurité est presque totale.
+- **Le coup** : le blanc total tient 0,22 s, puis la **déflagration** : neuf anneaux de lumière (du blanc au bleu nuit), chacun dessiné
+  comme un cercle déformé par des sinus et étiré en largeur, qui grandissent très vite puis ralentissent ; un trait horizontal traverse
+  l'écran avec des taches de couleur. En même temps : trois ondes de choc, seize éclairs jusqu'aux bords, 320 éclats aux couleurs des sorts,
+  la page projetée très loin (`pousser` 4500) que les ressorts ramènent. L'obscurité est repoussée par l'onde : un dégradé radial
+  transparent au centre dont le rayon grandit. **L'écran se brise** (`briserEcran()`) : une grille d'éclats autour du point
+  d'impact (14 rayons coupés par 7 cercles irréguliers, comme la vitre de chara). Chaque éclat est un polygone de verre (un reflet
+  en diagonale, une arête sombre et une arête claire) qui **pend encore par son coin le plus haut** : 0,9 s avant de lâcher, il se met
+  à pencher et à se balancer de plus en plus (rotation autour de ce coin), puis il se détache et tombe en tournant (pesanteur).
+  Ceux du centre lâchent d'abord, puis de plus en plus loin (`td = coup + 1 + anneau × 0,5 + un peu de hasard`) : l'écran
+  se vide morceau par morceau, et tout est tombé avant la fin du sort. 0,8 s après, **l'onde de retour** : un deuxième choc un peu moins fort
+  (onde, éclairs, page à nouveau projetée).
+- **Ensuite** : la lumière du point d'impact refroidit, des étincelles de toutes les couleurs remontent, quelques arcs crépitent encore.
+
+**La musique** (`assets/audio/oneforall.mp3`) joue pendant tout le sort, avec un fondu au début et à la fin (`musique.volume`
+mis à jour à chaque image). Le fichier a été coupé (avec ffmpeg) pour que l'explosion du morceau, à `DROP` = 20,57 s, tombe pile
+sur le coup, et que le passage calme juste avant tombe pendant le silence. Le coup arrive à `T_COUP`, calculé à partir du nombre
+de sorts : si on en ajoute, il arrive plus tard, et la musique attend `T_COUP − DROP` secondes avant de démarrer. Si le navigateur
+refuse de jouer le son, `play()` échoue sans bruit (`.catch`) et le sort continue. À la fin, la musique est arrêtée et libérée.
+
+`dessinerEclair()` accepte maintenant ses couleurs en 5ᵉ paramètre (halo, contour, cœur) : bleu par défaut, vert (`VERT`) ici.
+
 ### Grimoire complet : le bouton « Félicitations ! »
 
 Quand tous les sorts d'un grimoire sont découverts (les 22 du grimoire normal, ou les 20 du grimoire maudit), `boutonBravo()` ajoute

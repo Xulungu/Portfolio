@@ -440,6 +440,8 @@
     ctx.font = `800 ${Math.round(Math.min(130, L / 8))}px Cinzel, serif`;
     ctx.letterSpacing = "10px";
     ctx.textAlign = "center"; ctx.textBaseline = "middle";
+    const k = Math.min(1, (L * 0.9) / ctx.measureText(texte).width); // un nom long (ONE FOR ALL) tient dans l'écran
+    ctx.scale(k, k);
     const g = ctx.createLinearGradient(0, -60, 0, 60);
     g.addColorStop(0, couleurs[0]); g.addColorStop(0.6, couleurs[1]); g.addColorStop(1, couleurs[2]);
     ctx.lineWidth = 6; ctx.strokeStyle = couleurs[3]; ctx.strokeText(texte, 0, 0);
@@ -478,10 +480,11 @@
     }
     return traits;
   }
-  function dessinerEclair(ctx, traits, epaisseur, alpha) {
+  /** couleurs : halo, contour, cœur (« r, g b »), bleu par défaut ; vert pour One For All. */
+  function dessinerEclair(ctx, traits, epaisseur, alpha, couleurs = ["90, 150, 255", "170, 210, 255", "255, 255, 255"]) {
     ctx.lineJoin = "round";
     ctx.lineCap = "round";
-    for (const [lw, col] of [[epaisseur * 6, `rgba(90, 150, 255, ${0.18 * alpha})`], [epaisseur * 2.2, `rgba(170, 210, 255, ${0.6 * alpha})`], [epaisseur, `rgba(255, 255, 255, ${alpha})`]]) {
+    for (const [lw, col] of [[epaisseur * 6, `rgba(${couleurs[0]}, ${0.18 * alpha})`], [epaisseur * 2.2, `rgba(${couleurs[1]}, ${0.6 * alpha})`], [epaisseur, `rgba(${couleurs[2]}, ${alpha})`]]) {
       for (const pts of traits) {
         ctx.lineWidth = pts.fin ? lw * 0.5 : lw;
         ctx.strokeStyle = col;
@@ -1040,6 +1043,484 @@
       // on retire ce qui est fini, pour ne pas ralentir
       for (const liste of [poussiere, debris, lave, nuages]) for (let i = liste.length - 1; i >= 0; i--) if (liste[i].vie <= 0) liste.splice(i, 1);
     }, DUREE, () => { page.rendre(); cv.remove(); fini(); });
+  });
+
+  // ==================================================================
+  // ONE FOR ALL : le sort ultime (seulement quand les deux grimoires sont complets)
+  //  0   s  l'éveil : la page s'assombrit, le curseur bat comme un cœur, des veines de lumière verte partent de lui
+  //  1   s  les héritages : on vole vers le fond de l'écran, derrière un trait blanc continu qui file de sort en sort ;
+  //         entre deux sorts il revient vers nous, sort de l'écran et repart au loin ; à chaque sort, l'écran prend sa couleur
+  //         (tunnel, lignes de vitesse, flash de couleur) et son nom s'affiche ; le pourcentage monte à chaque sort
+  //  100 %  le blanc total, puis « ONE FOR ALL » ; les couleurs de tous les sorts tournent autour du curseur
+  //  puis   la concentration : le vent est aspiré, la page est attirée, les couleurs s'enroulent dans une boule d'énergie
+  //  puis   le silence : tout se fige et s'éteint (0,8 s) ; « Au-delà des limites… » puis « PLUS ULTRA !!!! »
+  //  LE COUP : le blanc total, puis une déflagration en anneaux de lumière avec un trait horizontal qui traverse l'écran ;
+  //         l'onde balaie l'obscurité et projette la page ; ensuite les étincelles de tous les sorts retombent
+  // Photosensibilité : chaque plan du montage dure au moins 0,34 s (moins de 3 coupes par seconde), d'où ~15 s de montage
+  // pour 42 sorts ; deux blancs totaux seulement (100 % et le coup), à 4 s d'écart.
+  // Musique : assets/audio/oneforall.mp3, calée pour que son explosion tombe sur le coup.
+  // ==================================================================
+  const VERT = ["40, 220, 110", "150, 255, 170", "240, 255, 240"];
+  const rvb = (hex) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16)); // "#ff7a3d" -> [255, 122, 61]
+  const oneforall = unique("oneforall", (fini) => {
+    if (reduit) { notifier("One For All : une puissance immense sommeille en vous."); fini(); return; }
+    const [cv, ctx] = toile("sort-oneforall");
+    const L = cv.width, H = cv.height, diag = Math.hypot(L, H);
+    const page = ressorts(leger() ? 120 : 300);
+    const cibles = elementsVisibles(150, true).map((el) => { const r = el.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; });
+    const tous = [...SORTS, ...DEMONS];
+
+    // le montage : tous les sorts, de 0,46 s par plan au début à 0,34 s ensuite. On vole vers le fond de l'écran, dans un
+    // tunnel de la couleur du sort ; un trait blanc continu file devant nous, de sort en sort.
+    let quand = 1, cote = 1;
+    const plans = tous.map((sort, k) => {
+      const duree = 0.34 + 0.12 * (1 - k / (tous.length - 1)) ** 3;
+      cote = -cote; // le trait sort de l'écran une fois à gauche, une fois à droite
+      const plan = {
+        nom: sort.nom, rgb: rvb(sort.couleur), t0: quand, duree,
+        X: alea(-0.7, 0.7), Y: alea(-0.45, 0.3), // où le trait arrive sur ce sort (au loin)
+        bosse: cote * alea(0.9, 1.3), bosseY: alea(-0.6, 0.6), // de quel côté il sort de l'écran avant le sort suivant
+      };
+      quand += duree;
+      return plan;
+    });
+    const T_CENT = quand, T_SILENCE = T_CENT + 3.2, T_COUP = T_SILENCE + 0.8, DUREE = T_COUP + 7.2;
+    // la musique : le fichier est coupé pour que son explosion (à DROP secondes) tombe pile sur le coup, et le passage calme
+    // juste avant, pendant le silence. Si on ajoute des sorts, le coup arrive plus tard : on attend un peu avant de la lancer.
+    // (Si on en retire, il faudrait commencer plus loin dans le fichier : ça ne marche que sur un serveur qui permet de s'y
+    // déplacer, comme Netlify ; le petit serveur PHP de test ne le permet pas.)
+    const DROP = 20.57, musique = new Audio("assets/audio/oneforall.mp3"), depart = DROP - T_COUP;
+    musique.volume = 0;
+    const jouer = () => musique.play().catch(() => {}); // le navigateur peut refuser le son : le sort continue sans
+    if (depart >= 0) { musique.currentTime = depart; jouer(); } else setTimeout(jouer, -depart * 1000);
+
+    // la profondeur : la caméra avance vers le fond à la vitesse V. Un point (X, Y, Z) s'affiche en
+    // (L/2 + S·X/dz, H/2 + S·Y/dz), où dz est sa distance devant la caméra : plus il est loin, plus il est petit et près du centre.
+    // La caméra accélère pendant tout le montage (de 4 à 12) : la puissance monte, on va de plus en plus vite.
+    const V0 = 4, V1 = 12, ACC = (V1 - V0) / (T_CENT - 1), S = Math.min(L, H) * 0.5, PRES = 0.06, LOIN = 3, PROCHE = 0.35;
+    const zCam = (t) => V0 * t + (t > 1 ? 0.5 * ACC * (t - 1) ** 2 : 0); // position de la caméra (vitesse qui augmente)
+    const ecran = (X, Y, Z, t) => { const dz = Z - zCam(t); return dz > PRES ? { x: L / 2 + (S * X) / dz, y: H / 2 + (S * Y) / dz, dz } : null; };
+    // La tête du trait dans le monde passe par des points de contrôle : au loin (LOIN devant la caméra) au début du plan
+    // de chaque sort, et tout près (PROCHE), écartée sur le côté, au milieu du plan : entre deux sorts elle revient vers nous,
+    // sort de l'écran, puis repart au loin plus vite que nous. Elle part de tout près au début et finit au loin, sur le curseur.
+    // Entre les points, une courbe de Catmull-Rom (sur X, Y et la distance D) : le trait tourne sans faire d'angle.
+    const controles = [{ t: 0.6, X: -1, Y: 0.5, D: PROCHE }];
+    plans.forEach((pl, k) => {
+      controles.push({ t: pl.t0, X: pl.X, Y: pl.Y, D: LOIN });
+      const suivant = plans[k + 1];
+      if (suivant) controles.push({ t: pl.t0 + pl.duree / 2, X: (pl.X + suivant.X) / 2 + pl.bosse, Y: (pl.Y + suivant.Y) / 2 + pl.bosseY, D: PROCHE });
+    });
+    controles.push({ t: T_CENT, X: 0, Y: 0, D: LOIN }); // le curseur (mis à jour à chaque image)
+    function tete(t) {
+      const c = controles;
+      let j = 0;
+      while (j < c.length - 2 && c[j + 1].t <= t) j++;
+      const p0 = c[Math.max(0, j - 1)], p1 = c[j], p2 = c[j + 1], p3 = c[Math.min(c.length - 1, j + 2)];
+      const q = Math.max(0, Math.min(1, (t - p1.t) / (p2.t - p1.t)));
+      const cr = (k) => 0.5 * (2 * p1[k] + (p2[k] - p0[k]) * q + (2 * p0[k] - 5 * p1[k] + 4 * p2[k] - p3[k]) * q * q + (3 * p1[k] - p0[k] - 3 * p2[k] + p3[k]) * q * q * q);
+      return { X: cr("X"), Y: cr("Y"), Z: zCam(t) + Math.max(PRES * 2, cr("D")) };
+    }
+    /** Le trait : le chemin de la tête pendant la dernière seconde, vu par la caméra d'aujourd'hui. Les points les plus vieux
+        sont maintenant près de nous, donc grands et épais, ou déjà derrière (on ne les dessine pas) : le trait arrive de hors
+        de l'écran, épais, et s'affine jusqu'à la tête au loin. Trois couches : un halo de la couleur du sort, un blanc crème,
+        un cœur blanc ; la tête est une étoile à quatre branches. */
+    function dessinerSerpent(t, rgb) {
+      const N = 100, fin = controles[controles.length - 1];
+      fin.X = ((souris.x - L / 2) * LOIN) / S; fin.Y = ((souris.y - H / 2) * LOIN) / S;
+      const pts = Array.from({ length: N }, (_, i) => { const s = Math.max(0.6, t - 1 + i / (N - 1)), h = tete(s); return ecran(h.X, h.Y, h.Z, t); });
+      const teinte = rgb.map((v) => ((v + 255) / 2) | 0).join(", ");
+      ctx.save();
+      ctx.lineCap = "round";
+      for (const [ep, couleur] of [[2.6, `rgba(${teinte}, 0.22)`], [1.25, "rgba(255, 238, 228, 0.95)"], [0.5, "#fff"]]) {
+        ctx.strokeStyle = couleur;
+        for (let i = 1; i < N; i++) {
+          const p1 = pts[i - 1], p2 = pts[i];
+          if (!p1 || !p2) continue; // derrière la caméra
+          ctx.globalAlpha = Math.min(1, (i / N) * 6);
+          ctx.lineWidth = ep * Math.min(40, (0.022 * S) / ((p1.dz + p2.dz) / 2)); // épaisseur en perspective
+          ctx.beginPath(); ctx.moveTo(p1.x, p1.y); ctx.lineTo(p2.x, p2.y); ctx.stroke();
+        }
+      }
+      ctx.globalAlpha = 1;
+      const h = pts[N - 1];
+      if (h) {
+        const z = Math.min(3, LOIN / h.dz);
+        const g = ctx.createRadialGradient(h.x, h.y, 0, h.x, h.y, 46 * z);
+        g.addColorStop(0, "rgba(255, 255, 255, 0.95)"); g.addColorStop(0.35, `rgba(${teinte}, 0.5)`); g.addColorStop(1, `rgba(${teinte}, 0)`);
+        ctx.fillStyle = g;
+        ctx.beginPath(); ctx.arc(h.x, h.y, 46 * z, 0, Math.PI * 2); ctx.fill();
+        ctx.shadowColor = `rgb(${teinte})`; ctx.shadowBlur = 12;
+        etoile4(h.x, h.y, 75 * z, 3 * z);
+      }
+      ctx.restore();
+    }
+    // les lignes de vitesse : des segments posés dans le monde autour de l'axe de la caméra ; quand on les dépasse,
+    // ils repartent au loin
+    const vitesses = Array.from({ length: leger() ? 70 : 160 }, (_, i) => ({ a: alea(0, Math.PI * 2), R: alea(0.5, 2.5), z: alea(1, 10), lg: alea(0.6, 2), w: alea(1, 3), o: alea(0.2, 0.7), c: i }));
+
+    // veines : des lignes qui partent du curseur en se ramifiant (comme les fissures de terra) ;
+    // cachées pendant le montage, elles ont atteint les bords de l'écran quand il se termine
+    const veines = [], vitesse = (diag * 0.55) / (T_CENT - 0.6);
+    function veine(x, y, ang, lg, t0, niv) {
+      for (let d = 0; d < lg; d += 10) {
+        ang += alea(-0.3, 0.3);
+        const nx = x + Math.cos(ang) * 10, ny = y + Math.sin(ang) * 10;
+        veines.push({ x1: x, y1: y, x2: nx, y2: ny, t: t0 + d / vitesse });
+        if (niv < 2 && Math.random() < 0.06) veine(nx, ny, ang + alea(-1, 1), (lg - d) * 0.5, t0 + d / vitesse, niv + 1);
+        x = nx; y = ny;
+      }
+    }
+    for (let i = 0; i < 9; i++) veine(souris.x, souris.y, (i / 9) * Math.PI * 2 + alea(-0.2, 0.2), diag * alea(0.35, 0.6), alea(0.2, 0.6), 0);
+    const vent = Array.from({ length: leger() ? 40 : 90 }, () => ({ a: alea(0, Math.PI * 2), d: alea(60, diag), v: alea(900, 1600), lg: alea(60, 180) }));
+    // la déflagration : des anneaux de lumière aux bords irréguliers, du blanc au bleu nuit
+    const BANDES = ["255, 255, 255", "225, 250, 255", "170, 235, 245", "150, 200, 240", "140, 160, 230", "110, 120, 200", "80, 85, 160", "55, 55, 120", "35, 35, 80"];
+    const phases = BANDES.map(() => alea(0, 6));
+    const couleurs = tous.map((x) => rvb(x.couleur).join(", "));
+    const taches = Array.from({ length: 12 }, () => ({ dx: alea(-1, 1) * L * 0.5, r: alea(4, 14), c: couleurs[(Math.random() * couleurs.length) | 0] }));
+    let eclairs = [], etincelles = [], rayons = [], orbites = [], vitre = [], flammes = [], prochaineFrappe = 0;
+    /** L'écran se brise : une grille d'éclats autour du point d'impact (des rayons coupés par des cercles irréguliers).
+        Chaque éclat pend encore par son coin le plus haut : il se met à pencher et à se balancer de plus en plus, puis se
+        détache et tombe en tournant. Ceux du centre lâchent d'abord, puis de plus en plus loin, un par un. */
+    function briserEcran(cx, cy) {
+      const n = 14, R = [0, 60, 150, 280, 450, 680, 950, diag * 1.3];
+      const rayonsV = Array.from({ length: n }, (_, i) => {
+        const a0 = (i / n) * Math.PI * 2 + alea(-0.15, 0.15);
+        return R.map((r, k) => { const rr = k ? r * alea(0.85, 1.15) : 0, a = a0 + (k ? alea(-0.08, 0.08) : 0); return { x: cx + Math.cos(a) * rr, y: cy + Math.sin(a) * rr }; });
+      });
+      for (let i = 0; i < n; i++) {
+        const a = rayonsV[i], b = rayonsV[(i + 1) % n];
+        for (let k = 0; k < R.length - 1; k++) {
+          const poly = k === 0 ? [a[0], a[1], b[1]] : [a[k], a[k + 1], b[k + 1], b[k]];
+          const pivot = poly.reduce((m, p) => (p.y < m.y ? p : m)); // le coin par lequel il tient encore
+          vitre.push({ poly, px: pivot.x, py: pivot.y, td: T_COUP + 1 + k * 0.5 + alea(0, 0.7), cote: Math.random() < 0.5 ? -1 : 1, vang: alea(0.6, 2.2), vx: alea(-60, 60) });
+        }
+      }
+    }
+    // le reflet du verre : des bandes claires en diagonale ; il bouge avec chaque éclat qui penche
+    const reflet = ctx.createLinearGradient(0, 0, L, H);
+    [[0, 0.06], [0.3, 0.18], [0.36, 0.05], [0.62, 0.15], [0.7, 0.05], [1, 0.1]].forEach(([k, a]) => reflet.addColorStop(k, `rgba(225, 240, 255, ${a})`));
+    const anneaux = [];
+    let secousse = 0, flash = 0, prec = 0, coup = null;
+
+    /** n petits arcs verts qui crépitent autour de (x, y) : ils ne vivent que 0,12 s, on en recrée à chaque image. */
+    function arcs(x, y, n, r, e) {
+      for (let i = 0; i < n; i++) {
+        const a = alea(0, Math.PI * 2), d = alea(r * 0.4, r);
+        eclairs.push({ traits: eclair(x, y, x + Math.cos(a) * d, y + Math.sin(a) * d, d * 0.25, false), e, vie: 0.12, max: 0.12 });
+      }
+    }
+    /** Un plan du montage, à l'instant u de sa durée : un tunnel de la couleur du sort dans lequel on avance, des lignes
+        de vitesse, et le flash de couleur là où le trait vient d'arriver. */
+    function dessinerPlan(pl, u) {
+      const [r, g, b] = pl.rgb, t = pl.t0 + u, p = u / pl.duree;
+      const fonce = (k) => `rgb(${(r * k) | 0}, ${(g * k) | 0}, ${(b * k) | 0})`;
+      const clair = (k, a = 1) => `rgba(${(r + (255 - r) * k) | 0}, ${(g + (255 - g) * k) | 0}, ${(b + (255 - b) * k) | 0}, ${a})`;
+      // le tunnel : des anneaux tous les 0,6 en profondeur ; chacun garde sa teinte en grandissant vers nous,
+      // on dessine du plus proche (le plus grand) au plus loin, et une lumière au fond. Les teintes sont proches les unes
+      // des autres : un anneau passe une dizaine de fois par seconde au même endroit de l'écran, et un fort contraste
+      // ferait un clignotement (photosensibilité).
+      const zc = zCam(t), hyper = entre(t, T_CENT - 0.8, T_CENT); // l'hyperespace : la dernière ligne droite avant 100 %
+      ctx.fillStyle = fonce(0.3);
+      ctx.fillRect(-80, -80, L + 160, H + 160);
+      const TEINTES = [0.34, 0.4, 0.46, 0.4];
+      for (let n = Math.ceil((zc + 0.15) / 0.6); n * 0.6 - zc < 9; n++) {
+        const R = (S * 1.7) / (n * 0.6 - zc);
+        ctx.fillStyle = fonce(TEINTES[n % 4]);
+        ctx.beginPath(); ctx.ellipse(L / 2, H / 2, R * 1.35, R, 0, 0, Math.PI * 2); ctx.fill();
+      }
+      const Rfond = S * (0.6 + 1.6 * hyper); // la lumière du fond grandit pendant l'hyperespace
+      const fond = ctx.createRadialGradient(L / 2, H / 2, 0, L / 2, H / 2, Rfond);
+      fond.addColorStop(0, clair(0.85, 0.9)); fond.addColorStop(1, clair(0.5, 0));
+      ctx.fillStyle = fond;
+      ctx.fillRect(L / 2 - Rfond, H / 2 - Rfond, Rfond * 2, Rfond * 2);
+      // lignes de vitesse ; pendant l'hyperespace elles s'étirent et prennent les couleurs de tous les sorts
+      for (const v of vitesses) {
+        if (v.z + v.lg - zc < PRES) v.z = zc + alea(5, 10);
+        const lg = v.lg * (1 + 5 * hyper);
+        const loin = ecran(Math.cos(v.a) * v.R, Math.sin(v.a) * v.R, v.z + lg, t);
+        const pres = ecran(Math.cos(v.a) * v.R, Math.sin(v.a) * v.R, Math.max(v.z, zc + PRES * 1.5), t);
+        if (!loin || !pres) continue;
+        ctx.strokeStyle = hyper > 0 && v.c % 2 ? `rgba(${couleurs[v.c % couleurs.length]}, ${Math.min(1, v.o + hyper)})` : clair(0.75, v.o);
+        ctx.lineWidth = v.w * (1 + hyper);
+        ctx.beginPath(); ctx.moveTo(loin.x, loin.y); ctx.lineTo(pres.x, pres.y); ctx.stroke();
+      }
+      // le flash de couleur : une grande lueur là où le trait est arrivé ; ce point est fixe dans le monde,
+      // donc il grandit à mesure qu'on s'en approche, puis s'éteint en 0,3 s (lueur locale, pas un écran blanc)
+      const f = 1 - Math.min(1, u / 0.3), c = ecran(pl.X, pl.Y, zCam(pl.t0) + LOIN, t);
+      if (f > 0 && c) {
+        const Rf = (S * 0.5 * LOIN) / c.dz;
+        const gr = ctx.createRadialGradient(c.x, c.y, 0, c.x, c.y, Rf);
+        gr.addColorStop(0, `rgba(255, 255, 255, ${0.9 * f})`); gr.addColorStop(0.3, clair(0.6, 0.8 * f)); gr.addColorStop(1, clair(0.4, 0));
+        ctx.fillStyle = gr;
+        ctx.beginPath(); ctx.arc(c.x, c.y, Rf, 0, Math.PI * 2); ctx.fill();
+      }
+      dessinerSerpent(t, pl.rgb); // le trait passe sous le nom, pour qu'on puisse toujours le lire
+      // le nom du sort, qui arrive en léger zoom (réduit s'il est trop large), et le pourcentage en dessous
+      const taille = Math.round(Math.min(88, L / 9));
+      ctx.save();
+      ctx.translate(L / 2, H * 0.8);
+      ctx.font = `800 ${taille}px Cinzel, serif`;
+      const z = (1.18 - 0.18 * lisse(u / 0.12)) * Math.min(1, (L * 0.9) / ctx.measureText(pl.nom).width);
+      ctx.scale(z, z);
+      ctx.textAlign = "center"; ctx.textBaseline = "middle";
+      ctx.lineWidth = 6; ctx.strokeStyle = fonce(0.15); ctx.strokeText(pl.nom, 0, 0);
+      ctx.shadowColor = clair(0.2); ctx.shadowBlur = 24; ctx.fillStyle = "#fff"; ctx.fillText(pl.nom, 0, 0);
+      ctx.font = `700 ${Math.round(taille * 0.45)}px Cinzel, serif`;
+      const k = plans.indexOf(pl);
+      ctx.fillText(`${Math.max(1, Math.round((100 * (k + p)) / plans.length))} %`, 0, taille * 0.85);
+      ctx.restore();
+    }
+    /** Étoile à quatre branches (deux losanges fins croisés), blanche avec un halo. */
+    function etoile4(x, y, l, e) {
+      ctx.fillStyle = "#fff";
+      for (const ang of [0.35, 0.35 + Math.PI / 2]) {
+        ctx.save(); ctx.translate(x, y); ctx.rotate(ang);
+        ctx.beginPath(); ctx.moveTo(-l, 0); ctx.lineTo(0, -e); ctx.lineTo(l, 0); ctx.lineTo(0, e); ctx.closePath(); ctx.fill();
+        ctx.restore();
+      }
+      ctx.beginPath(); ctx.arc(x, y, e * 1.4, 0, Math.PI * 2); ctx.fill();
+    }
+
+    const evenements = [
+      [0.3, () => anneaux.push({ x: souris.x, y: souris.y, t0: 0.3, v: 300, l: 10 })], // battements de cœur
+      [0.7, () => anneaux.push({ x: souris.x, y: souris.y, t0: 0.7, v: 380, l: 14 })],
+      [T_CENT, () => {
+        flash = 1; secousse = 26; trembler(800);
+        anneaux.push({ x: souris.x, y: souris.y, t0: T_CENT, v: diag, l: 34 });
+        page.pousser(souris.x, souris.y, 800, diag * 0.6);
+        orbites = couleurs.map((c) => ({ c, a: alea(0, Math.PI * 2), r: alea(55, 140), w: alea(2, 4) * (Math.random() < 0.5 ? -1 : 1) }));
+      }],
+      [T_COUP, () => {
+        coup = { x: souris.x, y: souris.y };
+        flash = 1; secousse = 65; trembler(1800);
+        for (const [d, l] of [[0, 80], [0.15, 46], [0.35, 26]]) anneaux.push({ x: coup.x, y: coup.y, t0: T_COUP + d, v: diag * 1.4, l });
+        page.pousser(coup.x, coup.y, 4500, diag); // la page part très loin, puis les ressorts la ramènent
+        for (let i = 0; i < 16; i++) {
+          const a = (i / 16) * Math.PI * 2 + alea(-0.15, 0.15);
+          eclairs.push({ traits: eclair(coup.x, coup.y, coup.x + Math.cos(a) * diag, coup.y + Math.sin(a) * diag, 160), e: 5, vie: 1.1, max: 1.1 });
+        }
+        for (let i = 0; i < (leger() ? 110 : 320); i++) {
+          const a = alea(0, Math.PI * 2), v = alea(400, 2400);
+          etincelles.push({ x: coup.x, y: coup.y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, vie: alea(0.8, 2), c: couleurs[i % couleurs.length] });
+        }
+        rayons = Array.from({ length: leger() ? 45 : 90 }, () => ({ a: alea(0, Math.PI * 2), d: alea(20, 120), v: alea(1800, 3400), lg: alea(140, 360) }));
+        orbites = [];
+        briserEcran(coup.x, coup.y);
+      }],
+      [T_COUP + 0.8, () => { // l'onde de retour : un deuxième choc, un peu moins fort
+        secousse = Math.max(secousse, 34); trembler(700);
+        anneaux.push({ x: coup.x, y: coup.y, t0: T_COUP + 0.8, v: diag * 1.2, l: 50 });
+        page.pousser(coup.x, coup.y, 2200, diag);
+        for (let i = 0; i < 8; i++) { const a = alea(0, Math.PI * 2); eclairs.push({ traits: eclair(coup.x, coup.y, coup.x + Math.cos(a) * diag * 0.6, coup.y + Math.sin(a) * diag * 0.6, 120), e: 3, vie: 0.6, max: 0.6 }); }
+      }],
+    ];
+
+    boucle((t, dt0) => {
+      for (const [q, faire] of evenements) if (prec < q && t >= q) faire();
+      prec = t;
+      musique.volume = 0.7 * Math.max(0, Math.min(1, t / 0.5)) * (1 - entre(t, DUREE - 2, DUREE)); // fondu au début et à la fin
+      const gel = t > T_SILENCE && t < T_COUP;
+      const dt = gel ? 0 : dt0; // pendant le silence, plus rien ne bouge
+      const fin = 1 - entre(t, DUREE - 2.5, DUREE);
+      const plan = plans.find((pl) => t >= pl.t0 && t < pl.t0 + pl.duree);
+      const conc = t >= T_CENT + 0.4 && t < T_COUP ? entre(t, T_CENT + 0.4, T_SILENCE - 0.2) : 0;
+      const base = plan ? 3 + (7 * plans.indexOf(plan)) / plans.length : 0;
+      secousse = gel ? 0 : Math.max(base, conc * 12, secousse * Math.pow(0.05, dt0));
+      if ((t >= T_CENT && t < T_CENT + 0.15) || (coup && t < T_COUP + 0.22)) flash = 1; // les blancs totaux tiennent un instant
+      else flash *= Math.pow(0.004, dt0);
+      ctx.setTransform(1, 0, 0, 1, 0, 0);
+      ctx.clearRect(0, 0, L, H);
+      ctx.setTransform(1, 0, 0, 1, alea(-1, 1) * secousse, alea(-1, 1) * secousse);
+
+      if (plan) dessinerPlan(plan, t - plan.t0);
+      else {
+        // 1. l'obscurité ; après le coup, l'onde la repousse : un trou qui grandit depuis le point d'impact
+        if (!coup) {
+          ctx.fillStyle = `rgba(2, 14, 6, ${entre(t, 0, 0.8) * (gel ? 0.94 : 0.7)})`;
+          ctx.fillRect(-60, -60, L + 120, H + 120);
+        } else {
+          const R = (t - T_COUP) * diag * 1.2;
+          if (R < diag) {
+            const g = ctx.createRadialGradient(coup.x, coup.y, R * 0.8, coup.x, coup.y, R + 1);
+            g.addColorStop(0, "rgba(2, 14, 6, 0)"); g.addColorStop(1, "rgba(2, 14, 6, 0.94)");
+            ctx.fillStyle = g;
+            ctx.fillRect(-60, -60, L + 120, H + 120);
+          }
+        }
+
+        // 2. les veines (presque éteintes pendant le silence, elles disparaissent après le coup)
+        const va = gel ? 0.15 : (1 - entre(t, T_COUP, T_COUP + 2)) * (0.75 + 0.25 * Math.sin(t * 7));
+        if (va > 0) {
+          ctx.lineCap = "round";
+          for (const [lw, a, c] of [[8, 0.22, "40, 220, 110"], [3, 0.8, "130, 255, 165"], [1.2, 1, "235, 255, 240"]]) {
+            ctx.strokeStyle = `rgba(${c}, ${a * va})`;
+            ctx.lineWidth = lw;
+            ctx.beginPath();
+            for (const v of veines) if (v.t <= t) { ctx.moveTo(v.x1, v.y1); ctx.lineTo(v.x2, v.y2); }
+            ctx.stroke();
+          }
+        }
+
+        // 3. le curseur : son halo (qui bat comme un cœur pendant l'éveil), les arcs, les couleurs en orbite
+        if (!coup) {
+          const eveil = t < T_CENT;
+          const R = eveil ? 40 + Math.max(0, Math.sin(t * 2.5 * Math.PI)) * 18 : 150 + conc * 40;
+          const g = ctx.createRadialGradient(souris.x, souris.y, 0, souris.x, souris.y, R);
+          g.addColorStop(0, `rgba(210, 255, 220, ${gel ? 0.3 : eveil ? 0.35 : 0.7})`); g.addColorStop(1, "rgba(40, 220, 110, 0)");
+          ctx.fillStyle = g;
+          ctx.beginPath(); ctx.arc(souris.x, souris.y, R, 0, Math.PI * 2); ctx.fill();
+          if (!gel) arcs(souris.x, souris.y, eveil ? 1 : 5, eveil ? 40 : 120, eveil ? 1 : 2.5);
+          for (const o of orbites) {
+            o.a += o.w * dt * (1 + conc * 3);
+            const r = o.r * (1 - conc * 0.95);
+            const x = souris.x + Math.cos(o.a) * r, y = souris.y + Math.sin(o.a) * r * 0.8;
+            ctx.fillStyle = `rgb(${o.c})`; ctx.shadowColor = `rgb(${o.c})`; ctx.shadowBlur = 10;
+            ctx.beginPath(); ctx.arc(x, y, 3.5, 0, Math.PI * 2); ctx.fill();
+          }
+          ctx.shadowBlur = 0;
+        }
+
+        // 4. la concentration : le vent aspiré, la page attirée vers le curseur, la boule d'énergie
+        if (conc > 0) {
+          if (!gel) {
+            // l'aura : des flammes vertes qui montent du curseur, de plus en plus hautes
+            for (let i = 0; i < (leger() ? 2 : 5); i++) flammes.push({ x: souris.x + alea(-1, 1) * (20 + 50 * conc), y: souris.y + alea(-10, 25), vx: alea(-30, 30), vy: -alea(120, 320) * (0.5 + conc), vie: alea(0.35, 0.8) });
+            // la puissance déborde : la foudre part du curseur et frappe la page, de plus en plus souvent
+            if (t >= prochaineFrappe && cibles.length) {
+              const ci = cibles[(Math.random() * cibles.length) | 0];
+              eclairs.push({ traits: eclair(souris.x, souris.y, ci.x, ci.y, 50), e: 2.2, vie: 0.2, max: 0.2 });
+              anneaux.push({ x: ci.x, y: ci.y, t0: t, v: 220, l: 6 });
+              page.pousser(ci.x, ci.y, 350, 200);
+              prochaineFrappe = t + 0.35 - 0.25 * conc;
+            }
+            page.pousser(souris.x, souris.y, -1600 * conc * dt, diag);
+            ctx.strokeStyle = `rgba(200, 255, 215, ${0.5 * conc})`; ctx.lineWidth = 2;
+            ctx.beginPath();
+            for (const w of vent) {
+              w.d -= w.v * dt * (0.5 + conc);
+              if (w.d < 50) { w.d = diag * alea(0.6, 1); w.a = alea(0, Math.PI * 2); }
+              ctx.moveTo(souris.x + Math.cos(w.a) * w.d, souris.y + Math.sin(w.a) * w.d);
+              ctx.lineTo(souris.x + Math.cos(w.a) * (w.d + w.lg), souris.y + Math.sin(w.a) * (w.d + w.lg));
+            }
+            ctx.stroke();
+          }
+          const r = 14 + 80 * conc + (gel ? Math.sin(t * 40) * 7 : 0);
+          const g = ctx.createRadialGradient(souris.x, souris.y, 0, souris.x, souris.y, r * 2.2);
+          g.addColorStop(0, "rgba(255, 255, 255, 1)"); g.addColorStop(0.3, "rgba(160, 255, 185, 0.9)"); g.addColorStop(0.6, "rgba(40, 220, 110, 0.35)"); g.addColorStop(1, "rgba(40, 220, 110, 0)");
+          ctx.fillStyle = g;
+          ctx.beginPath(); ctx.arc(souris.x, souris.y, r * 2.2, 0, Math.PI * 2); ctx.fill();
+        }
+      }
+
+      // 5. la déflagration : des anneaux de lumière aux bords irréguliers, étirés en largeur, et un trait horizontal
+      const ageC = coup ? t - T_COUP : -1;
+      if (ageC >= 0 && ageC < 2.8) {
+        const R = diag * 0.55 * (1 - Math.pow(1 - Math.min(1, ageC / 0.6), 3)); // grandit très vite puis ralentit
+        const a = 1 - entre(t, T_COUP + 1.2, T_COUP + 2.8);
+        for (let i = BANDES.length - 1; i >= 0; i--) { // de l'extérieur vers le centre
+          const k = (i + 1) / BANDES.length;
+          ctx.fillStyle = `rgba(${BANDES[i]}, ${a * (0.5 + 0.5 * (1 - k))})`;
+          ctx.beginPath();
+          for (let j = 0; j <= 72; j++) {
+            const th = (j / 72) * Math.PI * 2;
+            const rr = R * k * (1 + 0.14 * Math.sin(5 * th + phases[i]) + 0.08 * Math.sin(11 * th + phases[i] * 2) + 0.05 * Math.sin(17 * th + ageC * 6));
+            ctx.lineTo(coup.x + Math.cos(th) * rr * 1.6, coup.y + Math.sin(th) * rr);
+          }
+          ctx.fill();
+        }
+        const ep = 3 + 28 * Math.sin(Math.min(1, ageC / 1.4) * Math.PI);
+        const g = ctx.createLinearGradient(0, coup.y - ep, 0, coup.y + ep);
+        g.addColorStop(0, "rgba(120, 160, 255, 0)"); g.addColorStop(0.5, `rgba(255, 255, 255, ${a})`); g.addColorStop(1, "rgba(120, 160, 255, 0)");
+        ctx.fillStyle = g;
+        ctx.fillRect(-60, coup.y - ep, L + 120, ep * 2);
+        for (const tc of taches) { // des taches de couleur le long du trait
+          ctx.fillStyle = `rgba(${tc.c}, ${0.8 * a})`;
+          ctx.beginPath(); ctx.ellipse(coup.x + tc.dx * (0.4 + ageC), coup.y, tc.r * 2, tc.r * 0.6, 0, 0, Math.PI * 2); ctx.fill();
+        }
+      }
+      // les traits de vitesse qui partent du point d'impact
+      if (coup && ageC < 1.3) {
+        ctx.strokeStyle = `rgba(230, 255, 235, ${0.8 * (1 - ageC / 1.3)})`; ctx.lineWidth = 3;
+        ctx.beginPath();
+        for (const r of rayons) {
+          r.d += r.v * dt;
+          ctx.moveTo(coup.x + Math.cos(r.a) * r.d, coup.y + Math.sin(r.a) * r.d);
+          ctx.lineTo(coup.x + Math.cos(r.a) * (r.d + r.lg), coup.y + Math.sin(r.a) * (r.d + r.lg));
+        }
+        ctx.stroke();
+      }
+      // le cratère de lumière qui refroidit, puis les retombées : étincelles de toutes les couleurs, arcs sur la page
+      if (coup && ageC > 0.8) {
+        const c = 1 - entre(t, T_COUP + 1, DUREE - 1);
+        const g = ctx.createRadialGradient(coup.x, coup.y, 0, coup.x, coup.y, 160);
+        g.addColorStop(0, `rgba(220, 255, 230, ${0.5 * c})`); g.addColorStop(1, "rgba(40, 220, 110, 0)");
+        ctx.fillStyle = g;
+        ctx.beginPath(); ctx.arc(coup.x, coup.y, 160, 0, Math.PI * 2); ctx.fill();
+        if (t < DUREE - 1.5) {
+          if (Math.random() < (leger() ? 0.4 : 0.9)) etincelles.push({ x: alea(0, L), y: H + 5, vx: alea(-20, 20), vy: alea(-170, -60), vie: alea(2, 4), monte: true, c: couleurs[(Math.random() * couleurs.length) | 0] });
+          if (cibles.length && Math.random() < 0.05) { const ci = cibles[(Math.random() * cibles.length) | 0]; arcs(ci.x, ci.y, 3, 45, 1.2); }
+        }
+      }
+
+      // l'aura de flammes (disques qui rétrécissent en montant)
+      for (const fl of flammes) {
+        fl.vie -= dt; fl.x += fl.vx * dt; fl.y += fl.vy * dt;
+        if (fl.vie > 0) { ctx.fillStyle = `rgba(${fl.vie > 0.4 ? "230, 255, 235" : "90, 240, 140"}, ${Math.min(0.85, fl.vie * 1.6)})`; ctx.beginPath(); ctx.arc(fl.x, fl.y, 3 + 9 * fl.vie, 0, Math.PI * 2); ctx.fill(); }
+      }
+      flammes = flammes.filter((fl) => fl.vie > 0);
+      // la vitre brisée : chaque éclat penche et se balance de plus en plus pendant 0,9 s, puis tombe (pesanteur) en tournant
+      ctx.lineJoin = "round";
+      for (const e of vitre) {
+        let ang = 0, dx = 0, dy = 0;
+        if (t < e.td) {
+          const k = Math.max(0, 1 - (e.td - t) / 0.9);
+          ang = e.cote * (0.1 * k * k + Math.sin(t * 15) * 0.025 * k); dy = 5 * k * k;
+        } else {
+          const tf = t - e.td;
+          ang = e.cote * (0.1 + e.vang * tf); dx = e.vx * tf; dy = 5 + 750 * tf * tf;
+          if (dy > H + diag * 0.3) continue; // tombé hors de l'écran
+        }
+        ctx.save();
+        ctx.translate(e.px + dx, e.py + dy); ctx.rotate(ang); ctx.translate(-e.px, -e.py);
+        ctx.beginPath();
+        e.poly.forEach((p, i) => (i ? ctx.lineTo(p.x, p.y) : ctx.moveTo(p.x, p.y)));
+        ctx.closePath();
+        ctx.fillStyle = reflet; ctx.fill();
+        ctx.strokeStyle = "rgba(0, 0, 0, 0.45)"; ctx.lineWidth = 3; ctx.stroke(); // l'arête : un trait sombre et un trait clair
+        ctx.strokeStyle = "rgba(255, 255, 255, 0.85)"; ctx.lineWidth = 1.2; ctx.stroke();
+        ctx.restore();
+      }
+
+      // éclairs, étincelles, ondes de choc, nom du sort, flash
+      for (const e of eclairs) { e.vie -= dt; if (e.vie > 0 && !plan) dessinerEclair(ctx, e.traits, e.e, (e.vie / e.max) * alea(0.6, 1), VERT); }
+      eclairs = eclairs.filter((e) => e.vie > 0);
+      for (const s of etincelles) {
+        s.vie -= dt;
+        if (!s.monte) { const k = Math.pow(0.15, dt); s.vx *= k; s.vy *= k; } // les éclats freinent, pas celles qui remontent
+        s.x += s.vx * dt; s.y += s.vy * dt;
+        if (s.vie > 0) { ctx.globalAlpha = Math.min(1, s.vie) * fin; ctx.fillStyle = `rgb(${s.c})`; ctx.fillRect(s.x, s.y, 3, 3); }
+      }
+      ctx.globalAlpha = 1;
+      etincelles = etincelles.filter((s) => s.vie > 0);
+      if (!plan) for (const o of anneaux) onde(ctx, o, t, "rgba(170, 255, 190, A)");
+      grandTitre(ctx, "ONE FOR ALL", t, T_CENT + 0.1, ["#ffffff", "#8dffa8", "#1fae4b", "#03220d"]);
+      // le cri : « Au-delà des limites… » s'écrit lettre par lettre pendant la concentration, puis « PLUS ULTRA !!!! »
+      // éclate en grand pendant le silence, juste avant le coup
+      if (t > T_CENT + 1 && t < T_SILENCE + 0.1) {
+        const phrase = "Au-delà des limites…", n = Math.min(phrase.length, Math.floor((t - T_CENT - 1) / 0.07));
+        ctx.save();
+        ctx.setTransform(1, 0, 0, 1, 0, 0);
+        ctx.globalAlpha = 1 - entre(t, T_SILENCE - 0.1, T_SILENCE + 0.1);
+        ctx.font = `italic 600 ${Math.round(Math.min(44, L / 16))}px Cinzel, serif`;
+        ctx.textAlign = "center";
+        ctx.fillStyle = "#f0fff4"; ctx.shadowColor = "#2bff7a"; ctx.shadowBlur = 18;
+        ctx.fillText(phrase.slice(0, n), L / 2, H * 0.8);
+        ctx.restore();
+      }
+      grandTitre(ctx, "PLUS ULTRA !!!!", t, T_SILENCE, ["#ffffff", "#b4ffc6", "#2fd46b", "#03220d"]);
+      if (flash > 0.01) { ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.fillStyle = `rgba(240, 255, 245, ${Math.min(1, flash)})`; ctx.fillRect(0, 0, L, H); }
+      page.maj(dt, t, gel ? 0 : conc * 7);
+    }, DUREE, () => { page.rendre(); cv.remove(); musique.pause(); musique.removeAttribute("src"); musique.load(); fini(); });
   });
 
   // ==================================================================
@@ -1871,6 +2352,13 @@
   const ACTIONS_AILLEURS = {}; // remplies par assets/js/ailleurs.js
   const ANCIENS = { ignis: "ignis", glacies: "glacies", arise: "domaine", surcharge: "surcharge" };
   function lancerSort(id) {
+    // le sort ultime : il ne répond qu'une fois tous les sorts des deux grimoires découverts (sinon, rien ne se passe)
+    if (id === "oneforall") {
+      const connus = lireDecouverts();
+      if (![...SORTS, ...DEMONS].every((s) => connus.includes(s.id))) return false;
+      oneforall();
+      return true;
+    }
     // un même mot peut avoir deux sorts (« noelle ») : le grimoire maudit prend sa propre version
     if (estMaudit()) id = (DEMONS.find((s) => s.mot === id) || { id }).id;
     const demon = DEMONS.some((s) => s.id === id);

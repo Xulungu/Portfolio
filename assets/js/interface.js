@@ -708,7 +708,9 @@
         // sorts venus d'ailleurs (assets/js/ailleurs.js)
         "gaster", "sans", "toby", "spamton", "chara", "temmie", "papyrus", "jevil", "mettaton", "noelle", "ralsei", "berdly", "susie",
         // sorts sombres du grimoire maudit (assets/js/ailleurs.js)
-        "omega", "knight", "roaring", "genocide", "kris"];
+        "omega", "knight", "roaring", "genocide", "kris",
+        // le sort ultime, quand les deux grimoires sont complets (assets/js/sorts.js)
+        "oneforall"];
       const mot = MOTS.find((m) => saisie.endsWith(m));
       if (mot) { saisie = ""; if (S) S.lancer(mot); else ({ arise: domaine, ignis, glacies })[mot]?.(); return; }
       if (saisie.endsWith("spellbook")) { saisie = ""; if (S) S.ouvrirGrimoire(); }

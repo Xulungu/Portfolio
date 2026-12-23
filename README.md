@@ -27,6 +27,7 @@ assets/
   js/contact.js        Envoi du formulaire (Formspree)
   img/<projet>/        Images de chaque projet
   img/sprites/         Sprites en pixel art du décor (citrouille, fantôme, traîneau…) et du chien de toby
+  audio/               La musique du sort oneforall
 outils/build.php       Génère la version statique dans docs/
 docs/                  Version statique (HTML) publiée par Netlify
 ```
@@ -135,6 +136,15 @@ Le mot `noelle` existe dans les deux grimoires : le grimoire maudit lance sa pro
 Le nom d'un sort maudit ne s'affiche en grand au lancement que pour les plus spectaculaires : omega, knight, roaring, reality.exe et le sceau du démon.
 
 Chaque grimoire refuse les sorts de l'autre. Les clins d'œil à Undertale et Deltarune sont répartis entre les deux.
+
+### Le sort ultime
+
+`oneforall` ne répond qu'une fois **tous** les sorts des deux grimoires découverts (avant, taper le mot ne fait rien). Il marche avec
+les deux grimoires et n'apparaît dans aucun. Un montage plein écran fait défiler les 42 sorts un par un, chacun dans sa couleur
+(1 % à 100 %), en volant vers le fond de l'écran derrière un trait blanc continu qui file de sort en sort, sort de l'écran
+et revient, et finit dans le curseur ; puis le vent est aspiré vers le curseur,
+« Au-delà des limites… PLUS ULTRA !!!! », le temps s'arrête, et un coup souffle toute la page dans une déflagration
+d'anneaux de lumière avant que l'écran se brise. Une musique (`assets/audio/oneforall.mp3`) l'accompagne, calée sur le coup.
 
 | Mot | Effet |
 |---|---|
