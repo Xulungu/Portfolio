@@ -28,6 +28,7 @@ assets/
   img/<projet>/        Images de chaque projet
   img/sprites/         Sprites en pixel art du décor (citrouille, fantôme, traîneau…) et du chien de toby
   audio/               La musique du sort oneforall
+  video/souvenirs.mp4  Les « souvenirs » des sorts (leur moment le plus fort) montrés pendant oneforall
 outils/build.php       Génère la version statique dans docs/
 docs/                  Version statique (HTML) publiée par Netlify
 ```
@@ -140,11 +141,11 @@ Chaque grimoire refuse les sorts de l'autre. Les clins d'œil à Undertale et De
 ### Le sort ultime
 
 `oneforall` ne répond qu'une fois **tous** les sorts des deux grimoires découverts (avant, taper le mot ne fait rien). Il marche avec
-les deux grimoires ; il n'est dans aucune liste, mais une page s'ajoute alors à la fin de chaque grimoire, avec un bouton « One For All ». Un montage plein écran fait défiler les 42 sorts un par un, chacun dans sa couleur
+les deux grimoires ; il n'est dans aucune liste, mais une page s'ajoute alors à la fin de chaque grimoire, avec un bouton « One For All ». Un montage plein écran fait défiler les 42 sorts un par un, chacun dans sa couleur avec son moment le plus fort qui se rejoue, en souvenir flou
 (1 % à 100 %), en volant vers le fond de l'écran derrière un trait blanc continu qui file de sort en sort, sort de l'écran
 et revient, et finit dans le curseur ; puis le vent est aspiré vers le curseur,
 « Au-delà des limites… PLUS ULTRA !!!! », le temps s'arrête, et un coup souffle toute la page dans une déflagration
-d'anneaux de lumière avant que l'écran se brise. Une musique (`assets/audio/oneforall.mp3`) l'accompagne, calée sur le coup. Un bouton « Skip » s'affiche en bas à gauche… et relance le sort depuis le début.
+d'anneaux de lumière avant que l'écran se brise. Une musique (`assets/audio/oneforall.mp3`) l'accompagne du début à la fin. Un bouton « Skip » s'affiche en bas à gauche… et relance le sort depuis le début.
 
 | Mot | Effet |
 |---|---|

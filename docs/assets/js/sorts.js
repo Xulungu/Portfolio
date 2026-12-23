@@ -1050,7 +1050,8 @@
   //  0   s  l'éveil : la page s'assombrit, le curseur bat comme un cœur, des veines de lumière verte partent de lui
   //  1   s  les héritages : on vole vers le fond de l'écran, derrière un trait blanc continu qui file de sort en sort ;
   //         entre deux sorts il revient vers nous, sort de l'écran et repart au loin ; à chaque sort, l'écran prend sa couleur
-  //         (tunnel, lignes de vitesse, flash de couleur) et son nom s'affiche ; le pourcentage monte à chaque sort
+  //         (tunnel, lignes de vitesse, flash de couleur), un souvenir flou du sort apparaît (ou, pour un sort de texte,
+  //         une phrase d'encouragement dans sa police) et son nom s'affiche ; le pourcentage monte à chaque sort
   //  100 %  le blanc total, puis « ONE FOR ALL » ; les couleurs de tous les sorts tournent autour du curseur
   //  puis   la concentration : le vent est aspiré, la page est attirée, les couleurs s'enroulent dans une boule d'énergie
   //  puis   le silence : tout se fige et s'éteint (0,8 s) ; « Au-delà des limites… » puis « PLUS ULTRA !!!! »
@@ -1062,6 +1063,18 @@
   // ==================================================================
   const VERT = ["40, 220, 110", "150, 255, 170", "240, 255, 240"];
   const rvb = (hex) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16)); // "#ff7a3d" -> [255, 122, 61]
+  // Les souvenirs des sorts : une vidéo (assets/video/souvenirs.mp4, muette, 480 × 300) qui enchaîne le moment le plus fort de
+  // chaque sort, filmé en vrai, dans l'ordre du grimoire ([...SORTS, ...DEMONS]). Chaque morceau dure exactement le temps
+  // de son plan dans le montage : la vidéo démarre avec le montage et reste calée dessus. Les sorts de texte ont un morceau
+  // noir : ils affichent à la place une phrase d'encouragement dans leur police.
+  // Si on ajoute ou retire un sort, la vidéo n'a plus la bonne durée : elle est ignorée tant qu'on ne l'a pas refaite.
+  const SOUVENIRS = "assets/video/souvenirs.mp4";
+  const TEXTES_SORTS = {
+    sans: { texte: "t'es plus fort que tu crois, gamin.", police: '"Comic Sans MS", "Comic Sans", "Chalkboard SE", "Comic Neue", cursive' },
+    papyrus: { texte: "NYEH HEH HEH ! TU VAS Y ARRIVER, HUMAIN !", police: 'Papyrus, "Papyrus Std", fantasy' },
+    temmie: { texte: "hOi !! tU é tRo FoRt !!" },
+    possessio: { texte: "ne t'arrête pas… va jusqu'au bout…", retourne: true }, // à l'envers, comme les textes possédés
+  };
   const oneforall = unique("oneforall", (fini) => {
     if (reduit) { notifier("One For All : une puissance immense sommeille en vous."); fini(); return; }
     const [cv, ctx] = toile("sort-oneforall");
@@ -1070,14 +1083,19 @@
     const cibles = elementsVisibles(150, true).map((el) => { const r = el.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; });
     const tous = [...SORTS, ...DEMONS];
 
-    // le montage : tous les sorts, de 0,46 s par plan au début à 0,34 s ensuite. On vole vers le fond de l'écran, dans un
+    // le montage : tous les sorts, de 0,95 s par plan au début à 0,7 s à la fin. On vole vers le fond de l'écran, dans un
     // tunnel de la couleur du sort ; un trait blanc continu file devant nous, de sort en sort.
+    // Le montage dure MONTAGE secondes en tout, réparties entre les sorts : les premiers plans un peu plus longs, puis ça
+    // accélère. Jamais moins de 0,34 s par plan (pas plus de 3 coupes par seconde). La vidéo des souvenirs est découpée
+    // sur ces mêmes durées : si on change MONTAGE, il faut la refaire.
+    const MONTAGE = 32.13, forme = tous.map((_, k) => 1 + 0.35 * (1 - k / (tous.length - 1)) ** 3);
+    const somme = forme.reduce((a, b) => a + b, 0);
     let quand = 1, cote = 1;
     const plans = tous.map((sort, k) => {
-      const duree = 0.34 + 0.12 * (1 - k / (tous.length - 1)) ** 3;
+      const duree = Math.max(0.34, (forme[k] * MONTAGE) / somme);
       cote = -cote; // le trait sort de l'écran une fois à gauche, une fois à droite
       const plan = {
-        nom: sort.nom, rgb: rvb(sort.couleur), t0: quand, duree,
+        id: sort.id, nom: sort.nom, rgb: rvb(sort.couleur), t0: quand, duree,
         X: alea(-0.7, 0.7), Y: alea(-0.45, 0.3), // où le trait arrive sur ce sort (au loin)
         bosse: cote * alea(0.9, 1.3), bosseY: alea(-0.6, 0.6), // de quel côté il sort de l'écran avant le sort suivant
       };
@@ -1085,14 +1103,12 @@
       return plan;
     });
     const T_CENT = quand, T_SILENCE = T_CENT + 3.2, T_COUP = T_SILENCE + 0.8, DUREE = T_COUP + 7.2;
-    // la musique : le fichier est coupé pour que son explosion (à DROP secondes) tombe pile sur le coup, et le passage calme
-    // juste avant, pendant le silence. Si on ajoute des sorts, le coup arrive plus tard : on attend un peu avant de la lancer.
-    // (Si on en retire, il faudrait commencer plus loin dans le fichier : ça ne marche que sur un serveur qui permet de s'y
-    // déplacer, comme Netlify ; le petit serveur PHP de test ne le permet pas.)
-    const DROP = 20.57, musique = new Audio("assets/audio/oneforall.mp3"), depart = DROP - T_COUP;
+    const souvenirs = Object.assign(document.createElement("video"), { src: SOUVENIRS, muted: true, playsInline: true, preload: "auto" });
+    let recale = 0; // dernier recalage de la vidéo sur le montage
+    // la musique : le morceau joué d'un seul tenant depuis le début, en même temps que le sort, et coupé en fondu à la fin
+    const musique = new Audio("assets/audio/oneforall.mp3");
     musique.volume = 0;
-    const jouer = () => musique.play().catch(() => {}); // le navigateur peut refuser le son : le sort continue sans
-    if (depart >= 0) { musique.currentTime = depart; jouer(); } else setTimeout(jouer, -depart * 1000);
+    musique.play().catch(() => {}); // le navigateur peut refuser le son : le sort continue sans
     // le bouton « Skip » : il ne passe rien du tout, il relance le sort depuis le début
     const skip = document.createElement("button");
     skip.type = "button";
@@ -1104,6 +1120,7 @@
     function arreter() {
       page.rendre(); cv.remove(); skip.remove();
       musique.pause(); musique.removeAttribute("src"); musique.load();
+      souvenirs.pause(); souvenirs.removeAttribute("src"); souvenirs.load();
     }
 
     // la profondeur : la caméra avance vers le fond à la vitesse V. Un point (X, Y, Z) s'affiche en
@@ -1166,9 +1183,12 @@
       }
       ctx.restore();
     }
-    // les lignes de vitesse : des segments posés dans le monde autour de l'axe de la caméra ; quand on les dépasse,
-    // ils repartent au loin
-    const vitesses = Array.from({ length: leger() ? 70 : 160 }, (_, i) => ({ a: alea(0, Math.PI * 2), R: alea(0.5, 2.5), z: alea(1, 10), lg: alea(0.6, 2), w: alea(1, 3), o: alea(0.2, 0.7), c: i }));
+    // les lignes de vitesse : des segments posés dans le monde autour de l'axe de la caméra, chacun d'une couleur au hasard
+    // (teinte h) ; quand on les dépasse, ils repartent au loin. w est leur épaisseur dans le monde : à l'écran, elles sont
+    // fines au loin et épaisses tout près.
+    const vitesses = Array.from({ length: leger() ? 80 : 180 }, () => ({ a: alea(0, Math.PI * 2), R: alea(0.5, 2.5), z: alea(1, 10), lg: alea(0.6, 2), w: alea(0.006, 0.016), h: alea(0, 360) }));
+    // la poussière : des points immobiles dans le monde, qu'on traverse ; ils grossissent en approchant (effet de profondeur)
+    const poussiere = Array.from({ length: leger() ? 50 : 130 }, () => ({ X: alea(-2.5, 2.5), Y: alea(-1.6, 1.6), z: alea(1, 10) }));
 
     // veines : des lignes qui partent du curseur en se ramifiant (comme les fissures de terra) ;
     // cachées pendant le montage, elles ont atteint les bords de l'écran quand il se termine
@@ -1234,27 +1254,57 @@
       const zc = zCam(t), hyper = entre(t, T_CENT - 0.8, T_CENT); // l'hyperespace : la dernière ligne droite avant 100 %
       ctx.fillStyle = fonce(0.3);
       ctx.fillRect(-80, -80, L + 160, H + 160);
+      // Profondeur : plus un anneau est loin, plus il est clair (il se fond dans la lumière du fond), et son bord est un trait
+      // fin, plus épais tout près.
       const TEINTES = [0.34, 0.4, 0.46, 0.4];
       for (let n = Math.ceil((zc + 0.15) / 0.6); n * 0.6 - zc < 9; n++) {
-        const R = (S * 1.7) / (n * 0.6 - zc);
-        ctx.fillStyle = fonce(TEINTES[n % 4]);
+        const d = n * 0.6 - zc, R = (S * 1.7) / d, loin = d / 9;
+        ctx.fillStyle = fonce(TEINTES[n % 4] + 0.4 * loin * loin);
         ctx.beginPath(); ctx.ellipse(L / 2, H / 2, R * 1.35, R, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = clair(0.55, 0.22 * (1 - loin)); ctx.lineWidth = (S * 0.012) / d;
+        ctx.stroke();
       }
       const Rfond = S * (0.6 + 1.6 * hyper); // la lumière du fond grandit pendant l'hyperespace
       const fond = ctx.createRadialGradient(L / 2, H / 2, 0, L / 2, H / 2, Rfond);
       fond.addColorStop(0, clair(0.85, 0.9)); fond.addColorStop(1, clair(0.5, 0));
       ctx.fillStyle = fond;
       ctx.fillRect(L / 2 - Rfond, H / 2 - Rfond, Rfond * 2, Rfond * 2);
-      // lignes de vitesse ; pendant l'hyperespace elles s'étirent et prennent les couleurs de tous les sorts
+      // la poussière qu'on traverse : un point, de plus en plus gros et visible en approchant
+      for (const q of poussiere) {
+        if (q.z - zc < PRES * 2) Object.assign(q, { X: alea(-2.5, 2.5), Y: alea(-1.6, 1.6), z: zc + alea(6, 10) });
+        const e = ecran(q.X, q.Y, q.z, t);
+        if (!e) continue;
+        ctx.fillStyle = clair(0.9, Math.max(0, 1 - e.dz / 8));
+        ctx.beginPath(); ctx.arc(e.x, e.y, (S * 0.012) / e.dz, 0, Math.PI * 2); ctx.fill();
+      }
+      // lignes de vitesse, chacune de sa couleur : dessinées comme un trapèze, fin au loin et épais près de nous, de plus en
+      // plus visibles en approchant ; pendant l'hyperespace elles s'étirent et s'épaississent
       for (const v of vitesses) {
         if (v.z + v.lg - zc < PRES) v.z = zc + alea(5, 10);
         const lg = v.lg * (1 + 5 * hyper);
         const loin = ecran(Math.cos(v.a) * v.R, Math.sin(v.a) * v.R, v.z + lg, t);
         const pres = ecran(Math.cos(v.a) * v.R, Math.sin(v.a) * v.R, Math.max(v.z, zc + PRES * 1.5), t);
         if (!loin || !pres) continue;
-        ctx.strokeStyle = hyper > 0 && v.c % 2 ? `rgba(${couleurs[v.c % couleurs.length]}, ${Math.min(1, v.o + hyper)})` : clair(0.75, v.o);
-        ctx.lineWidth = v.w * (1 + hyper);
-        ctx.beginPath(); ctx.moveTo(loin.x, loin.y); ctx.lineTo(pres.x, pres.y); ctx.stroke();
+        const dx = pres.x - loin.x, dy = pres.y - loin.y, n = Math.hypot(dx, dy) || 1, nx = -dy / n, ny = dx / n; // perpendiculaire
+        const el = (S * v.w * (1 + hyper)) / loin.dz / 2, ep = (S * v.w * (1 + hyper)) / pres.dz / 2; // demi-épaisseurs
+        ctx.fillStyle = `hsla(${v.h}, 95%, 65%, ${Math.min(1, 1.1 - pres.dz / 9 + hyper)})`;
+        ctx.beginPath();
+        ctx.moveTo(loin.x + nx * el, loin.y + ny * el); ctx.lineTo(pres.x + nx * ep, pres.y + ny * ep);
+        ctx.lineTo(pres.x - nx * ep, pres.y - ny * ep); ctx.lineTo(loin.x - nx * el, loin.y - ny * el);
+        ctx.fill();
+      }
+      // le souvenir du sort : son moment le plus fort qui se rejoue, un peu flou, comme un souvenir ; il grandit un peu (on
+      // avance vers lui). En mode « screen », seules les parties lumineuses du sort ressortent sur le tunnel.
+      // On ne dessine que si la vidéo est bien dans le morceau de ce sort (pas encore chargée, en retard : rien plutôt qu'un
+      // autre sort). Pour un sort de texte : une phrase d'encouragement dans sa police.
+      const apparait = Math.min(1, u / 0.06), k = plans.indexOf(pl), phrase = TEXTES_SORTS[pl.id], v = souvenirs.currentTime + 1;
+      if (!phrase && souvenirs.readyState >= 2 && Math.abs(souvenirs.duration + 1 - T_CENT) < 0.5 && v >= pl.t0 && v < pl.t0 + pl.duree) {
+        const echelle = Math.max(L / 480, H / 300) * (1.05 + 0.1 * p), w = 480 * echelle, h = 300 * echelle;
+        ctx.globalCompositeOperation = "screen";
+        ctx.globalAlpha = 0.9 * apparait;
+        ctx.drawImage(souvenirs, (L - w) / 2, (H - h) / 2, w, h);
+        ctx.globalAlpha = 1;
+        ctx.globalCompositeOperation = "source-over";
       }
       // le flash de couleur : une grande lueur là où le trait est arrivé ; ce point est fixe dans le monde,
       // donc il grandit à mesure qu'on s'en approche, puis s'éteint en 0,3 s (lueur locale, pas un écran blanc)
@@ -1267,6 +1317,20 @@
         ctx.beginPath(); ctx.arc(c.x, c.y, Rf, 0, Math.PI * 2); ctx.fill();
       }
       dessinerSerpent(t, pl.rgb); // le trait passe sous le nom, pour qu'on puisse toujours le lire
+      if (phrase) { // la phrase passe par-dessus le trait, pour rester lisible
+        ctx.save();
+        ctx.translate(L / 2, H * 0.42);
+        if (phrase.retourne) ctx.rotate(Math.PI);
+        ctx.font = `700 ${Math.round(Math.min(64, L / 13))}px ${phrase.police || getComputedStyle(document.body).fontFamily}`;
+        const echelle = Math.min(1, (L * 0.85) / ctx.measureText(phrase.texte).width);
+        ctx.scale(echelle, echelle);
+        ctx.textAlign = "center"; ctx.textBaseline = "middle";
+        ctx.globalAlpha = apparait;
+        ctx.lineWidth = 5; ctx.strokeStyle = fonce(0.15); ctx.strokeText(phrase.texte, 0, 0); // un contour sombre : lisible même sur le trait
+        ctx.fillStyle = "#fff"; ctx.shadowColor = clair(0.2); ctx.shadowBlur = 20;
+        ctx.fillText(phrase.texte, 0, 0);
+        ctx.restore();
+      }
       // le nom du sort, qui arrive en léger zoom (réduit s'il est trop large), et le pourcentage en dessous
       const taille = Math.round(Math.min(88, L / 9));
       ctx.save();
@@ -1278,7 +1342,6 @@
       ctx.lineWidth = 6; ctx.strokeStyle = fonce(0.15); ctx.strokeText(pl.nom, 0, 0);
       ctx.shadowColor = clair(0.2); ctx.shadowBlur = 24; ctx.fillStyle = "#fff"; ctx.fillText(pl.nom, 0, 0);
       ctx.font = `700 ${Math.round(taille * 0.45)}px Cinzel, serif`;
-      const k = plans.indexOf(pl);
       ctx.fillText(`${Math.max(1, Math.round((100 * (k + p)) / plans.length))} %`, 0, taille * 0.85);
       ctx.restore();
     }
@@ -1331,6 +1394,12 @@
       if (relancer) { arreter(); fini(); oneforall(); return false; }
       for (const [q, faire] of evenements) if (prec < q && t >= q) faire();
       prec = t;
+      // la vidéo des souvenirs démarre avec le montage ; si elle prend du retard (chargement), on la recale, une fois par seconde au plus
+      if (t >= 1 && t < T_CENT && souvenirs.readyState >= 2) {
+        if (souvenirs.paused) souvenirs.play().catch(() => {});
+        else if (Math.abs(souvenirs.currentTime + 1 - t) > 0.3 && t - recale > 1) { souvenirs.currentTime = t - 1; recale = t; }
+      }
+      if (t >= T_CENT && !souvenirs.paused) souvenirs.pause();
       musique.volume = 0.7 * Math.max(0, Math.min(1, t / 0.5)) * (1 - entre(t, DUREE - 2, DUREE)); // fondu au début et à la fin
       const gel = t > T_SILENCE && t < T_COUP;
       const dt = gel ? 0 : dt0; // pendant le silence, plus rien ne bouge
@@ -2420,6 +2489,7 @@
   function enregistrerAilleurs(actions) { Object.assign(ACTIONS_AILLEURS, actions); }
 
   boutonBravo();
+  if (toutDecouvert()) fetch(SOUVENIRS).catch(() => {}); // on charge les souvenirs à l'avance pour oneforall
   window.Sorts = {
     lancer: lancerSort, konami, enregistrerMode, basculerMode, toutRetablir, decouvrir, ouvrirGrimoire, diabolus, enregistrerDemons, enregistrerAilleurs, estMaudit,
     liste: SORTS, demons: DEMONS,

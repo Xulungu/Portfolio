@@ -271,7 +271,7 @@ Une fois tout découvert, les **deux grimoires** gagnent une **dernière page** 
 insérée avant. Sur mobile, où l'on ne voit que la première double page, elle vient juste sous la liste des sorts. Le bouton
 fait comme les boutons « Lancer » : il ferme le grimoire, puis lance le sort.
 
-L'effet (environ 26 s) suit la recette des grands sorts (`ressorts`, `onde`, `grandTitre`, liste `evenements`) :
+L'effet (environ 33 s) suit la recette des grands sorts (`ressorts`, `onde`, `grandTitre`, liste `evenements`) :
 
 - **0 à 1 s, l'éveil** : la page s'assombrit, le halo du curseur bat comme un cœur (deux ondes) et des **veines** vertes partent
   du curseur (même principe que les fissures de terra : une ligne qui avance pas à pas avec des branches, chaque segment ayant sa date
@@ -285,16 +285,35 @@ L'effet (environ 26 s) suit la recette des grands sorts (`ressorts`, `onde`, `gr
   `clair(k)` l'assombrissent ou l'éclaircissent) :
   - un **tunnel** : un anneau tous les 0,6 en profondeur, chacun avec sa teinte ; comme la caméra avance, ils grandissent vers nous
     et de nouveaux apparaissent au fond, où brille une lumière. Un anneau passe une dizaine de fois par seconde au même endroit de
-    l'écran : les teintes sont donc proches les unes des autres, sinon ce serait un clignotement (photosensibilité) ;
-  - des **lignes de vitesse** posées autour de l'axe de la caméra, qui filent vers les bords et repartent au fond quand on les dépasse ;
-  - l'**hyperespace**, pendant les 0,8 dernières secondes : les lignes de vitesse s'étirent et prennent les couleurs de tous les sorts,
+    l'écran : les teintes sont donc proches les unes des autres, sinon ce serait un clignotement (photosensibilité).
+    Pour la profondeur, un anneau est d'autant plus clair qu'il est loin (il se fond dans la lumière du fond), et son bord est un
+    trait fin, d'autant plus épais et visible qu'il est proche ;
+  - des **lignes de vitesse** posées autour de l'axe de la caméra, chacune d'une **couleur au hasard** (`hsla(h, 95 %, 65 %)`), qui
+    filent vers les bords et repartent au fond quand on les dépasse. Chacune est dessinée comme un trapèze : son épaisseur dans le
+    monde (`w`) est divisée par la distance, elle est donc fine au loin et épaisse tout près, et elle devient plus visible en approchant ;
+  - de la **poussière** : des points immobiles dans le monde, qu'on traverse ; ils grossissent et s'éclairent en approchant ;
+  - l'**hyperespace**, pendant les 0,8 dernières secondes : les lignes de vitesse s'étirent et s'épaississent,
     et la lumière du fond grandit jusqu'au blanc de 100 % ;
   - le **flash de couleur** là où le trait arrive sur le sort : une lueur fixée dans le monde, qui grandit donc à mesure qu'on s'en
     approche et s'éteint en 0,3 s (locale, pas un écran blanc) ;
-  - le nom du sort (réduit s'il est trop large) et le pourcentage, par-dessus le trait pour rester lisibles.
+  - le **souvenir du sort** : son moment le plus fort qui **se rejoue**, un peu flou (le froid qui gagne l'écran puis le casse pour
+    glacies, la lame qui le traverse pour lamina…), et qui grandit un peu pendant le plan. Tous les souvenirs sont dans une seule vidéo
+    muette, `assets/video/souvenirs.mp4` (480 × 300, 280 Ko) : un morceau par sort, dans l'ordre du grimoire, et **chaque morceau dure
+    exactement le temps du plan de son sort**. La vidéo démarre avec le montage ; à chaque image, on regarde où elle en est
+    (`souvenirs.currentTime + 1`) et on ne la dessine que si ce temps tombe dans le plan en cours : si elle n'est pas encore chargée
+    ou en retard, le sort passe sans souvenir plutôt qu'avec celui d'un autre. Si elle a plus de 0,3 s de retard, on la recale
+    (`currentTime = t − 1`, une fois par seconde au plus). Elle est dessinée en mode `screen` : seules les parties lumineuses
+    du sort ressortent sur le tunnel. Elle est chargée à l'avance (`fetch`) dès que tout est découvert.
+    Elle a été faite en filmant chaque sort en vrai dans Chrome (Playwright, un carré vert en haut à gauche au lancement pour
+    retrouver l'instant exact dans la vidéo), puis en coupant autour de son moment le plus fort (choisi à la main) un morceau de la
+    durée de son plan (ffmpeg : flou léger, bords assombris). Les sorts de texte ont un morceau noir. **Si on ajoute ou retire un sort,
+    la durée ne correspond plus** (`Math.abs(souvenirs.duration + 1 − T_CENT) < 0,5`) : la vidéo est ignorée tant qu'on ne l'a pas refaite ;
+  - pour les **sorts de texte** (`TEXTES_SORTS` : sans, papyrus, temmie, possessio), pas d'image mais une **phrase d'encouragement**
+    dans leur police (Comic Sans, Papyrus, la police du site temmifiée, et à l'envers pour possessio) ;
+  - le nom du sort (réduit s'il est trop large) et le pourcentage, par-dessus le trait pour rester lisibles (la phrase aussi).
 
-  Les plans durent de 0,46 s à 0,34 s : **jamais plus de trois coupes par seconde**, la limite habituelle pour ne pas gêner les
-  personnes photosensibles ; c'est pour ça que le montage dure environ 15 s. Tous les autres moments sont calculés à partir de la fin
+  Les plans durent de 0,95 s à 0,7 s (voir plus bas), jamais moins de 0,34 s :
+  **jamais plus de trois coupes par seconde**, la limite habituelle pour ne pas gêner les personnes photosensibles. Tous les autres moments sont calculés à partir de la fin
   du montage (`T_CENT`) : un sort ajouté à un grimoire apparaît tout seul.
 - **Le trait blanc** : un seul trait **continu** qui file devant nous de sort en sort. Sa tête passe par des points de contrôle
   (liste `controles`) : au loin (`LOIN` devant la caméra) au début du plan de chaque sort, et tout près (`PROCHE`), écartée sur le côté
@@ -327,11 +346,14 @@ L'effet (environ 26 s) suit la recette des grands sorts (`ressorts`, `onde`, `gr
   (onde, éclairs, page à nouveau projetée).
 - **Ensuite** : la lumière du point d'impact refroidit, des étincelles de toutes les couleurs remontent, quelques arcs crépitent encore.
 
-**La musique** (`assets/audio/oneforall.mp3`) joue pendant tout le sort, avec un fondu au début et à la fin (`musique.volume`
-mis à jour à chaque image). Le fichier a été coupé (avec ffmpeg) pour que l'explosion du morceau, à `DROP` = 20,57 s, tombe pile
-sur le coup, et que le passage calme juste avant tombe pendant le silence. Le coup arrive à `T_COUP`, calculé à partir du nombre
-de sorts : si on en ajoute, il arrive plus tard, et la musique attend `T_COUP − DROP` secondes avant de démarrer. Si le navigateur
-refuse de jouer le son, `play()` échoue sans bruit (`.catch`) et le sort continue. À la fin, la musique est arrêtée et libérée.
+**La musique** (`assets/audio/oneforall.mp3`, les 50 premières secondes du morceau, sans aucune coupe) démarre au début du
+morceau en même temps que le sort et se joue d'un seul tenant, avec un fondu au début et un fondu de 2 s à la fin du sort
+(`musique.volume` mis à jour à chaque image). Elle n'est plus calée sur le coup : des versions précédentes rallongeaient la montée
+en rejouant des mesures pour que l'explosion tombe sur le coup, mais on entendait la musique « revenir en arrière ».
+Le montage dure `MONTAGE` = 32,13 s, réparti entre les sorts (les premiers plans un peu plus longs, 0,95 s, les derniers 0,7 s ;
+`forme`). Si on change `MONTAGE`, il faut aussi refaire la vidéo des souvenirs, dont les morceaux ont la durée des plans.
+Un plan ne descend jamais sous 0,34 s. Si le navigateur refuse de jouer le son, `play()` échoue sans bruit (`.catch`) et le sort
+continue. À la fin, la musique est arrêtée et libérée.
 
 **Le bouton « Skip »** (`.sort-skip`, en bas à gauche) est un piège : au lieu de passer le sort, il le **relance depuis le début**.
 Le clic lève un drapeau (`relancer`) ; à l'image suivante, la mise à jour nettoie tout (`arreter()` : canvas, bouton, musique, page
