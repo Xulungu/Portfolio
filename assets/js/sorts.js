@@ -144,7 +144,7 @@
       prec = n;
       const t = (n - t0) / 1000;
       if (t >= duree) { if (fin) fin(); return; }
-      maj(t, dt);
+      if (maj(t, dt) === false) return; // la mise à jour peut arrêter la boucle (sans appeler fin)
       requestAnimationFrame(image);
     }
     requestAnimationFrame(image);
@@ -172,7 +172,7 @@
   // On découpe la page en blocs : un bloc assez petit est pris en entier (une carte, un titre,
   // un paragraphe, l'en-tête…), un bloc trop grand est découpé en ses enfants. Ainsi, tout ce qui
   // est à l'écran est emporté par les animations.
-  const EXCLUS = "script, style, noscript, canvas, .sort-canvas, .grimoire, .grimoire-fond, .notifications, .rpg-dialogue, .spam, .page-transition, .visionneuse, .voile-theme, .overdrive-scan, .overdrive-hud, .banniere-demon, .show-bandeau, .toby, .latice-fin, .consentement-bandeau, .consentement-panneau, .consentement-fond, .parametres-panneau, .decor-saison, .pere-noel, .oeuf, .oeuf-bulle, .bravo-chat";
+  const EXCLUS = "script, style, noscript, canvas, .sort-canvas, .grimoire, .grimoire-fond, .notifications, .rpg-dialogue, .spam, .page-transition, .visionneuse, .voile-theme, .overdrive-scan, .overdrive-hud, .banniere-demon, .show-bandeau, .toby, .latice-fin, .consentement-bandeau, .consentement-panneau, .consentement-fond, .parametres-panneau, .decor-saison, .pere-noel, .oeuf, .oeuf-bulle, .bravo-chat, .sort-skip";
   /** Découpe la page en éléments à animer. Par défaut toute la page, même ce qui est hors de l'écran ;
       ecran = true : seulement ce qui est affiché (pour les effets dessinés par-dessus l'écran). */
   function elementsVisibles(max = 400, ecran = false) {
@@ -1093,6 +1093,18 @@
     musique.volume = 0;
     const jouer = () => musique.play().catch(() => {}); // le navigateur peut refuser le son : le sort continue sans
     if (depart >= 0) { musique.currentTime = depart; jouer(); } else setTimeout(jouer, -depart * 1000);
+    // le bouton « Skip » : il ne passe rien du tout, il relance le sort depuis le début
+    const skip = document.createElement("button");
+    skip.type = "button";
+    skip.className = "sort-skip";
+    skip.textContent = "Skip ⏭";
+    let relancer = false;
+    skip.addEventListener("click", () => { relancer = true; });
+    document.body.append(skip);
+    function arreter() {
+      page.rendre(); cv.remove(); skip.remove();
+      musique.pause(); musique.removeAttribute("src"); musique.load();
+    }
 
     // la profondeur : la caméra avance vers le fond à la vitesse V. Un point (X, Y, Z) s'affiche en
     // (L/2 + S·X/dz, H/2 + S·Y/dz), où dz est sa distance devant la caméra : plus il est loin, plus il est petit et près du centre.
@@ -1316,6 +1328,7 @@
     ];
 
     boucle((t, dt0) => {
+      if (relancer) { arreter(); fini(); oneforall(); return false; }
       for (const [q, faire] of evenements) if (prec < q && t >= q) faire();
       prec = t;
       musique.volume = 0.7 * Math.max(0, Math.min(1, t / 0.5)) * (1 - entre(t, DUREE - 2, DUREE)); // fondu au début et à la fin
@@ -1520,7 +1533,7 @@
       grandTitre(ctx, "PLUS ULTRA !!!!", t, T_SILENCE, ["#ffffff", "#b4ffc6", "#2fd46b", "#03220d"]);
       if (flash > 0.01) { ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.fillStyle = `rgba(240, 255, 245, ${Math.min(1, flash)})`; ctx.fillRect(0, 0, L, H); }
       page.maj(dt, t, gel ? 0 : conc * 7);
-    }, DUREE, () => { page.rendre(); cv.remove(); musique.pause(); musique.removeAttribute("src"); musique.load(); fini(); });
+    }, DUREE, () => { arreter(); fini(); });
   });
 
   // ==================================================================

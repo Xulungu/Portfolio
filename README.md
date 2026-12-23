@@ -144,7 +144,7 @@ les deux grimoires et n'apparaît dans aucun. Un montage plein écran fait défi
 (1 % à 100 %), en volant vers le fond de l'écran derrière un trait blanc continu qui file de sort en sort, sort de l'écran
 et revient, et finit dans le curseur ; puis le vent est aspiré vers le curseur,
 « Au-delà des limites… PLUS ULTRA !!!! », le temps s'arrête, et un coup souffle toute la page dans une déflagration
-d'anneaux de lumière avant que l'écran se brise. Une musique (`assets/audio/oneforall.mp3`) l'accompagne, calée sur le coup.
+d'anneaux de lumière avant que l'écran se brise. Une musique (`assets/audio/oneforall.mp3`) l'accompagne, calée sur le coup. Un bouton « Skip » s'affiche en bas à gauche… et relance le sort depuis le début.
 
 | Mot | Effet |
 |---|---|

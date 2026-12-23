@@ -327,6 +327,11 @@ sur le coup, et que le passage calme juste avant tombe pendant le silence. Le co
 de sorts : si on en ajoute, il arrive plus tard, et la musique attend `T_COUP − DROP` secondes avant de démarrer. Si le navigateur
 refuse de jouer le son, `play()` échoue sans bruit (`.catch`) et le sort continue. À la fin, la musique est arrêtée et libérée.
 
+**Le bouton « Skip »** (`.sort-skip`, en bas à gauche) est un piège : au lieu de passer le sort, il le **relance depuis le début**.
+Le clic lève un drapeau (`relancer`) ; à l'image suivante, la mise à jour nettoie tout (`arreter()` : canvas, bouton, musique, page
+remise en place), libère le sort (`fini()`), le relance (`oneforall()`) et renvoie `false`. Pour ça, `boucle()` s'arrête maintenant
+quand la mise à jour renvoie `false` (sans appeler `fin`) ; les autres sorts ne renvoient rien, donc rien ne change pour eux.
+
 `dessinerEclair()` accepte maintenant ses couleurs en 5ᵉ paramètre (halo, contour, cœur) : bleu par défaut, vert (`VERT`) ici.
 
 ### Grimoire complet : le bouton « Félicitations ! »
