@@ -262,8 +262,14 @@ Sur petit écran ou avec `prefers-reduced-motion`, on garde une ouverture CSS si
 ### `oneforall` : le sort ultime
 
 Il n'est dans aucune liste (`SORTS` ou `DEMONS`), sinon il compterait dans les grimoires qu'il faut justement compléter.
-`interface.js` l'ajoute aux mots reconnus, et `lancerSort()` le traite en premier : si un sort des deux grimoires manque dans
-`lireDecouverts()`, il renvoie `false` sans rien afficher (le sort reste secret) ; sinon il lance `oneforall()`. Il marche avec les deux grimoires.
+`interface.js` l'ajoute aux mots reconnus, et `lancerSort()` le traite en premier : tant que `toutDecouvert()` est faux (un sort
+des deux grimoires manque dans `lireDecouverts()`), il renvoie `false` sans rien afficher (le sort reste secret) ; sinon il lance
+`oneforall()`. Il marche avec les deux grimoires.
+
+Une fois tout découvert, les **deux grimoires** gagnent une **dernière page** avec un seul bouton « One For All » au milieu
+(`pageOneForAll()`, ajoutée par `paginer()` après les sorts). Elle tombe toujours à droite : si besoin, une page blanche est
+insérée avant. Sur mobile, où l'on ne voit que la première double page, elle vient juste sous la liste des sorts. Le bouton
+fait comme les boutons « Lancer » : il ferme le grimoire, puis lance le sort.
 
 L'effet (environ 26 s) suit la recette des grands sorts (`ressorts`, `onde`, `grandTitre`, liste `evenements`) :
 

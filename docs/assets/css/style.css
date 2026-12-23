@@ -1037,6 +1037,12 @@ html.neant img, html.neant video, html.neant .sprite-anime, html.neant #mana, ht
 .sort-lancer { margin-top: 4px; padding: 2px 12px; font: 700 12px var(--ui); letter-spacing: 2px; text-transform: uppercase; color: #fff; background: #2b1d0e; border: 1px solid #8a6420; cursor: pointer; }
 .grimoire.maudit .sort-lancer { background: #2a0006; border-color: #ff3346; }
 .sort-lancer:hover, .sort-lancer:focus-visible { background: var(--sort); color: #1a1208; }
+/* la dernière page, quand tout est découvert : le bouton du sort ultime, au milieu */
+.grimoire-ofa { position: absolute; inset: 0; display: grid; place-items: center; }
+.grimoire-ofa button { padding: 18px 34px; font: 800 1.8rem var(--titre); letter-spacing: 3px; color: #f0fff4; text-shadow: 0 0 10px #2bff7a; background: radial-gradient(circle, #1fae4b, #0a3d1b); border: 2px solid #8dffa8; border-radius: 8px; box-shadow: 0 0 24px rgba(43, 255, 122, 0.6); cursor: pointer; animation: ofa-pulse 1.8s ease-in-out infinite; }
+.grimoire-ofa button:hover, .grimoire-ofa button:focus-visible { filter: brightness(1.15); }
+@keyframes ofa-pulse { 50% { box-shadow: 0 0 44px rgba(43, 255, 122, 0.95); } }
+@media (prefers-reduced-motion: reduce) { .grimoire-ofa button { animation: none; } }
 .sort-entree.verrou .sort-sceau { background: #5a4a35; box-shadow: none; filter: grayscale(1); font-size: 16px; }
 .sort-entree.verrou .sort-nom { color: #7a6548; }
 .sort-entree.verrou .sort-element { background: #8c7a5c; }
@@ -1193,6 +1199,7 @@ html.neant img, html.neant video, html.neant .sprite-anime, html.neant #mana, ht
   @keyframes grimoire-ouverture-mobile { 0%, 40% { opacity: 1; transform: none; } 100% { opacity: 0; transform: scale(1.08); visibility: hidden; } }
   .grimoire-fermer { top: 6px; right: 6px; }
   .grimoire-murmure { bottom: 40px; }
+  .grimoire-ofa { position: static; min-height: 240px; }
 }
 
 /* ---------------------------------------------------------------- grimoire maudit : sorts démoniaques */

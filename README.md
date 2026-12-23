@@ -140,7 +140,7 @@ Chaque grimoire refuse les sorts de l'autre. Les clins d'œil à Undertale et De
 ### Le sort ultime
 
 `oneforall` ne répond qu'une fois **tous** les sorts des deux grimoires découverts (avant, taper le mot ne fait rien). Il marche avec
-les deux grimoires et n'apparaît dans aucun. Un montage plein écran fait défiler les 42 sorts un par un, chacun dans sa couleur
+les deux grimoires ; il n'est dans aucune liste, mais une page s'ajoute alors à la fin de chaque grimoire, avec un bouton « One For All ». Un montage plein écran fait défiler les 42 sorts un par un, chacun dans sa couleur
 (1 % à 100 %), en volant vers le fond de l'écran derrière un trait blanc continu qui file de sort en sort, sort de l'écran
 et revient, et finit dans le curseur ; puis le vent est aspiré vers le curseur,
 « Au-delà des limites… PLUS ULTRA !!!! », le temps s'arrête, et un coup souffle toute la page dans une déflagration

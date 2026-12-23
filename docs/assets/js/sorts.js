@@ -1819,6 +1819,17 @@
     f.append(ul);
     return f;
   }
+  /** La dernière page, quand les deux grimoires sont complets : un seul bouton, au milieu, qui lance le sort ultime. */
+  function pageOneForAll() {
+    const f = document.createElement("div");
+    f.className = "grimoire-feuille grimoire-ofa";
+    const b = document.createElement("button");
+    b.type = "button";
+    b.textContent = "One For All";
+    b.addEventListener("click", () => { fermerGrimoire(); setTimeout(() => lancerSort("oneforall"), 450); });
+    f.append(b);
+    return f;
+  }
   function paginer(livre) {
     const connus = lireDecouverts();
     const gauche = livre.querySelector(".grimoire-page.gauche");
@@ -1842,6 +1853,10 @@
       }
     }
     feuilles.push(f);
+    if (toutDecouvert()) { // la page du sort ultime, toujours la dernière (à droite)
+      if (feuilles.length % 2 === 0) feuilles.push(nouvelleFeuille(false, livre));
+      feuilles.push(pageOneForAll());
+    }
     if (feuilles.length % 2) feuilles.push(nouvelleFeuille(false, livre)); // page de fin laissée blanche
     livre._feuilles = feuilles;
     afficherPlanche(livre, Math.min(livre._planche || 0, feuilles.length / 2 - 1));
@@ -2364,11 +2379,15 @@
   const ACTIONS_DEMONS = {}; // remplies par assets/js/demons.js
   const ACTIONS_AILLEURS = {}; // remplies par assets/js/ailleurs.js
   const ANCIENS = { ignis: "ignis", glacies: "glacies", arise: "domaine", surcharge: "surcharge" };
+  /** Tous les sorts des deux grimoires sont découverts : le sort ultime est débloqué. */
+  function toutDecouvert() {
+    const connus = lireDecouverts();
+    return [...SORTS, ...DEMONS].every((s) => connus.includes(s.id));
+  }
   function lancerSort(id) {
     // le sort ultime : il ne répond qu'une fois tous les sorts des deux grimoires découverts (sinon, rien ne se passe)
     if (id === "oneforall") {
-      const connus = lireDecouverts();
-      if (![...SORTS, ...DEMONS].every((s) => connus.includes(s.id))) return false;
+      if (!toutDecouvert()) return false;
       oneforall();
       return true;
     }
