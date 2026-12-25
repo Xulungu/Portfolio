@@ -312,7 +312,10 @@ L'effet (environ 33 s) suit la recette des grands sorts (`ressorts`, `onde`, `gr
     dans leur police (Comic Sans, Papyrus, la police du site temmifiée, et à l'envers pour possessio) ;
   - le nom du sort (réduit s'il est trop large) et le pourcentage, par-dessus le trait pour rester lisibles (la phrase aussi).
 
-  Les plans durent de 0,95 s à 0,7 s (voir plus bas), jamais moins de 0,34 s :
+  Le montage va **de plus en plus vite** (`dureePlan(k, id)`, ≈ 27 s en tout) : jusqu'à papyrus, le dernier des sorts de texte du
+  début, les plans restent longs pour qu'on lise les phrases (de 1 s à 0,85 s) ; juste après, on passe d'un coup à 0,7 s, puis ça
+  accélère de plus en plus (courbe en carré) jusqu'à 0,34 s. Seule exception : possessio, un sort de texte placé plus loin, garde
+  0,9 s pour qu'on lise sa phrase. Si on change ces durées, il faut refaire la vidéo des souvenirs. Un plan ne dure jamais moins de 0,34 s :
   **jamais plus de trois coupes par seconde**, la limite habituelle pour ne pas gêner les personnes photosensibles. Tous les autres moments sont calculés à partir de la fin
   du montage (`T_CENT`) : un sort ajouté à un grimoire apparaît tout seul.
 - **Le trait blanc** : un seul trait **continu** qui file devant nous de sort en sort. Sa tête passe par des points de contrôle
@@ -350,9 +353,7 @@ L'effet (environ 33 s) suit la recette des grands sorts (`ressorts`, `onde`, `gr
 morceau en même temps que le sort et se joue d'un seul tenant, avec un fondu au début et un fondu de 2 s à la fin du sort
 (`musique.volume` mis à jour à chaque image). Elle n'est plus calée sur le coup : des versions précédentes rallongeaient la montée
 en rejouant des mesures pour que l'explosion tombe sur le coup, mais on entendait la musique « revenir en arrière ».
-Le montage dure `MONTAGE` = 32,13 s, réparti entre les sorts (les premiers plans un peu plus longs, 0,95 s, les derniers 0,7 s ;
-`forme`). Si on change `MONTAGE`, il faut aussi refaire la vidéo des souvenirs, dont les morceaux ont la durée des plans.
-Un plan ne descend jamais sous 0,34 s. Si le navigateur refuse de jouer le son, `play()` échoue sans bruit (`.catch`) et le sort
+Si le navigateur refuse de jouer le son, `play()` échoue sans bruit (`.catch`) et le sort
 continue. À la fin, la musique est arrêtée et libérée.
 
 **Le bouton « Skip »** (`.sort-skip`, en bas à gauche) est un piège : au lieu de passer le sort, il le **relance depuis le début**.

@@ -1083,16 +1083,21 @@
     const cibles = elementsVisibles(150, true).map((el) => { const r = el.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; });
     const tous = [...SORTS, ...DEMONS];
 
-    // le montage : tous les sorts, de 0,95 s par plan au début à 0,7 s à la fin. On vole vers le fond de l'écran, dans un
-    // tunnel de la couleur du sort ; un trait blanc continu file devant nous, de sort en sort.
-    // Le montage dure MONTAGE secondes en tout, réparties entre les sorts : les premiers plans un peu plus longs, puis ça
-    // accélère. Jamais moins de 0,34 s par plan (pas plus de 3 coupes par seconde). La vidéo des souvenirs est découpée
-    // sur ces mêmes durées : si on change MONTAGE, il faut la refaire.
-    const MONTAGE = 32.13, forme = tous.map((_, k) => 1 + 0.35 * (1 - k / (tous.length - 1)) ** 3);
-    const somme = forme.reduce((a, b) => a + b, 0);
+    // le montage : tous les sorts, de plus en plus vite. On vole vers le fond de l'écran, dans un tunnel de la couleur du
+    // sort ; un trait blanc continu file devant nous, de sort en sort.
+    // Jusqu'à papyrus (le dernier des sorts de texte du début), les plans restent longs pour qu'on lise les phrases :
+    // de 1 s à 0,85 s. Juste après, on passe d'un coup à 0,7 s, puis ça accélère de plus en plus jusqu'à 0,34 s, le minimum
+    // (pas plus de 3 coupes par seconde), sauf possessio, un sort de texte : on lui laisse 0,9 s pour lire sa phrase.
+    // La vidéo des souvenirs est découpée sur ces mêmes durées : si on les change, il faut la refaire.
+    const P = tous.findIndex((s) => s.id === "papyrus");
+    const dureePlan = (k, id) => {
+      if (k <= P) return 1 - (0.15 * k) / P;
+      const d = 0.34 + 0.38 * (1 - (k - P) / (tous.length - 1 - P)) ** 2;
+      return TEXTES_SORTS[id] ? Math.max(d, 0.9) : d;
+    };
     let quand = 1, cote = 1;
     const plans = tous.map((sort, k) => {
-      const duree = Math.max(0.34, (forme[k] * MONTAGE) / somme);
+      const duree = dureePlan(k, sort.id);
       cote = -cote; // le trait sort de l'écran une fois à gauche, une fois à droite
       const plan = {
         id: sort.id, nom: sort.nom, rgb: rvb(sort.couleur), t0: quand, duree,
